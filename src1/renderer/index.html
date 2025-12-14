@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEVE Desktop</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+</head>
+<body>
+    <!-- SEVE Starting Animation -->
+    <div class="center-container" id="mainContainer">
+        <div class="fade-text-container">
+            <div class="fade-text">SEVE
+                <div class="black-div" id="typingText"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Device Outer Shell -->
+    <div class="device-outer-shell" id="deviceShell" style="opacity:0;">
+        <div class="top-bar">
+            <button id="refreshBtn" class="refresh-btn">
+                <span class="refresh-icon">🔄</span>
+                Refresh
+            </button>
+        </div>
+        <div class="analysis-grid" id="analysisGrid">
+            <div class="analysis-card">
+                <div class="card-header">
+                    <div class="card-icon">💾</div>
+                    <h3 class="card-title">Step 1: Insert Media</h3>
+                </div>
+                <div class="card-content">
+                    <div class="card-image">
+                        <img src="https://cdn-icons-png.flaticon.com/512/2965/2965300.png" alt="Insert Pendrive"
+                            style="width: 100px; height: 100px; margin: 0 auto 15px; display: block;">
+                    </div>
+                    <p style="text-align: center; margin: 15px 0; color: #e0e0e0;">Insert your USB drive or select
+                        storage device to begin secure erasure process.</p>
+                </div>
+            </div>
+            <div class="analysis-card">
+                <div class="card-header">
+                    <div class="card-icon">🔍</div>
+                    <h3 class="card-title">Step 2: Select Drives</h3>
+                </div>
+                <div class="card-content">
+                    <div class="card-image">
+                        <img src="https://cdn-icons-png.flaticon.com/512/2889/2889676.png" alt="Select Drives"
+                            style="width: 100px; height: 100px; margin: 0 auto 15px; display: block;">
+                    </div>
+                    <p style="text-align: center; margin: 15px 0; color: #e0e0e0;">Choose the drives you want to
+                        securely erase. All selected data will be permanently deleted.</p>
+                </div>
+            </div>
+            <div class="analysis-card">
+                <div class="card-header">
+                    <div class="card-icon">📄</div>
+                    <h3 class="card-title">Step 3: Get Report</h3>
+                </div>
+                <div class="card-content">
+                    <div class="card-image">
+                        <img src="https://cdn-icons-png.flaticon.com/512/337/337946.png" alt="PDF Report"
+                            style="width: 100px; height: 100px; margin: 0 auto 15px; display: block;">
+                    </div>
+                    <p style="text-align: center; margin: 15px 0; color: #e0e0e0;">Download a detailed PDF log of all
+                        deleted files and erasure verification.</p>
+                </div>
+            </div>
+        </div>
+    
+        <div class="controls">
+            <button id="scanBtn" class="btn btn-primary">
+                <span class="btn-icon">🔍</span>
+                Scan Drives
+            </button>
+            <button id="saveBtn" class="btn btn-secondary" disabled>
+                <span class="btn-icon">💾</span>
+                Machine Report
+            </button>
+            <button id="pdfBtn" class="btn btn-accent" disabled>
+                <span class="btn-icon">📄</span>
+                PDF Report
+            </button>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loading" class="loading" role="status" aria-live="polite" aria-atomic="true">
+            <div class="spinner" aria-hidden="true"></div>
+            <p id="loadingMessage" class="loading-message">Scanning drives...</p>
+            <div id="elapsed" class="elapsed-time">
+                <span class="sr-only">Time elapsed: </span>
+                <span id="elapsedTime" aria-live="off">0.0s</span>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+                <div id="progressPercent" class="progress-percent" aria-hidden="true">0%</div>
+            </div>
+            <div class="sr-only" id="progressAria" aria-live="polite">0% complete</div>
+        </div>
+
+        <div id="error" class="error hidden">
+            <span class="error-icon">❌</span>
+            <span id="errorText"></span>
+        </div>
+
+        <div id="results" class="results hidden">
+            <div id="driveCards"></div>
+            <div class="actions">
+                <button id="deleteBtn" class="btn btn-danger" disabled>
+                    <span class="btn-icon">🗑️</span>
+                    Delete Selected
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Operation Success Modal -->
+    <div id="opSuccessModal" class="modal hidden">
+        <div class="modal-content" style="max-width:600px;">
+            <div class="modal-header">
+                <h3>Operation Complete</h3>
+                <button id="closeSuccessModal" class="close-btn">&times;</button>
+            </div>
+            <div style="padding:20px;">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                    <div style="font-size:24px;">✅</div>
+                    <div style="font-size:18px;font-weight:500;">Operation completed successfully</div>
+                </div>
+                <div id="opSummary" style="margin-bottom:20px;padding:12px;background:rgba(0,0,0,0.1);border-radius:6px;"></div>
+                <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;">
+                    <button id="saveClearanceBtn" class="btn btn-secondary"><span class="btn-icon">💾</span> Machine Report</button>
+                    <button id="pdfClearanceBtn" class="btn btn-accent"><span class="btn-icon">📄</span> PDF Report</button>
+                </div>
+            </div>
+            <div id="clearanceDetails" style="margin:0 20px 20px;padding:12px;background:rgba(0,0,0,0.1);border-radius:6px;display:none;"></div>
+        </div>
+    </div>
+
+    <div class="container"></div>
+
+    <!-- Preview Modal -->
+    <div id="previewModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="previewTitle">Preview</h3>
+            </div>
+            <pre id="previewBody" class="preview-body"></pre>
+        </div>
+    </div>
+
+    <!-- Operation Progress Modal (for delete/erase) -->
+    <div id="opProgress" class="modal hidden" aria-hidden="true">
+        <div class="modal-content" style="max-width:720px;">
+            <div class="modal-header">
+                <h3 id="opTitle">Processing...</h3>
+            </div>
+            <div style="padding:14px 16px;">
+                <div id="opMessage" style="margin-bottom:10px;opacity:0.9;">Starting…</div>
+                <div class="progress-container">
+                    <div class="progress-bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div id="opFill" class="progress-fill"></div>
+                    </div>
+                    <div id="opPercent" class="progress-percent">0%</div>
+                </div>
+                <div style="display:flex;gap:16px;margin-top:10px;opacity:0.85;flex-wrap:wrap;">
+                    <div><small>Files: <span id="opFiles">0</span></small></div>
+                    <div><small>Written: <span id="opBytes">0 B</span></small></div>
+                    <div><small>ETA: <span id="opEta">—</span></small></div>
+                </div>
+                <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">
+                    <button id="opCancel" class="btn btn-secondary">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', function () {
+            setTimeout(function () {
+                document.getElementById('mainContainer').classList.add('top-center');
+                setTimeout(function () {
+                    document.querySelector('.container').style.opacity = '1';
+                    document.getElementById('deviceShell').style.opacity = '1';
+                }, 1000);
+            }, 7500);
+            var text = 'SECURE ERASE & VERIFICATION ENGINE';
+            var typingDiv = document.getElementById('typingText');
+            var i = 0;
+            // WebAudio typing sound: mechanical keyboard/typewriter-like
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            let audioCtx = null;
+            try { audioCtx = new AudioCtx(); } catch (e) { audioCtx = null; }
+            // Create a short noise buffer for the "clack"
+            function makeNoiseBuffer() {
+                const duration = 0.03; // 30ms noise
+                const sampleRate = audioCtx.sampleRate;
+                const buffer = audioCtx.createBuffer(1, duration * sampleRate, sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < data.length; i++) {
+                    data[i] = (Math.random() * 2 - 1) * (1 - i / data.length); // slight decay
+                }
+                return buffer;
+            }
+            let noiseBuffer = null;
+            function playTypeMech() {
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                if (!noiseBuffer) noiseBuffer = makeNoiseBuffer();
+                // Noise burst (key click)
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = noiseBuffer;
+                const noiseFilter = audioCtx.createBiquadFilter();
+                noiseFilter.type = 'lowpass';
+                noiseFilter.frequency.setValueAtTime(4000 + Math.random()*1000, now);
+                const noiseGain = audioCtx.createGain();
+                noiseGain.gain.setValueAtTime(0.0001, now);
+                noiseGain.gain.exponentialRampToValueAtTime(0.2, now + 0.006);
+                noiseGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.06);
+                noise.connect(noiseFilter).connect(noiseGain).connect(audioCtx.destination);
+                noise.start(now);
+                noise.stop(now + 0.05);
+                // Low thump (mechanical action)
+                const thump = audioCtx.createOscillator();
+                thump.type = 'sine';
+                thump.frequency.setValueAtTime(120 + Math.random()*40, now);
+                const thumpGain = audioCtx.createGain();
+                thumpGain.gain.setValueAtTime(0.0001, now);
+                thumpGain.gain.exponentialRampToValueAtTime(0.10, now + 0.012);
+                thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.10);
+                thump.connect(thumpGain).connect(audioCtx.destination);
+                thump.start(now);
+                thump.stop(now + 0.08);
+            }
+            function playTypeBell() {
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const bell = audioCtx.createOscillator();
+                bell.type = 'triangle';
+                bell.frequency.setValueAtTime(880, now);
+                const bellGain = audioCtx.createGain();
+                bellGain.gain.setValueAtTime(0.0001, now);
+                bellGain.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
+                bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+                bell.connect(bellGain).connect(audioCtx.destination);
+                bell.start(now);
+                bell.stop(now + 0.55);
+            }
+            function typeWriter() {
+                if (i < text.length) {
+                    const ch = text.charAt(i);
+                    typingDiv.innerHTML += ch;
+                    // attempt to resume context in case it was suspended by autoplay policy
+                    if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume().catch(()=>{}); }
+                    // Play click only for letters (A-Z)
+                    if (/[A-Za-z]/.test(ch)) {
+                        playTypeMech();
+                    }
+                    i++;
+                    setTimeout(typeWriter, 85);
+                } else {
+                    // end-of-line bell once typing completes
+                    playTypeBell();
+                }
+            }
+            setTimeout(typeWriter, 3500);
+
+            // Show borders after SEVE moves to top
+            const mainContainer = document.getElementById('mainContainer');
+            const fadeTextContainer = document.querySelector('.fade-text-container');
+            mainContainer.addEventListener('transitionend', function () {
+                if (mainContainer.classList.contains('top-center')) {
+                    fadeTextContainer.classList.add('borders-visible');
+                }
+            });
+        });
+        document.querySelector('.container').style.opacity = '0';
+        setTimeout(() => {
+            document.querySelector('.container').style.opacity = '1';
+            document.getElementById('deviceShell').style.opacity = '1';
+        }, 8500);
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>
