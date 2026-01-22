@@ -42,7 +42,7 @@
     "files": [
       "src1/**/*",
       "assets/**/*",
-      "SEVE-logo.jpeg",
+      "SEVE-logo.png",
       "drive_scanner.py",
       "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}",
       "!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}",
@@ -50,7 +50,7 @@
     ],
     "win": {
       "target": "portable",
-      "icon": "SEVE-logo.jpeg",
+      "icon": "SEVE-logo.png",
       "publisherName": "ByteCode",
       "requestedExecutionLevel": "requireAdministrator"
     },

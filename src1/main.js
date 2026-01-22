@@ -76,7 +76,7 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
-    icon: path.join(__dirname, '../assets/icon.ico'),
+    icon: path.join(__dirname, '../assets/SEVE-logo.png'),
     title: 'SEVE Desktop',
     autoHideMenuBar: true,
     webPreferences: {
@@ -127,11 +127,11 @@ ipcMain.handle('locate-file', async (_evt, filePath) => {
   // Set icon after window creation (with error handling)
   if (process.platform === 'win32') {
     try {
-      mainWindow.setIcon(path.join(__dirname, '../assets/icon.ico'));
+      mainWindow.setIcon(path.join(__dirname, '../assets/SEVE-logo.png'));
     } catch (error) {
       console.log('Failed to set ICO icon, trying PNG fallback');
       try {
-        mainWindow.setIcon(path.join(__dirname, '../SEVE-logo.jpeg'));
+        mainWindow.setIcon(path.join(__dirname, '../assets/SEVE-logo.png'));
       } catch (fallbackError) {
         console.log('Icon setting failed:', fallbackError.message);
       }

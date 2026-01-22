@@ -1,13 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SEVE Desktop</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap"
+        rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 </head>
+
 <body>
     <!-- SEVE Starting Animation -->
     <div class="center-container" id="mainContainer">
@@ -16,107 +23,244 @@
                 <div class="black-div" id="typingText"></div>
             </div>
         </div>
+        <div class="seve-logo" id="seveLogo" style="display: none;">
+            <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg"
+                xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="100%" viewBox="0 0 500 500"
+                enable-background="new 0 0 500 500" xml:space="preserve">
+                <path fill="#ff0000" opacity="1.000000" stroke="none"
+                    d="M261.091888,391.127258 C321.260071,351.606262 345.399597,295.680725 338.323944,224.184998 C375.040466,258.539185 390.511200,299.665741 382.803680,348.752899 C374.579498,401.130432 333.506927,445.125366 280.488525,456.542267 C229.133804,467.600952 185.386078,452.335266 148.833405,413.244659 C189.318420,418.516663 226.484344,412.068542 261.091888,391.127258 z" />
+                <path fill="#ff0000" opacity="1.000000" stroke="none"
+                    d="M197.850098,331.208954 C223.747833,340.064545 249.880417,341.906036 276.461121,338.360321 C265.031372,363.466034 205.248749,387.926239 165.794724,384.749390 C108.736534,380.155090 58.273186,338.433228 45.268444,281.044617 C32.847763,226.233398 56.284939,175.765244 88.442001,150.219238 C75.942963,240.722992 132.691742,309.689026 197.850098,331.208954 z" />
+                <path fill="#ff0000" opacity="1.000000" stroke="none"
+                    d="M117.959267,160.029419 C125.241768,99.977211 171.482941,52.179447 230.816788,43.190086 C281.856415,35.457344 330.043793,59.761002 350.984222,88.500847 C296.543304,81.692787 248.792282,96.163452 209.826309,135.189194 C170.795471,174.279907 156.733246,222.203720 163.817123,277.684814 C129.183121,245.452103 113.344429,206.977158 117.959267,160.029419 z" />
+                <path fill="#ff0000" opacity="1.000000" stroke="none"
+                    d="M435.713501,174.305038 C475.662903,232.834366 463.703369,308.998322 413.170044,352.237061 C420.037140,297.266205 405.826019,249.259460 366.782318,210.127106 C327.738953,170.995102 279.860962,156.744736 225.464310,163.465439 C270.090332,107.143478 375.414886,92.405128 435.713501,174.305038 z" />
+            </svg>
+        </div>
     </div>
 
     <!-- Device Outer Shell -->
+    <!-- Device Outer Shell (Main App Container) -->
     <div class="device-outer-shell" id="deviceShell" style="opacity:0;">
-        <div class="top-bar">
-            <button id="refreshBtn" class="refresh-btn">
-                <span class="refresh-icon">🔄</span>
-                Refresh
-            </button>
-        </div>
-        <div class="analysis-grid" id="analysisGrid">
-            <div class="analysis-card">
-                <div class="card-header">
-                    <div class="card-icon">💾</div>
-                    <h3 class="card-title">Step 1: Insert Media</h3>
-                </div>
-                <div class="card-content">
-                    <div class="card-image">
-                        <img src="https://cdn-icons-png.flaticon.com/512/2965/2965300.png" alt="Insert Pendrive"
-                            style="width: 100px; height: 100px; margin: 0 auto 15px; display: block;">
-                    </div>
-                    <p style="text-align: center; margin: 15px 0; color: #e0e0e0;">Insert your USB drive or select
-                        storage device to begin secure erasure process.</p>
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-logo">
+                <span class="logo-text">SEVE</span>
+                <span class="logo-dot">.</span>
+            </div>
+            <ul class="nav-links">
+                <li class="nav-item active" data-section="home">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-text">Home</span>
+                </li>
+                <li class="nav-item" data-section="erase-engine">
+                    <span class="nav-icon">🧹</span>
+                    <span class="nav-text">Erase Engine</span>
+                </li>
+                <li class="nav-item" data-section="health">
+                    <span class="nav-icon">🏥</span>
+                    <span class="nav-text">Health Dashboard</span>
+                </li>
+                <li class="nav-item" data-section="performance">
+                    <span class="nav-icon">⚡</span>
+                    <span class="nav-text">Performance</span>
+                </li>
+                <li class="nav-item" data-section="chat">
+                    <span class="nav-icon">💬</span>
+                    <span class="nav-text">Chat</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user-status">
+                    <div class="status-indicator online"></div>
+                    <span>System Active</span>
                 </div>
             </div>
-            <div class="analysis-card">
-                <div class="card-header">
-                    <div class="card-icon">🔍</div>
-                    <h3 class="card-title">Step 2: Select Drives</h3>
-                </div>
-                <div class="card-content">
-                    <div class="card-image">
-                        <img src="https://cdn-icons-png.flaticon.com/512/2889/2889676.png" alt="Select Drives"
-                            style="width: 100px; height: 100px; margin: 0 auto 15px; display: block;">
-                    </div>
-                    <p style="text-align: center; margin: 15px 0; color: #e0e0e0;">Choose the drives you want to
-                        securely erase. All selected data will be permanently deleted.</p>
-                </div>
-            </div>
-            <div class="analysis-card">
-                <div class="card-header">
-                    <div class="card-icon">📄</div>
-                    <h3 class="card-title">Step 3: Get Report</h3>
-                </div>
-                <div class="card-content">
-                    <div class="card-image">
-                        <img src="https://cdn-icons-png.flaticon.com/512/337/337946.png" alt="PDF Report"
-                            style="width: 100px; height: 100px; margin: 0 auto 15px; display: block;">
-                    </div>
-                    <p style="text-align: center; margin: 15px 0; color: #e0e0e0;">Download a detailed PDF log of all
-                        deleted files and erasure verification.</p>
-                </div>
-            </div>
-        </div>
-    
-        <div class="controls">
-            <button id="scanBtn" class="btn btn-primary">
-                <span class="btn-icon">🔍</span>
-                Scan Drives
-            </button>
-            <button id="saveBtn" class="btn btn-secondary" disabled>
-                <span class="btn-icon">💾</span>
-                Machine Report
-            </button>
-            <button id="pdfBtn" class="btn btn-accent" disabled>
-                <span class="btn-icon">📄</span>
-                PDF Report
-            </button>
-        </div>
+        </nav>
 
-        <!-- Loading Overlay -->
-        <div id="loading" class="loading" role="status" aria-live="polite" aria-atomic="true">
-            <div class="spinner" aria-hidden="true"></div>
-            <p id="loadingMessage" class="loading-message">Scanning drives...</p>
-            <div id="elapsed" class="elapsed-time">
-                <span class="sr-only">Time elapsed: </span>
-                <span id="elapsedTime" aria-live="off">0.0s</span>
-            </div>
-            <div class="progress-container">
-                <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                    <div id="progressFill" class="progress-fill"></div>
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Home Section -->
+            <section id="home" class="content-section active">
+                <div class="section-header">
+                    <h1>Welcome back, <span class="highlight">Admin</span></h1>
+                    <p>System Overview & Rapid Deployment</p>
                 </div>
-                <div id="progressPercent" class="progress-percent" aria-hidden="true">0%</div>
-            </div>
-            <div class="sr-only" id="progressAria" aria-live="polite">0% complete</div>
-        </div>
 
-        <div id="error" class="error hidden">
-            <span class="error-icon">❌</span>
-            <span id="errorText"></span>
-        </div>
+                <div class="home-grid">
+                    <div class="home-card large">
+                        <div class="card-header">
+                            <h3>Engine Status</h3>
+                            <span class="status-badge">Standby</span>
+                        </div>
+                        <div class="code-preview">
+                            <pre><code>// SEVE Engine Initializing...
+const engine = new SeveEngine({
+    mode: 'secure_erase',
+    verification: true,
+    threads: 8
+});
 
-        <div id="results" class="results hidden">
-            <div id="driveCards"></div>
-            <div class="actions">
-                <button id="deleteBtn" class="btn btn-danger" disabled>
-                    <span class="btn-icon">🗑️</span>
-                    Delete Selected
-                </button>
-            </div>
-        </div>
+engine.on('scan', (drives) => {
+    console.log(`Detected ${drives.length} volumes`);
+});
+
+await engine.boot();</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="home-card">
+                        <div class="card-icon">🔐</div>
+                        <h3>Security Level</h3>
+                        <p>Military Grade (DOD 5220.22-M)</p>
+                    </div>
+
+                    <div class="home-card">
+                        <div class="card-icon">📊</div>
+                        <h3>Last Clean</h3>
+                        <p>4.2 TB Erased securely</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Erase Engine Section (Existing UI) -->
+            <section id="erase-engine" class="content-section">
+                <div class="top-bar">
+                    <button id="refreshBtn" class="refresh-btn">
+                        <span class="refresh-icon">🔄</span>
+                        Refresh
+                    </button>
+                </div>
+                <div class="analysis-grid" id="analysisGrid">
+                    <!-- ... Analysis Cards ... -->
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <div class="card-icon">💾</div>
+                            <h3 class="card-title">Step 1: Insert Media</h3>
+                        </div>
+                        <div class="card-content">
+                            <div class="card-image">
+                                <img src="https://cdn-icons-png.flaticon.com/512/2965/2965300.png" alt="Insert Pendrive"
+                                    style="width: 100px; height: 100px; margin: 0 auto 15px; display: block;">
+                            </div>
+                            <p style="text-align: center; margin: 15px 0; color: #e0e0e0;">Insert your USB drive or
+                                select
+                                storage device to begin secure erasure process.</p>
+                        </div>
+                    </div>
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <div class="card-icon">🔍</div>
+                            <h3 class="card-title">Step 2: Select Drives</h3>
+                        </div>
+                        <div class="card-content">
+                            <div class="card-image">
+                                <img src="https://cdn-icons-png.flaticon.com/512/2889/2889676.png" alt="Select Drives"
+                                    style="width: 100px; height: 100px; margin: 0 auto 15px; display: block;">
+                            </div>
+                            <p style="text-align: center; margin: 15px 0; color: #e0e0e0;">Choose the drives you want to
+                                securely erase. All selected data will be permanently deleted.</p>
+                        </div>
+                    </div>
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <div class="card-icon">📄</div>
+                            <h3 class="card-title">Step 3: Get Report</h3>
+                        </div>
+                        <div class="card-content">
+                            <div class="card-image">
+                                <img src="https://cdn-icons-png.flaticon.com/512/337/337946.png" alt="PDF Report"
+                                    style="width: 100px; height: 100px; margin: 0 auto 15px; display: block;">
+                            </div>
+                            <p style="text-align: center; margin: 15px 0; color: #e0e0e0;">Download a detailed PDF log
+                                of all
+                                deleted files and erasure verification.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button id="scanBtn" class="btn btn-primary">
+                        <span class="btn-icon">🔍</span>
+                        Scan Drives
+                    </button>
+                    <button id="saveBtn" class="btn btn-secondary" disabled>
+                        <span class="btn-icon">💾</span>
+                        Machine Report
+                    </button>
+                    <button id="pdfBtn" class="btn btn-accent" disabled>
+                        <span class="btn-icon">📄</span>
+                        PDF Report
+                    </button>
+                </div>
+
+                <!-- Loading Overlay -->
+                <div id="loading" class="loading" role="status" aria-live="polite" aria-atomic="true">
+                    <div class="spinner" aria-hidden="true"></div>
+                    <p id="loadingMessage" class="loading-message">Scanning drives...</p>
+                    <div id="elapsed" class="elapsed-time">
+                        <span class="sr-only">Time elapsed: </span>
+                        <span id="elapsedTime" aria-live="off">0.0s</span>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+                            aria-valuenow="0">
+                            <div id="progressFill" class="progress-fill"></div>
+                        </div>
+                        <div id="progressPercent" class="progress-percent" aria-hidden="true">0%</div>
+                    </div>
+                    <div class="sr-only" id="progressAria" aria-live="polite">0% complete</div>
+                </div>
+
+                <div id="error" class="error hidden">
+                    <span class="error-icon">❌</span>
+                    <span id="errorText"></span>
+                </div>
+
+                <div id="results" class="results hidden">
+                    <div id="driveCards"></div>
+                    <div class="actions">
+                        <button id="deleteBtn" class="btn btn-danger" disabled>
+                            <span class="btn-icon">🗑️</span>
+                            Delete Selected
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Health Section -->
+            <section id="health" class="content-section">
+                <div class="section-header">
+                    <h1>Health <span class="highlight">Dashboard</span></h1>
+                    <p>Disk Lifespan and Integrity Monitoring</p>
+                </div>
+                <div class="placeholder-content">
+                    <p>Live SMART data monitoring coming soon.</p>
+                </div>
+            </section>
+
+            <!-- Performance Section -->
+            <section id="performance" class="content-section">
+                <div class="section-header">
+                    <h1>Performance <span class="highlight">Metrics</span></h1>
+                    <p>IOPS and Throughput Analytics</p>
+                </div>
+                <div class="placeholder-content">
+                    <p>Real-time read/write speed analytics coming soon.</p>
+                </div>
+            </section>
+
+            <!-- Chat Section -->
+            <section id="chat" class="content-section">
+                <div class="section-header">
+                    <h1>SEVE <span class="highlight">Chat</span></h1>
+                    <p>AI Support & Command Interface</p>
+                </div>
+                <div class="placeholder-content">
+                    <p>Integrated GPT-4 support for erasure protocols coming soon.</p>
+                </div>
+            </section>
+        </main>
     </div>
 
     <!-- Operation Success Modal -->
@@ -131,13 +275,18 @@
                     <div style="font-size:24px;">✅</div>
                     <div style="font-size:18px;font-weight:500;">Operation completed successfully</div>
                 </div>
-                <div id="opSummary" style="margin-bottom:20px;padding:12px;background:rgba(0,0,0,0.1);border-radius:6px;"></div>
+                <div id="opSummary"
+                    style="margin-bottom:20px;padding:12px;background:rgba(0,0,0,0.1);border-radius:6px;"></div>
                 <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;">
-                    <button id="saveClearanceBtn" class="btn btn-secondary"><span class="btn-icon">💾</span> Machine Report</button>
-                    <button id="pdfClearanceBtn" class="btn btn-accent"><span class="btn-icon">📄</span> PDF Report</button>
+                    <button id="saveClearanceBtn" class="btn btn-secondary"><span class="btn-icon">💾</span> Machine
+                        Report</button>
+                    <button id="pdfClearanceBtn" class="btn btn-accent"><span class="btn-icon">📄</span> PDF
+                        Report</button>
                 </div>
             </div>
-            <div id="clearanceDetails" style="margin:0 20px 20px;padding:12px;background:rgba(0,0,0,0.1);border-radius:6px;display:none;"></div>
+            <div id="clearanceDetails"
+                style="margin:0 20px 20px;padding:12px;background:rgba(0,0,0,0.1);border-radius:6px;display:none;">
+            </div>
         </div>
     </div>
 
@@ -181,22 +330,32 @@
 
     <script>
         window.addEventListener('DOMContentLoaded', function () {
-            setTimeout(function () {
-                document.getElementById('mainContainer').classList.add('top-center');
-                setTimeout(function () {
-                    document.querySelector('.container').style.opacity = '1';
-                    document.getElementById('deviceShell').style.opacity = '1';
-                }, 1000);
-            }, 7500);
             var text = 'SECURE ERASE & VERIFICATION ENGINE';
             var typingDiv = document.getElementById('typingText');
             var i = 0;
+            var mainContainer = document.getElementById('mainContainer');
+            var fadeTextContainer = document.querySelector('.fade-text-container');
+            var fadeText = document.querySelector('.fade-text');
+            var seveLogo = document.getElementById('seveLogo');
+            var deviceShell = document.getElementById('deviceShell');
+
+            // Lock scroll during animation
+            document.body.classList.add('no-scroll');
+            window.scrollTo(0, 0);
+
+            // Clear any existing content first
+            if (typingDiv) {
+                typingDiv.innerHTML = '';
+            }
+
             // WebAudio typing sound: mechanical keyboard/typewriter-like
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             let audioCtx = null;
             try { audioCtx = new AudioCtx(); } catch (e) { audioCtx = null; }
+
             // Create a short noise buffer for the "clack"
             function makeNoiseBuffer() {
+                if (!audioCtx) return null;
                 const duration = 0.03; // 30ms noise
                 const sampleRate = audioCtx.sampleRate;
                 const buffer = audioCtx.createBuffer(1, duration * sampleRate, sampleRate);
@@ -206,17 +365,21 @@
                 }
                 return buffer;
             }
+
             let noiseBuffer = null;
+
             function playTypeMech() {
                 if (!audioCtx) return;
                 const now = audioCtx.currentTime;
                 if (!noiseBuffer) noiseBuffer = makeNoiseBuffer();
+                if (!noiseBuffer) return;
+
                 // Noise burst (key click)
                 const noise = audioCtx.createBufferSource();
                 noise.buffer = noiseBuffer;
                 const noiseFilter = audioCtx.createBiquadFilter();
                 noiseFilter.type = 'lowpass';
-                noiseFilter.frequency.setValueAtTime(4000 + Math.random()*1000, now);
+                noiseFilter.frequency.setValueAtTime(4000 + Math.random() * 1000, now);
                 const noiseGain = audioCtx.createGain();
                 noiseGain.gain.setValueAtTime(0.0001, now);
                 noiseGain.gain.exponentialRampToValueAtTime(0.2, now + 0.006);
@@ -224,10 +387,11 @@
                 noise.connect(noiseFilter).connect(noiseGain).connect(audioCtx.destination);
                 noise.start(now);
                 noise.stop(now + 0.05);
+
                 // Low thump (mechanical action)
                 const thump = audioCtx.createOscillator();
                 thump.type = 'sine';
-                thump.frequency.setValueAtTime(120 + Math.random()*40, now);
+                thump.frequency.setValueAtTime(120 + Math.random() * 40, now);
                 const thumpGain = audioCtx.createGain();
                 thumpGain.gain.setValueAtTime(0.0001, now);
                 thumpGain.gain.exponentialRampToValueAtTime(0.10, now + 0.012);
@@ -236,6 +400,7 @@
                 thump.start(now);
                 thump.stop(now + 0.08);
             }
+
             function playTypeBell() {
                 if (!audioCtx) return;
                 const now = audioCtx.currentTime;
@@ -250,12 +415,15 @@
                 bell.start(now);
                 bell.stop(now + 0.55);
             }
+
             function typeWriter() {
-                if (i < text.length) {
+                if (i < text.length && typingDiv) {
                     const ch = text.charAt(i);
                     typingDiv.innerHTML += ch;
                     // attempt to resume context in case it was suspended by autoplay policy
-                    if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume().catch(()=>{}); }
+                    if (audioCtx && audioCtx.state === 'suspended') {
+                        audioCtx.resume().catch(() => { });
+                    }
                     // Play click only for letters (A-Z)
                     if (/[A-Za-z]/.test(ch)) {
                         playTypeMech();
@@ -265,25 +433,73 @@
                 } else {
                     // end-of-line bell once typing completes
                     playTypeBell();
+                    // Start the final convergence sequence after typing is complete
+                    setTimeout(startFinalSequence, 500);
                 }
             }
-            setTimeout(typeWriter, 3500);
 
-            // Show borders after SEVE moves to top
-            const mainContainer = document.getElementById('mainContainer');
-            const fadeTextContainer = document.querySelector('.fade-text-container');
-            mainContainer.addEventListener('transitionend', function () {
-                if (mainContainer.classList.contains('top-center')) {
+            function startFinalSequence() {
+                if (!mainContainer || !fadeTextContainer || !fadeText || !seveLogo) return;
+
+                // Add final state class to container
+                mainContainer.classList.add('final-state');
+
+                // First: Show the logo with animation
+                seveLogo.style.display = 'block';
+                seveLogo.classList.add('visible');
+
+                // Immediately start fading and minimizing the text when logo appears
+                setTimeout(() => {
+                    fadeTextContainer.classList.add('converged');
+                    fadeText.classList.add('converged');
+                }, 100);
+
+                const isMobile = window.innerWidth <= 1024;
+                const finishDelay = isMobile ? 2000 : 800;
+
+                // Show main content after the delay
+                setTimeout(() => {
+                    document.body.classList.remove('no-scroll');
+                    deviceShell.style.opacity = '1';
+
+                    // Fade out and remove the logo/container completely (quicker)
+                    seveLogo.classList.add('fade-out');
+                    setTimeout(() => {
+                        if (mainContainer) mainContainer.remove();
+                    }, 400); // Wait for quicker fade-out
+                }, finishDelay);
+            }
+
+            const isMobile = window.innerWidth <= 1024;
+
+            if (isMobile) {
+                // On mobile, skip the pre-typing delay and typewriter, go straight to logo
+                startFinalSequence();
+            } else {
+                // Desktop sequence: start typing after delay
+                setTimeout(typeWriter, 3500);
+
+                // Build exact same logic as requested: Move SEVE to top after 7.5 seconds
+                setTimeout(function () {
+                    if (mainContainer && !mainContainer.classList.contains('final-state')) {
+                        mainContainer.classList.add('top-center');
+                    }
+                }, 7500);
+            }
+
+            // Handle transition end for borders
+            const handleTransitionEnd = function () {
+                if (mainContainer && mainContainer.classList.contains('top-center') && fadeTextContainer) {
                     fadeTextContainer.classList.add('borders-visible');
                 }
-            });
+            };
+
+            if (mainContainer) {
+                mainContainer.addEventListener('transitionend', handleTransitionEnd);
+            }
         });
-        document.querySelector('.container').style.opacity = '0';
-        setTimeout(() => {
-            document.querySelector('.container').style.opacity = '1';
-            document.getElementById('deviceShell').style.opacity = '1';
-        }, 8500);
     </script>
     <script src="script.js"></script>
 </body>
+
 </html>

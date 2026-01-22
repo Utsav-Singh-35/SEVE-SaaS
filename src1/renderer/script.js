@@ -224,6 +224,28 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('DOMContentLoaded', function() {
     initBackgroundAnimation();
     
+    // Sidebar Navigation Logic
+    const navItems = document.querySelectorAll('.nav-item');
+    const sections = document.querySelectorAll('.content-section');
+
+    navItems.forEach(item => {
+        item.addEventListener('click', () => {
+            const targetSection = item.getAttribute('data-section');
+            
+            // Update active nav item
+            navItems.forEach(nav => nav.classList.remove('active'));
+            item.classList.add('active');
+
+            // Show target section
+            sections.forEach(section => {
+                section.classList.remove('active');
+                if (section.id === targetSection) {
+                    section.classList.add('active');
+                }
+            });
+        });
+    });
+    
     const scanBtn = document.getElementById('scanBtn');
     const saveBtn = document.getElementById('saveBtn');
     const pdfBtn = document.getElementById('pdfBtn');
