@@ -642,38 +642,52 @@ function promptDriveSelection(drives) {
         const overlay = document.createElement('div');
         overlay.style.position = 'fixed';
         overlay.style.inset = '0';
-        overlay.style.background = 'rgba(0,0,0,0.5)';
+        overlay.style.background = 'rgba(0,0,0,0.8)';
+        overlay.style.backdropFilter = 'blur(15px)';
         overlay.style.display = 'flex';
         overlay.style.alignItems = 'center';
         overlay.style.justifyContent = 'center';
         overlay.style.zIndex = '9999';
 
         const panel = document.createElement('div');
-        panel.style.background = 'var(--card-bg, rgba(255,255,255,0.12))';
-        panel.style.backdropFilter = 'blur(10px)';
-        panel.style.border = '1px solid rgba(255,255,255,0.2)';
-        panel.style.borderRadius = '12px';
-        panel.style.padding = '20px';
-        panel.style.minWidth = '360px';
+        panel.style.background = 'rgba(255, 255, 255, 0.08)';
+        panel.style.backdropFilter = 'blur(25px)';
+        panel.style.webkitBackdropFilter = 'blur(25px)';
+        panel.style.border = '1px solid rgba(255,255,255,0.15)';
+        panel.style.borderRadius = '20px';
+        panel.style.padding = '40px';
+        panel.style.minWidth = '500px';
+        panel.style.maxWidth = '600px';
         panel.style.color = '#fff';
+        panel.style.boxShadow = '0 25px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 68, 68, 0.1)';
 
         const listHtml = drives.map(d => `
-            <label style="display:flex;align-items:center;gap:10px;margin:6px 0;">
-                <input type="checkbox" class="drive-check" value="${d}">
-                <span>${d}</span>
+            <label style="display:flex;align-items:center;gap:16px;margin:16px 0;padding:16px;background:rgba(255,255,255,0.05);border-radius:12px;cursor:pointer;transition:all 0.2s ease;border:1px solid rgba(255,255,255,0.1);" 
+                   onmouseover="this.style.background='rgba(255,68,68,0.1)';this.style.borderColor='rgba(255,68,68,0.3)'" 
+                   onmouseout="this.style.background='rgba(255,255,255,0.05)';this.style.borderColor='rgba(255,255,255,0.1)'">
+                <input type="checkbox" class="drive-check" value="${d}" style="width:18px;height:18px;accent-color:#ff4444;">
+                <span style="font-size:1.2rem;font-weight:500;color:#ffffff;">${d}</span>
             </label>
         `).join('');
 
         panel.innerHTML = `
-            <div style="font-size:1.1rem;margin-bottom:10px;color:#ffdede">Select one or more drives to scan</div>
-            <div style="max-height:220px;overflow:auto;padding:6px 2px;border:1px solid rgba(255,255,255,0.1);border-radius:8px;">
+            <div style="font-size:1.8rem;margin-bottom:24px;color:#ffffff;font-weight:600;text-align:center;">Select Drives to Scan</div>
+            <div style="font-size:1rem;margin-bottom:32px;color:#aaaaaa;text-align:center;line-height:1.5;">Choose one or more drives for secure erasure analysis</div>
+            <div style="max-height:300px;overflow:auto;padding:8px;border:1px solid rgba(255,255,255,0.1);border-radius:16px;background:rgba(0,0,0,0.3);">
                 ${listHtml}
             </div>
-            <div style="display:flex;gap:10px;justify-content:space-between;margin-top:12px;align-items:center;">
-                <div style="opacity:0.8;font-size:0.85rem;">Tip: You can select multiple drives</div>
-                <div>
-                    <button id="cancelBtn" class="btn btn-secondary">Cancel</button>
-                    <button id="okBtn" class="btn btn-primary">Scan</button>
+            <div style="margin-top:24px;">
+                <div style="opacity:0.7;font-size:0.95rem;color:#ff6666;display:flex;align-items:center;gap:8px;margin-bottom:20px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 16v-4"></path>
+                        <path d="M12 8h.01"></path>
+                    </svg>
+                    Multiple drives can be selected
+                </div>
+                <div style="display:flex;gap:12px;justify-content:center;">
+                    <button id="cancelBtn" class="modal-btn modal-btn-secondary">Cancel</button>
+                    <button id="okBtn" class="modal-btn modal-btn-primary">Scan Drives</button>
                 </div>
             </div>
         `;

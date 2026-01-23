@@ -146,99 +146,77 @@ await engine.boot();</code></pre>
                 </div>
             </section>
 
-            <!-- Erase Engine Section (Existing UI) -->
+            <!-- Erase Engine Section -->
             <section id="erase-engine" class="content-section">
-                <div class="analysis-grid" id="analysisGrid">
-                    <!-- ... Analysis Cards ... -->
-                    <div class="analysis-card">
-                        <div class="card-header">
-                            <div class="card-icon">💾</div>
-                            <h3 class="card-title">Step 1: Insert Media</h3>
+                <div class="section-header">
+                    <h1>Erase <span class="highlight">Engine</span></h1>
+                    <p>Secure Data Erasure & Verification</p>
+                </div>
+
+                <!-- Step Cards -->
+                <div class="step-cards" id="stepCards">
+                    <div class="step-card">
+                        <div class="step-header">
+                            <i data-lucide="usb" class="step-icon"></i>
+                            <h3>Step 1: Insert Media</h3>
                         </div>
-                        <div class="card-content">
-                            <div class="card-image">
-                                <img src="https://cdn-icons-png.flaticon.com/512/2965/2965300.png" alt="Insert Pendrive"
-                                    style="width: 100px; height: 100px; margin: 0 auto 15px; display: block;">
-                            </div>
-                            <p style="text-align: center; margin: 15px 0; color: #e0e0e0;">Insert your USB drive or
-                                select
-                                storage device to begin secure erasure process.</p>
-                        </div>
+                        <p>Insert your USB drive or select storage device to begin secure erasure process.</p>
                     </div>
-                    <div class="analysis-card">
-                        <div class="card-header">
-                            <div class="card-icon">🔍</div>
-                            <h3 class="card-title">Step 2: Select Drives</h3>
+                    
+                    <div class="step-card">
+                        <div class="step-header">
+                            <i data-lucide="hard-drive" class="step-icon"></i>
+                            <h3>Step 2: Select Drives</h3>
                         </div>
-                        <div class="card-content">
-                            <div class="card-image">
-                                <img src="https://cdn-icons-png.flaticon.com/512/2889/2889676.png" alt="Select Drives"
-                                    style="width: 100px; height: 100px; margin: 0 auto 15px; display: block;">
-                            </div>
-                            <p style="text-align: center; margin: 15px 0; color: #e0e0e0;">Choose the drives you want to
-                                securely erase. All selected data will be permanently deleted.</p>
-                        </div>
+                        <p>Choose the drives you want to securely erase. All selected data will be permanently deleted.</p>
                     </div>
-                    <div class="analysis-card">
-                        <div class="card-header">
-                            <div class="card-icon">📄</div>
-                            <h3 class="card-title">Step 3: Get Report</h3>
+                    
+                    <div class="step-card">
+                        <div class="step-header">
+                            <i data-lucide="file-text" class="step-icon"></i>
+                            <h3>Step 3: Get Report</h3>
                         </div>
-                        <div class="card-content">
-                            <div class="card-image">
-                                <img src="https://cdn-icons-png.flaticon.com/512/337/337946.png" alt="PDF Report"
-                                    style="width: 100px; height: 100px; margin: 0 auto 15px; display: block;">
-                            </div>
-                            <p style="text-align: center; margin: 15px 0; color: #e0e0e0;">Download a detailed PDF log
-                                of all
-                                deleted files and erasure verification.</p>
-                        </div>
+                        <p>Download a detailed PDF log of all deleted files and erasure verification.</p>
                     </div>
                 </div>
 
-                <div class="controls">
+                <!-- Action Buttons -->
+                <div class="erase-actions">
                     <button id="scanBtn" class="btn btn-primary">
-                        <span class="btn-icon">🔍</span>
+                        <i data-lucide="search" class="btn-icon"></i>
                         Scan Drives
                     </button>
                     <button id="saveBtn" class="btn btn-secondary" disabled>
-                        <span class="btn-icon">💾</span>
+                        <i data-lucide="download" class="btn-icon"></i>
                         Machine Report
                     </button>
                     <button id="pdfBtn" class="btn btn-accent" disabled>
-                        <span class="btn-icon">📄</span>
+                        <i data-lucide="file-text" class="btn-icon"></i>
                         PDF Report
                     </button>
                 </div>
 
-                <!-- Loading Overlay -->
-                <div id="loading" class="loading" role="status" aria-live="polite" aria-atomic="true">
-                    <div class="spinner" aria-hidden="true"></div>
-                    <p id="loadingMessage" class="loading-message">Scanning drives...</p>
-                    <div id="elapsed" class="elapsed-time">
-                        <span class="sr-only">Time elapsed: </span>
-                        <span id="elapsedTime" aria-live="off">0.0s</span>
-                    </div>
-                    <div class="progress-container">
-                        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
-                            aria-valuenow="0">
-                            <div id="progressFill" class="progress-fill"></div>
-                        </div>
-                        <div id="progressPercent" class="progress-percent" aria-hidden="true">0%</div>
-                    </div>
-                    <div class="sr-only" id="progressAria" aria-live="polite">0% complete</div>
+                <!-- Error State (Hidden by default) -->
+                <div id="error" class="error-state hidden">
+                    <i data-lucide="alert-circle" class="error-icon"></i>
+                    <h3>Scan Failed</h3>
+                    <p id="errorText">An error occurred while scanning drives.</p>
+                    <button class="btn btn-secondary" onclick="document.getElementById('error').classList.add('hidden')">
+                        <i data-lucide="x" class="btn-icon"></i>
+                        Dismiss
+                    </button>
                 </div>
 
-                <div id="error" class="error hidden">
-                    <span class="error-icon">❌</span>
-                    <span id="errorText"></span>
-                </div>
-
-                <div id="results" class="results hidden">
-                    <div id="driveCards"></div>
-                    <div class="actions">
+                <!-- Results Section (Hidden by default) -->
+                <div id="results" class="results-section hidden">
+                    <div class="results-header">
+                        <h3>Detected Drives</h3>
+                        <p>Select the drives you want to securely erase</p>
+                    </div>
+                    <div id="driveCards" class="drive-cards"></div>
+                    <div class="results-actions">
                         <button id="deleteBtn" class="btn btn-danger" disabled>
-                            <span class="btn-icon">🗑️</span>
+                            <i data-lucide="trash-2" class="btn-icon"></i>
                             Delete Selected
                         </button>
                     </div>
@@ -521,6 +499,38 @@ await engine.boot();</code></pre>
         // Initialize Lucide icons
         lucide.createIcons();
     </script>
+
+    <!-- Full-Screen Loading Overlay (Hidden by default) -->
+    <div id="loading" class="loading-overlay hidden">
+        <div class="loading-modal">
+            <div class="loading-spinner">
+                <!-- Multi-layered loading animation -->
+                <div class="spinner-container">
+                    <div class="spinner-ring ring-1"></div>
+                    <div class="spinner-ring ring-2"></div>
+                    <div class="spinner-ring ring-3"></div>
+                    <div class="spinner-center">
+                        <i data-lucide="hard-drive" class="center-icon"></i>
+                    </div>
+                </div>
+            </div>
+            <h3 class="loading-title">Scanning Drives</h3>
+            <p class="loading-subtitle">Please wait while we detect your storage devices...</p>
+            
+            <div class="progress-section">
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill">
+                        <div class="progress-shine"></div>
+                    </div>
+                </div>
+                <div class="progress-info">
+                    <span id="progressPercent" class="progress-text">0%</span>
+                    <span id="elapsedTime" class="elapsed-text">0.0s</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </body>
 
 </html>
