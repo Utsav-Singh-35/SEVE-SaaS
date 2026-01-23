@@ -66,7 +66,6 @@ body {
 
 .search-btn:hover {
     opacity: 0.9;
-    transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(226, 99, 99, 0.3);
 }
 
@@ -108,7 +107,6 @@ body {
 .file-item:hover {
     background: rgba(60, 60, 60, 0.6);
     border-color: rgba(226, 99, 99, 0.3);
-    transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
@@ -186,7 +184,6 @@ body {
 
 .preview-btn:hover {
     background: rgba(226, 99, 99, 0.4);
-    transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(226, 99, 99, 0.2);
 }
 
@@ -598,22 +595,44 @@ body {
     justify-content: flex-start;
     gap: 16px;
     padding: 16px 20px;
-    background: #000000;
-    border: 1px solid #333333;
-    border-radius: 10px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #1a1a2f 100%);
+    border: 1px solid #2a2a3e;
+    border-radius: 12px;
     color: #ffffff;
     font-size: 1.1rem;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     margin: 0;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+.sidebar-refresh-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(74, 158, 255, 0.1), transparent);
+    transition: left 0.5s ease;
 }
 
 .sidebar-refresh-btn:hover {
-    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
-    border-color: #ff6b6b;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4), 0 0 20px rgba(74, 158, 255, 0.15) !important;
+    border-color: #4a9eff !important;
+    background: linear-gradient(135deg, #1e1e32 0%, #1f1f33 100%) !important;
+    color: #ffffff !important;
+}
+
+.sidebar-refresh-btn:hover::before {
+    left: 100%;
+}
+
+.sidebar-refresh-btn:hover .refresh-icon {
+    color: #6bb6ff;
 }
 
 .sidebar-refresh-btn .refresh-icon {
@@ -621,11 +640,17 @@ body {
     height: 20px;
     color: #4a9eff;
     stroke-width: 2;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .sidebar-refresh-btn .refresh-text {
     font-weight: 500;
     font-size: 1.1rem;
+    transition: all 0.3s ease;
+}
+
+.sidebar-refresh-btn:hover .refresh-text {
+    color: #ffffff;
 }
 
 .nav-links {
@@ -642,35 +667,64 @@ body {
     gap: 18px;
     color: #888888;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
     font-weight: 500;
     font-size: 1.05rem;
     border-left: 3px solid transparent;
     margin-bottom: 4px;
+    background: transparent;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.nav-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+    transition: left 0.4s ease;
+    z-index: 1;
 }
 
 .nav-item:hover {
-    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+    background: linear-gradient(135deg, #1a1a2e 0%, #1a1a2f 100%);
     color: #ffffff;
-    border-left-color: transparent;
-    border-radius: 12px;
+    border-left-color: #ff6600;
+    border-radius: 0 12px 12px 0;
     margin-right: 24px;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.nav-item:hover::before {
+    left: 100%;
 }
 
 .nav-item:hover .nav-icon {
     color: #ffffff;
 }
 
+.nav-item:hover .nav-text {
+    color: #ffffff;
+}
+
 .nav-item.active {
     color: #ffffff;
-    background: #111111;
+    background: linear-gradient(135deg, #2a1a2e 0%, #2a1a2f 100%);
     border-left-color: #ff4444;
+    border-radius: 0 12px 12px 0;
+    margin-right: 24px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
 }
 
 .nav-item.active .nav-icon {
+    color: #ffffff;
+}
+
+.nav-item.active .nav-text {
     color: #ffffff;
 }
 
@@ -680,13 +734,18 @@ body {
     color: #888888;
     stroke-width: 2;
     flex-shrink: 0;
-    transition: color 0.2s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 2;
+    position: relative;
 }
 
 .nav-text {
     font-weight: 500;
     flex: 1;
     font-size: 1.05rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 2;
+    position: relative;
 }
 
 .sidebar-footer {
@@ -767,22 +826,22 @@ body {
 }
 
 .home-card {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 20px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #1a1a2f 100%);
+    border: 1px solid #2a2a3e;
+    border-radius: 16px;
     padding: 2rem;
     transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
 .home-card.large {
     grid-column: span 2;
+    background: linear-gradient(135deg, #2a1a2e 0%, #2a1a2f 100%);
+    border-color: #3a2a3e;
 }
 
 .home-card:hover {
-    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
-    border-color: #ff6b6b;
-    transform: translateY(-4px);
-    box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
 }
 
 .home-card h3 {
@@ -796,20 +855,22 @@ body {
 }
 
 .status-badge {
-    background: rgba(255, 68, 68, 0.1);
-    color: #ff4444;
-    padding: 4px 12px;
+    background: linear-gradient(135deg, #ff4444 0%, #ff4445 100%);
+    color: #ffffff;
+    padding: 6px 16px;
     border-radius: 20px;
     font-size: 0.8rem;
     font-weight: 600;
+    box-shadow: 0 2px 8px rgba(255, 68, 68, 0.3);
 }
 
 .code-preview {
-    background: #000;
+    background: #000000;
     padding: 1.5rem;
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid #2a2a3e;
     margin-top: 1rem;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
 .code-preview pre {
@@ -834,14 +895,14 @@ body {
 }
 
 .analysis-card {
-    background: #252525;
-    border-radius: 14px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #1a1a2f 100%);
+    border: 1px solid #2a2a3e;
+    border-radius: 16px;
     padding: 25px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
     min-height: 280px;
     display: flex;
     flex-direction: column;
-    border: 1px solid #333;
     position: relative;
     overflow: hidden;
     overflow-y: auto;
@@ -851,9 +912,7 @@ body {
 }
 
 .analysis-card:hover {
-    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
-    transform: translateY(-4px);
-    box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
 }
 
 .card-header {
@@ -867,15 +926,16 @@ body {
 .card-icon {
     font-size: 2rem;
     margin-right: 12px;
-    background: rgba(226, 99, 99, 0.1);
+    background: linear-gradient(135deg, #ff4444 0%, #ff4445 100%);
     width: 50px;
     height: 50px;
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #e26363;
+    color: #ffffff;
     transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(255, 68, 68, 0.3);
 }
 
 .card-title {
@@ -1056,66 +1116,55 @@ button:disabled,
 button:hover:not(:disabled),
 .btn:hover:not(:disabled),
 .action-btn:hover:not(:disabled),
-.refresh-btn:hover:not(:disabled),
 .modal-close:hover:not(:disabled) {
-    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+    background: #e26363;
     color: #fff;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 16px rgba(255, 107, 107, 0.3);
-    border: 1px solid #ff6b6b;
+    box-shadow: 0 4px 16px rgba(226, 99, 99, 0.15);
+    border: 1px solid #e26363;
 }
 
 .btn-primary {
-    background: #e26363;
+    background: linear-gradient(135deg, #ff4444 0%, #ff4445 100%);
     color: #fff;
-    border: 1px solid #e26363;
+    border: 1px solid #ff4444;
+    box-shadow: 0 4px 15px rgba(255, 68, 68, 0.3);
 }
 
 .btn-primary:hover:not(:disabled) {
-    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
-    border-color: #ff6b6b;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 16px rgba(255, 107, 107, 0.3);
+    box-shadow: 0 6px 20px rgba(255, 68, 68, 0.4);
 }
 
 .btn-secondary {
-    background: #2a2a2a;
+    background: linear-gradient(135deg, #1a1a2e 0%, #1a1a2f 100%);
     color: #fff;
-    border: 1px solid #444;
+    border: 1px solid #2a2a3e;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
 .btn-secondary:hover:not(:disabled) {
-    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
-    border-color: #ff6b6b;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 16px rgba(255, 107, 107, 0.3);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
 }
 
 .btn-accent {
-    background: #252525;
-    color: #e26363;
-    border: 1px solid #e26363;
+    background: linear-gradient(135deg, #2a1a2e 0%, #2a1a2f 100%);
+    color: #ffffff;
+    border: 1px solid #3a2a3e;
+    box-shadow: 0 4px 15px rgba(42, 26, 46, 0.3);
 }
 
 .btn-accent:hover:not(:disabled) {
-    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
-    color: #fff;
-    border-color: #ff6b6b;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 16px rgba(255, 107, 107, 0.3);
+    box-shadow: 0 6px 20px rgba(42, 26, 46, 0.4);
 }
 
 .btn-danger {
-    background: #c0392b;
+    background: linear-gradient(135deg, #c0392b 0%, #c0392c 100%);
     color: #fff;
     border: 1px solid #c0392b;
+    box-shadow: 0 4px 15px rgba(192, 57, 43, 0.3);
 }
 
 .btn-danger:hover:not(:disabled) {
-    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
-    border-color: #ff6b6b;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 16px rgba(255, 107, 107, 0.3);
+    box-shadow: 0 6px 20px rgba(192, 57, 43, 0.4);
 }
 
 .refresh-btn {
@@ -1126,10 +1175,7 @@ button:hover:not(:disabled),
     padding: 0.5rem 1.2rem;
 }
 
-.refresh-btn:hover:not(:disabled) {
-    background: #e26363;
-    color: #fff;
-}
+/* Sidebar refresh button has its own specific hover styles above */
 
 .modal-close {
     background: transparent;
@@ -1243,7 +1289,6 @@ button:hover:not(:disabled),
 
 #opSuccessModal .btn-accent:hover {
     background: linear-gradient(135deg, #22c55e, #16a34a);
-    transform: translateY(-1px);
 }
 
 /* Modal backdrop */
