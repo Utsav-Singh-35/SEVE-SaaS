@@ -1,7 +1,19 @@
+:root {
+    --font-main: 'Inter', sans-serif;
+    --font-heading: 'Outfit', sans-serif;
+    --font-mono: 'Space Grotesk', monospace;
+
+    --primary: #ff4444;
+    --bg-dark: #0d0d12;
+    --card-bg: rgba(255, 255, 255, 0.03);
+}
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 body {
@@ -9,6 +21,8 @@ body {
     margin: 0;
     background: #000;
     color: #ffffff;
+    font-family: var(--font-main);
+    line-height: 1.5;
 }
 
 /* Search Container Styling */
@@ -275,6 +289,7 @@ body {
     }
 }
 
+/* Logo Animation Styles (Restored) */
 .center-container {
     position: fixed;
     top: 50%;
@@ -361,7 +376,8 @@ body {
 }
 
 .fade-text {
-    font-size: 15rem;
+    font-family: Arial, sans-serif;
+    font-size: clamp(2.75rem, 16.25vw, 16.25rem);
     font-weight: bold;
     background: linear-gradient(to bottom, rgba(255, 0, 0, 1) 0%, rgba(255, 0, 0, 0.2) 100%);
     -webkit-background-clip: text;
@@ -376,6 +392,7 @@ body {
 }
 
 .fade-text.converged {
+    font-size: 6rem;
     opacity: 0;
     transition: all 0.4s ease-out;
 }
@@ -398,7 +415,7 @@ body {
     left: 0;
     transform: translateY(-50%);
     width: 100%;
-    height: 4rem;
+    height: clamp(1.2rem, 8vw, 4rem);
     background: #000;
     z-index: 1;
     opacity: 0;
@@ -406,7 +423,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 1.75rem;
+    font-size: clamp(0.45rem, 3.2vw, 1.75rem);
     font-family: Arial, sans-serif;
     font-weight: bold;
     letter-spacing: 0.05em;
@@ -451,6 +468,24 @@ body {
         logo-spin 3s linear infinite 0.8s;
 }
 
+.seve-logo.fade-out {
+    transform: translate(-50%, -50%) scale(0.9);
+    animation: seveLogoFade 0.9s ease forwards;
+    pointer-events: none;
+}
+
+@keyframes seveLogoFade {
+    from {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.95);
+    }
+
+    to {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+}
+
 @keyframes rotateIn {
     0% {
         transform: translate(-50%, -50%) scale(0) rotate(-180deg);
@@ -473,27 +508,10 @@ body {
     }
 }
 
-.seve-logo.fade-out {
-    transform: translate(-50%, -50%) scale(0.9);
-    animation: seveLogoFade 0.4s ease forwards;
-    pointer-events: none;
-}
-
-@keyframes seveLogoFade {
-    from {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1);
-    }
-
-    to {
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(0.8);
-    }
-}
-
 .seve-logo svg {
     width: 100%;
     height: 100%;
+    border-radius: 50%;
 }
 
 /* Device Outer Shell and Main Layout */
@@ -525,25 +543,37 @@ body {
 }
 
 .sidebar-logo {
-    padding: 0 2rem 3rem;
+    padding: 1.5rem 2rem 3rem;
     display: flex;
-    align-items: baseline;
-    gap: 2px;
+    align-items: center;
+    gap: 12px;
 }
 
-.logo-text {
-    font-family: 'michroma', sans-serif;
-    font-size: 1.8rem;
+.sidebar-icon {
+    flex-shrink: 0;
+}
+
+.sidebar .logo-text {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.6rem;
     color: #fff;
-    letter-spacing: 2px;
+    letter-spacing: -0.01em;
 }
 
-.logo-dot {
-    width: 8px;
-    height: 8px;
-    background: #ff4444;
-    border-radius: 50%;
-    display: inline-block;
+.logo-divider {
+    color: rgba(255, 255, 255, 0.2);
+    font-size: 1.4rem;
+    font-weight: 300;
+    margin: 0 -2px;
+}
+
+.logo-subtitle {
+    font-family: var(--font-main);
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 1rem;
+    font-weight: 400;
+    white-space: nowrap;
 }
 
 .nav-links {
@@ -639,15 +669,19 @@ body {
 }
 
 .section-header h1 {
-    font-size: 2.8rem;
+    font-family: var(--font-heading);
+    font-size: 3.2rem;
     font-weight: 800;
     margin-bottom: 0.5rem;
     color: #fff;
+    letter-spacing: -0.03em;
 }
 
 .section-header p {
+    font-family: var(--font-main);
     color: rgba(255, 255, 255, 0.4);
     font-size: 1.1rem;
+    font-weight: 400;
 }
 
 .highlight {
@@ -707,10 +741,11 @@ body {
 
 .code-preview pre {
     margin: 0;
-    font-family: 'Courier New', Courier, monospace;
+    font-family: var(--font-mono);
     color: #00ff88;
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     line-height: 1.6;
+    font-weight: 500;
 }
 
 .placeholder-content {

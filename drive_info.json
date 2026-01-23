@@ -3,154 +3,166 @@
   "total_drives": 1,
   "drives": [
     {
-      "drive": "D:\\",
+      "drive": "C:\\",
       "model": "SAMSUNG MZVLQ512HBLU-00B",
       "filesystem": "NTFS/FAT/exFAT",
-      "total_space_bytes": 53686038528,
-      "used_space_bytes": 3410522112,
-      "free_space_bytes": 50275516416,
-      "total_space_human": "50.00 GB",
-      "used_space_human": "3.18 GB",
-      "free_space_human": "46.82 GB",
-      "usage_percentage": 6.4,
+      "total_space_bytes": 457532502016,
+      "used_space_bytes": 183550226432,
+      "free_space_bytes": 273982275584,
+      "total_space_human": "426.11 GB",
+      "used_space_human": "170.94 GB",
+      "free_space_human": "255.17 GB",
+      "usage_percentage": 40.1,
       "scan_mode": "Filesystem",
       "count_accuracy": "Exact",
-      "scan_duration_seconds": 6.6,
+      "scan_duration_seconds": 61.3,
       "media_type": "HDD",
       "file_analysis": {
-        "total_files": 61766,
-        "total_directories": 14407,
+        "total_files": 460812,
+        "total_directories": 70374,
         "skipped_errors": 0,
         "categories": {
           "Documents": {
-            "count": 387,
-            "size": 162955185
+            "count": 1728,
+            "size": 78778664
           },
           "Media": {
-            "count": 371,
-            "size": 156050366
+            "count": 812,
+            "size": 1898622684
           },
           "Archives": {
-            "count": 15,
-            "size": 312049817
+            "count": 1026,
+            "size": 736021894
           },
           "Executables": {
-            "count": 418,
-            "size": 1073289856
+            "count": 1942,
+            "size": 1703181557
           },
           "Other": {
-            "count": 60575,
-            "size": 1426207528
+            "count": 455304,
+            "size": 21786291091
           }
         },
         "largest_files": [
           {
-            "name": "SEVE.zip",
-            "path": "D:\\PROJECTS\\SEVE.zip",
-            "readable_path": "D:\\PROJECTS\\SEVE.zip",
+            "name": "pagefile.sys",
+            "path": "C:\\pagefile.sys",
+            "readable_path": "C:\\pagefile.sys",
+            "size": 11274289152
+          },
+          {
+            "name": "hiberfil.sys",
+            "path": "C:\\hiberfil.sys",
+            "readable_path": "C:\\hiberfil.sys",
+            "size": 3303178240
+          },
+          {
+            "name": "$RPA2ENO.mp4",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RPA2ENO.mp4",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RPA2ENO.mp4",
+            "size": 580853714
+          },
+          {
+            "name": "Utsav_Singh_screenrecording.mp4",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RJTDIHU\\Utsav_Singh_screenrecording.mp4",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RJTDIHU\\Utsav_Singh_screenrecording.mp4",
+            "size": 580853714
+          },
+          {
+            "name": "$RD4KH0U.zip",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RD4KH0U.zip",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RD4KH0U.zip",
             "size": 264866008
           },
           {
-            "name": "electron.exe",
-            "path": "D:\\PROJECTS\\SEVE\\node_modules\\electron\\dist\\electron.exe",
-            "readable_path": "D:\\PROJECTS\\SEVE\\node_modules\\electron\\dist\\electron.exe",
-            "size": 211136512
+            "name": "$RIPV94A.zip",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RIPV94A.zip",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RIPV94A.zip",
+            "size": 264866008
+          },
+          {
+            "name": "torch_cpu.dll",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RD1NVMR\\venv\\Lib\\site-packages\\torch\\lib\\torch_cpu.dll",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RD1NVMR\\venv\\Lib\\site-packages\\torch\\lib\\torch_cpu.dll",
+            "size": 262656512
           },
           {
             "name": "electron.exe",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\BlueBox\\frontend\\electron-desktop-app\\node_modules\\electron\\dist\\electron.exe",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\BlueBox\\frontend\\electron-desktop-app\\node_modules\\electron\\dist\\electron.exe",
-            "size": 163325952
-          },
-          {
-            "name": "BlueBox.exe",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\bluebox-portable\\BlueBox.exe",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\bluebox-portable\\BlueBox.exe",
-            "size": 163325952
-          },
-          {
-            "name": "bluebox.exe",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\bluebox.exe",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\bluebox.exe",
-            "size": 163325952
-          },
-          {
-            "name": "electron.exe",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\node_modules\\electron\\dist\\electron.exe",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\node_modules\\electron\\dist\\electron.exe",
-            "size": 163325952
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RGKZ81H\\node_modules\\electron\\dist\\electron.exe",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RGKZ81H\\node_modules\\electron\\dist\\electron.exe",
+            "size": 211137536
           }
         ],
         "sensitive_files": [
           {
             "type": "SensitiveName",
             "name": "macroExpander.d.ts",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\node_modules\\app-builder-lib\\out\\util\\macroExpander.d.ts",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\node_modules\\app-builder-lib\\out\\util\\macroExpander.d.ts",
-            "size": 237
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1DO2BO\\node_modules\\app-builder-lib\\out\\util\\macroExpander.d.ts",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1DO2BO\\node_modules\\app-builder-lib\\out\\util\\macroExpander.d.ts",
+            "size": 198
           },
           {
             "type": "SensitiveName",
             "name": "macroExpander.js",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\node_modules\\app-builder-lib\\out\\util\\macroExpander.js",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\node_modules\\app-builder-lib\\out\\util\\macroExpander.js",
-            "size": 2694
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1DO2BO\\node_modules\\app-builder-lib\\out\\util\\macroExpander.js",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1DO2BO\\node_modules\\app-builder-lib\\out\\util\\macroExpander.js",
+            "size": 2724
           },
           {
             "type": "SensitiveName",
             "name": "macroExpander.js.map",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\node_modules\\app-builder-lib\\out\\util\\macroExpander.js.map",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\node_modules\\app-builder-lib\\out\\util\\macroExpander.js.map",
-            "size": 4262
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1DO2BO\\node_modules\\app-builder-lib\\out\\util\\macroExpander.js.map",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1DO2BO\\node_modules\\app-builder-lib\\out\\util\\macroExpander.js.map",
+            "size": 4222
           },
           {
             "type": "SensitiveName",
-            "name": "call_account_api.py",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\api_client\\call_account_api.py",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\api_client\\call_account_api.py",
-            "size": 1700
+            "name": "cardinal.js",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1DO2BO\\node_modules\\d3-shape\\src\\curve\\cardinal.js",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1DO2BO\\node_modules\\d3-shape\\src\\curve\\cardinal.js",
+            "size": 1639
           },
           {
             "type": "SensitiveName",
-            "name": "call_account_api.cpython-314.pyc",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\api_client\\__pycache__\\call_account_api.cpython-314.pyc",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\api_client\\__pycache__\\call_account_api.cpython-314.pyc",
-            "size": 2174
+            "name": "cardinalClosed.js",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1DO2BO\\node_modules\\d3-shape\\src\\curve\\cardinalClosed.js",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1DO2BO\\node_modules\\d3-shape\\src\\curve\\cardinalClosed.js",
+            "size": 1611
           },
           {
             "type": "SensitiveName",
-            "name": "account.py",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\provisioning\\account.py",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\provisioning\\account.py",
-            "size": 19587
+            "name": "cardinalOpen.js",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1DO2BO\\node_modules\\d3-shape\\src\\curve\\cardinalOpen.js",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1DO2BO\\node_modules\\d3-shape\\src\\curve\\cardinalOpen.js",
+            "size": 1297
           },
           {
             "type": "SensitiveName",
-            "name": "account_config.py",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\provisioning\\account_config.py",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\provisioning\\account_config.py",
-            "size": 1112
+            "name": "expand.js",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1DO2BO\\node_modules\\d3-shape\\src\\offset\\expand.js",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1DO2BO\\node_modules\\d3-shape\\src\\offset\\expand.js",
+            "size": 322
           },
           {
             "type": "SensitiveName",
-            "name": "account.cpython-314.pyc",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\provisioning\\__pycache__\\account.cpython-314.pyc",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\provisioning\\__pycache__\\account.cpython-314.pyc",
-            "size": 19330
+            "name": "dotenv-expand.png",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1DO2BO\\node_modules\\dotenv-expand\\dotenv-expand.png",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1DO2BO\\node_modules\\dotenv-expand\\dotenv-expand.png",
+            "size": 11251
           },
           {
             "type": "SensitiveName",
-            "name": "account_config.cpython-314.pyc",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\provisioning\\__pycache__\\account_config.cpython-314.pyc",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\provisioning\\__pycache__\\account_config.cpython-314.pyc",
-            "size": 2361
+            "name": "change_password.html",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1IWTQB\\backend_django\\venv\\Lib\\site-packages\\django\\contrib\\admin\\templates\\admin\\auth\\user\\change_password.html",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1IWTQB\\backend_django\\venv\\Lib\\site-packages\\django\\contrib\\admin\\templates\\admin\\auth\\user\\change_password.html",
+            "size": 2515
           },
           {
             "type": "SensitiveName",
-            "name": "unusable_password_field.css",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\django\\contrib\\admin\\static\\admin\\css\\unusable_password_field.css",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\django\\contrib\\admin\\static\\admin\\css\\unusable_password_field.css",
-            "size": 663
+            "name": "password_change_done.html",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1IWTQB\\backend_django\\venv\\Lib\\site-packages\\django\\contrib\\admin\\templates\\registration\\password_change_done.html",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R1IWTQB\\backend_django\\venv\\Lib\\site-packages\\django\\contrib\\admin\\templates\\registration\\password_change_done.html",
+            "size": 745
           }
         ]
       }
@@ -158,5 +170,5 @@
   ],
   "user_remarks": {},
   "deletion_report": null,
-  "total_scan_seconds": 6.6
+  "total_scan_seconds": 61.3
 }
