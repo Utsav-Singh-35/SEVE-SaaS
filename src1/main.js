@@ -79,6 +79,8 @@ function createWindow() {
     icon: path.join(__dirname, '../assets/SEVE-logo.png'),
     title: 'SEVE Desktop',
     autoHideMenuBar: true,
+    fullscreen: true,
+    kiosk: false,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
