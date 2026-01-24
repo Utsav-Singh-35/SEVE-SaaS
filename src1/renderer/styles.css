@@ -2846,3 +2846,427 @@ i[data-lucide] {
         opacity: 1;
     }
 }
+
+/* ===================================
+   HEALTH DASHBOARD STYLES
+   =================================== */
+
+.health-score-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 40px;
+    margin-bottom: 30px;
+    backdrop-filter: blur(10px);
+}
+
+.score-circle {
+    position: relative;
+    width: 200px;
+    height: 200px;
+}
+
+.score-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.score-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.1);
+    stroke-width: 12;
+}
+
+.score-fill {
+    fill: none;
+    stroke: #00ff88;
+    stroke-width: 12;
+    stroke-linecap: round;
+    stroke-dasharray: 565.48;
+    stroke-dashoffset: 565.48;
+    transition: stroke-dashoffset 1s ease, stroke 0.3s ease;
+}
+
+.score-fill.poor {
+    stroke: #ff4444;
+}
+
+.score-fill.fair {
+    stroke: #ffaa00;
+}
+
+.score-fill.good {
+    stroke: #00ff88;
+}
+
+.score-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+.score-value {
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1;
+}
+
+.score-label {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.6);
+    margin-top: 5px;
+}
+
+.score-status {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    display: inline-block;
+}
+
+.score-status.good {
+    color: #00ff88;
+    background: rgba(0, 255, 136, 0.1);
+}
+
+.score-status.fair {
+    color: #ffaa00;
+    background: rgba(255, 170, 0, 0.1);
+}
+
+.score-status.poor {
+    color: #ff4444;
+    background: rgba(255, 68, 68, 0.1);
+}
+
+.score-status.critical {
+    color: #ff0000;
+    background: rgba(255, 0, 0, 0.15);
+}
+
+/* Metrics Grid */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.metric-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: all 0.3s ease;
+}
+
+.metric-card:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 68, 68, 0.3);
+    transform: translateY(-2px);
+}
+
+.metric-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+}
+
+.cpu-icon {
+    background: rgba(0, 150, 255, 0.1);
+    color: #0096ff;
+}
+
+.memory-icon {
+    background: rgba(138, 43, 226, 0.1);
+    color: #8a2be2;
+}
+
+.disk-icon {
+    background: rgba(255, 170, 0, 0.1);
+    color: #ffaa00;
+}
+
+.uptime-icon {
+    background: rgba(0, 255, 136, 0.1);
+    color: #00ff88;
+}
+
+.metric-content {
+    flex: 1;
+}
+
+.metric-label {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 8px;
+}
+
+.metric-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1;
+}
+
+.metric-detail {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.5);
+    margin-top: 6px;
+}
+
+/* Disk Space Section */
+.disk-space-section {
+    margin-bottom: 30px;
+}
+
+.disk-space-section h3 {
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+    color: #ffffff;
+}
+
+.disk-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.disk-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 20px;
+}
+
+.disk-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.disk-name {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.disk-usage-percent {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.disk-usage-percent.critical {
+    color: #ff4444;
+}
+
+.disk-usage-percent.warning {
+    color: #ffaa00;
+}
+
+.disk-usage-percent.good {
+    color: #00ff88;
+}
+
+.disk-progress-bar {
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.disk-progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+.disk-progress-fill.critical {
+    background: linear-gradient(90deg, #ff4444, #ff0000);
+}
+
+.disk-progress-fill.warning {
+    background: linear-gradient(90deg, #ffaa00, #ff8800);
+}
+
+.disk-progress-fill.good {
+    background: linear-gradient(90deg, #00ff88, #00cc66);
+}
+
+.disk-space-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* Health Insights */
+.health-insights-section {
+    margin-top: 30px;
+}
+
+.health-insights-section h3 {
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+    color: #ffffff;
+}
+
+.insights-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.insight-placeholder {
+    text-align: center;
+    padding: 60px 20px;
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 1.1rem;
+}
+
+.insight-placeholder i {
+    font-size: 3rem;
+    margin-bottom: 16px;
+    opacity: 0.3;
+}
+
+.insight-card {
+    background: rgba(255, 255, 255, 0.03);
+    border-left: 4px solid;
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.3s ease;
+}
+
+.insight-card:hover {
+    background: rgba(255, 255, 255, 0.05);
+    transform: translateX(4px);
+}
+
+.insight-card.critical {
+    border-color: #ff0000;
+    background: rgba(255, 0, 0, 0.05);
+}
+
+.insight-card.high {
+    border-color: #ff4444;
+    background: rgba(255, 68, 68, 0.05);
+}
+
+.insight-card.medium {
+    border-color: #ffaa00;
+    background: rgba(255, 170, 0, 0.05);
+}
+
+.insight-card.low {
+    border-color: #00ff88;
+    background: rgba(0, 255, 136, 0.05);
+}
+
+.insight-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.insight-severity {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.insight-severity.critical {
+    background: rgba(255, 0, 0, 0.2);
+    color: #ff0000;
+}
+
+.insight-severity.high {
+    background: rgba(255, 68, 68, 0.2);
+    color: #ff4444;
+}
+
+.insight-severity.medium {
+    background: rgba(255, 170, 0, 0.2);
+    color: #ffaa00;
+}
+
+.insight-severity.low {
+    background: rgba(0, 255, 136, 0.2);
+    color: #00ff88;
+}
+
+.insight-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #ffffff;
+    flex: 1;
+}
+
+.insight-description {
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+.insight-impact {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+    padding: 12px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+}
+
+.insight-actions {
+    margin-top: 12px;
+}
+
+.insight-actions-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 8px;
+}
+
+.insight-actions ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.insight-actions li {
+    padding: 8px 0;
+    padding-left: 24px;
+    position: relative;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+}
+
+.insight-actions li:before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: #ff4444;
+    font-weight: bold;
+}

@@ -1,0 +1,13 @@
+# Prevent electron-builder from scanning parent directories
+../
+
+# System folders
+System Volume Information
+$RECYCLE.BIN
+
+# Development files
+.git
+.vscode
+node_modules
+dist
+*.log

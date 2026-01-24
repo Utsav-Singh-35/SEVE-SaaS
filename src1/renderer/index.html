@@ -231,10 +231,91 @@ await engine.boot();</code></pre>
             <section id="health" class="content-section">
                 <div class="section-header">
                     <h1>Health <span class="highlight">Dashboard</span></h1>
-                    <p>Disk Lifespan and Integrity Monitoring</p>
+                    <p>System Performance & Optimization Insights</p>
                 </div>
-                <div class="placeholder-content">
-                    <p>Live SMART data monitoring coming soon.</p>
+                
+                <!-- Health Score Card -->
+                <div class="health-score-card">
+                    <div class="score-circle">
+                        <svg viewBox="0 0 200 200" class="score-svg">
+                            <circle cx="100" cy="100" r="90" class="score-bg"></circle>
+                            <circle cx="100" cy="100" r="90" class="score-fill" id="scoreCircle"></circle>
+                        </svg>
+                        <div class="score-content">
+                            <div class="score-value" id="healthScore">--</div>
+                            <div class="score-label">Health Score</div>
+                            <div class="score-status" id="healthStatus">Analyzing...</div>
+                        </div>
+                    </div>
+                    <button id="refreshHealthBtn" class="btn-primary">
+                        <i data-lucide="refresh-cw"></i> Refresh Health
+                    </button>
+                </div>
+
+                <!-- Metrics Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon cpu-icon">
+                            <i data-lucide="cpu"></i>
+                        </div>
+                        <div class="metric-content">
+                            <div class="metric-label">CPU Usage</div>
+                            <div class="metric-value" id="cpuUsage">--%</div>
+                            <div class="metric-detail" id="cpuDetail">-- cores</div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon memory-icon">
+                            <i data-lucide="database"></i>
+                        </div>
+                        <div class="metric-content">
+                            <div class="metric-label">Memory</div>
+                            <div class="metric-value" id="memoryUsage">--%</div>
+                            <div class="metric-detail" id="memoryDetail">-- / -- GB</div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon disk-icon">
+                            <i data-lucide="hard-drive"></i>
+                        </div>
+                        <div class="metric-content">
+                            <div class="metric-label">Disk Activity</div>
+                            <div class="metric-value" id="diskActivity">--%</div>
+                            <div class="metric-detail" id="diskDetail">Active time</div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon uptime-icon">
+                            <i data-lucide="clock"></i>
+                        </div>
+                        <div class="metric-content">
+                            <div class="metric-label">System Uptime</div>
+                            <div class="metric-value" id="uptime">--</div>
+                            <div class="metric-detail" id="processCount">-- processes</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disk Space Overview -->
+                <div class="disk-space-section">
+                    <h3>Disk Space Overview</h3>
+                    <div id="diskSpaceCards" class="disk-cards-grid">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Health Insights -->
+                <div class="health-insights-section">
+                    <h3>Health Insights & Recommendations</h3>
+                    <div id="healthInsights" class="insights-container">
+                        <div class="insight-placeholder">
+                            <i data-lucide="activity"></i>
+                            <p>Click "Refresh Health" to analyze your system</p>
+                        </div>
+                    </div>
                 </div>
             </section>
 

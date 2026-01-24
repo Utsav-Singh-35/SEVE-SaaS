@@ -16,6 +16,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
+const { getSystemHealth } = require('./system_health');
 
 let mainWindow;
 
@@ -95,6 +96,15 @@ function createWindow() {
   if (isDev) {
     mainWindow.maximize();
   }
+
+// IPC handler for system health monitoring
+ipcMain.handle('get-system-health', async () => {
+  try {
+    return await getSystemHealth();
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
 
 // IPC handler to locate physical info for a single file
 ipcMain.handle('locate-file', async (_evt, filePath) => {

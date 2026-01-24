@@ -24,6 +24,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   locateFile: (filePath) => ipcRenderer.invoke('locate-file', filePath),
   generateSeveReport: (filePath, data) => ipcRenderer.invoke('generate-seve-report', { filePath, data }),
   getDriveInfo: (driveId) => ipcRenderer.invoke('get-drive-info', driveId),
+  getSystemHealth: () => ipcRenderer.invoke('get-system-health'),
   onScanProgress: (callback) => {
     const listener = (_event, payload) => callback(payload);
     ipcRenderer.on('scan-progress', listener);

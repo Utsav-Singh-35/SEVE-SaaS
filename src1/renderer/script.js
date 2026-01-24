@@ -262,6 +262,12 @@ document.addEventListener('DOMContentLoaded', function() {
         deleteBtn.addEventListener('click', deleteSelectedFiles);
     }
 
+    // Health Dashboard button
+    const refreshHealthBtn = document.getElementById('refreshHealthBtn');
+    if (refreshHealthBtn) {
+        refreshHealthBtn.addEventListener('click', refreshSystemHealth);
+    }
+
     // Wire success modal report buttons
     const saveClearanceBtn = document.getElementById('saveClearanceBtn');
     if (saveClearanceBtn) {
@@ -1930,4 +1936,244 @@ document.addEventListener('change', function(e) {
             lucide.createIcons();
         }
     }
+});
+
+
+// ===================================
+// HEALTH DASHBOARD FUNCTIONS
+// ===================================
+
+let isRefreshingHealth = false; // Prevent concurrent refreshes
+let healthDataLoaded = false; // Track if health data was loaded this session
+
+/**
+ * Refresh system health metrics and display
+ */
+async function refreshSystemHealth() {
+    // Prevent concurrent refreshes
+    if (isRefreshingHealth) {
+        console.log('Health refresh already in progress, skipping...');
+        return;
+    }
+    
+    isRefreshingHealth = true;
+    const refreshBtn = document.getElementById('refreshHealthBtn');
+    const originalText = refreshBtn?.innerHTML;
+    
+    try {
+        // Disable button and show loading state
+        if (refreshBtn) {
+            refreshBtn.disabled = true;
+            refreshBtn.innerHTML = '<i data-lucide="loader"></i> Analyzing...';
+            lucide.createIcons(); // Re-render icons
+        }
+
+        // Fetch system health data
+        const result = await window.electronAPI.getSystemHealth();
+        
+        if (!result.success) {
+            showError(result.error || 'Failed to get system health');
+            return;
+        }
+
+        const { metrics, analysis } = result;
+        
+        // Update health score
+        updateHealthScore(analysis.score, analysis.status);
+        
+        // Update metrics cards
+        updateMetricsCards(metrics);
+        
+        // Update disk space cards
+        updateDiskSpaceCards(metrics.disk.drives);
+        
+        // Update health insights
+        updateHealthInsights(analysis.issues);
+        
+        // Mark as loaded
+        healthDataLoaded = true;
+        
+    } catch (err) {
+        console.error('Health refresh error:', err);
+        showError('Failed to refresh system health');
+    } finally {
+        // Re-enable button
+        if (refreshBtn) {
+            refreshBtn.disabled = false;
+            refreshBtn.innerHTML = originalText;
+            lucide.createIcons();
+        }
+        isRefreshingHealth = false; // Allow next refresh
+    }
+}
+
+/**
+ * Update the health score circle and status
+ */
+function updateHealthScore(score, status) {
+    const scoreValue = document.getElementById('healthScore');
+    const scoreStatus = document.getElementById('healthStatus');
+    const scoreCircle = document.getElementById('scoreCircle');
+    
+    if (!scoreValue || !scoreStatus || !scoreCircle) return;
+    
+    // Animate score value
+    animateValue(scoreValue, 0, score, 1000);
+    
+    // Update status
+    scoreStatus.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+    scoreStatus.className = 'score-status ' + status;
+    
+    // Update circle progress (circumference = 2 * π * r = 2 * 3.14159 * 90 ≈ 565.48)
+    const circumference = 565.48;
+    const offset = circumference - (score / 100) * circumference;
+    scoreCircle.style.strokeDashoffset = offset;
+    
+    // Update circle color based on status
+    scoreCircle.className = 'score-fill ' + status;
+}
+
+/**
+ * Animate a number value
+ */
+function animateValue(element, start, end, duration) {
+    const startTime = performance.now();
+    
+    function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Easing function (ease-out)
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        const current = Math.floor(start + (end - start) * easeOut);
+        
+        element.textContent = current;
+        
+        if (progress < 1) {
+            requestAnimationFrame(update);
+        }
+    }
+    
+    requestAnimationFrame(update);
+}
+
+/**
+ * Update metrics cards with current values
+ */
+function updateMetricsCards(metrics) {
+    // CPU
+    const cpuUsage = document.getElementById('cpuUsage');
+    const cpuDetail = document.getElementById('cpuDetail');
+    if (cpuUsage) cpuUsage.textContent = `${metrics.cpu.usage}%`;
+    if (cpuDetail) cpuDetail.textContent = `${metrics.cpu.cores} cores`;
+    
+    // Memory
+    const memoryUsage = document.getElementById('memoryUsage');
+    const memoryDetail = document.getElementById('memoryDetail');
+    if (memoryUsage) memoryUsage.textContent = `${metrics.memory.usedPercent}%`;
+    if (memoryDetail) {
+        const usedGB = (metrics.memory.used / (1024 ** 3)).toFixed(1);
+        const totalGB = (metrics.memory.total / (1024 ** 3)).toFixed(1);
+        memoryDetail.textContent = `${usedGB} / ${totalGB} GB`;
+    }
+    
+    // Disk Activity
+    const diskActivity = document.getElementById('diskActivity');
+    const diskDetail = document.getElementById('diskDetail');
+    if (diskActivity) diskActivity.textContent = `${metrics.disk.activeTime}%`;
+    if (diskDetail) diskDetail.textContent = 'Active time';
+    
+    // Uptime
+    const uptime = document.getElementById('uptime');
+    const processCount = document.getElementById('processCount');
+    if (uptime) uptime.textContent = metrics.uptime.formatted;
+    if (processCount) processCount.textContent = `${metrics.processes} processes`;
+}
+
+/**
+ * Update disk space cards
+ */
+function updateDiskSpaceCards(drives) {
+    const container = document.getElementById('diskSpaceCards');
+    if (!container) return;
+    
+    if (!drives || drives.length === 0) {
+        container.innerHTML = '<p style="color: rgba(255,255,255,0.5);">No disk information available</p>';
+        return;
+    }
+    
+    container.innerHTML = drives.map(drive => {
+        const usedPercent = drive.UsedPercent || 0;
+        const severity = usedPercent > 95 ? 'critical' : usedPercent > 90 ? 'warning' : 'good';
+        
+        return `
+            <div class="disk-card">
+                <div class="disk-card-header">
+                    <div class="disk-name">Drive ${drive.Name}:</div>
+                    <div class="disk-usage-percent ${severity}">${usedPercent.toFixed(1)}%</div>
+                </div>
+                <div class="disk-progress-bar">
+                    <div class="disk-progress-fill ${severity}" style="width: ${usedPercent}%"></div>
+                </div>
+                <div class="disk-space-info">
+                    <span>${drive.UsedGB} GB used</span>
+                    <span>${drive.FreeGB} GB free</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+/**
+ * Update health insights section
+ */
+function updateHealthInsights(issues) {
+    const container = document.getElementById('healthInsights');
+    if (!container) return;
+    
+    if (!issues || issues.length === 0) {
+        container.innerHTML = `
+            <div class="insight-placeholder">
+                <i data-lucide="check-circle"></i>
+                <p>No issues detected. Your system is running smoothly!</p>
+            </div>
+        `;
+        lucide.createIcons();
+        return;
+    }
+    
+    container.innerHTML = issues.map(issue => `
+        <div class="insight-card ${issue.severity}">
+            <div class="insight-header">
+                <span class="insight-severity ${issue.severity}">${issue.severity}</span>
+                <div class="insight-title">${issue.title}</div>
+            </div>
+            <div class="insight-description">${issue.description}</div>
+            ${issue.impact ? `<div class="insight-impact"><strong>Impact:</strong> ${issue.impact}</div>` : ''}
+            ${issue.actions && issue.actions.length > 0 ? `
+                <div class="insight-actions">
+                    <div class="insight-actions-title">Recommended Actions:</div>
+                    <ul>
+                        ${issue.actions.map(action => `<li>${action}</li>`).join('')}
+                    </ul>
+                </div>
+            ` : ''}
+        </div>
+    `).join('');
+    
+    lucide.createIcons();
+}
+
+// Auto-refresh health dashboard when navigating to it (only once per session)
+document.addEventListener('DOMContentLoaded', () => {
+    const navItems = document.querySelectorAll('.nav-item');
+    navItems.forEach(item => {
+        item.addEventListener('click', () => {
+            const targetSection = item.getAttribute('data-section');
+            if (targetSection === 'health' && !healthDataLoaded) {
+                // Auto-refresh health data ONCE when user first navigates to health dashboard
+                setTimeout(() => refreshSystemHealth(), 300);
+            }
+        });
+    });
 });

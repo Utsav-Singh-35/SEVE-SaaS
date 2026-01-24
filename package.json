@@ -22,13 +22,12 @@
     "generate-icons": "electron-icon-builder --input=./assets/icon.png --output=build --flatten"
   },
   "dependencies": {
-    "jspdf": "^3.0.2",
-    "seve-desktop": "file:.."
+    "jspdf": "^4.0.0"
   },
   "devDependencies": {
     "cross-env": "^10.0.0",
     "electron": "^38.1.0",
-    "electron-builder": "^24.9.1",
+    "electron-builder": "^26.5.0",
     "electron-icon-builder": "^2.0.1"
   },
   "build": {
@@ -44,20 +43,32 @@
       "assets/**/*",
       "SEVE-logo.png",
       "drive_scanner.py",
+      "build/app.manifest",
       "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}",
       "!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}",
       "!**/node_modules/.bin"
     ],
     "win": {
-      "target": "portable",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
       "icon": "SEVE-logo.png",
-      "publisherName": "ByteCode",
       "requestedExecutionLevel": "requireAdministrator"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "deleteAppDataOnUninstall": true
+      "deleteAppDataOnUninstall": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SEVE Desktop"
     },
     "extraResources": [
       {
