@@ -73,13 +73,15 @@ async function ensureElevated() {
 }
 
 function createWindow() {
+  const isDev = !app.isPackaged;
+  
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
     icon: path.join(__dirname, '../assets/SEVE-logo.png'),
     title: 'SEVE Desktop',
     autoHideMenuBar: true,
-    fullscreen: true,
+    fullscreen: isDev ? false : true,
     kiosk: false,
     webPreferences: {
       nodeIntegration: false,
@@ -88,6 +90,11 @@ function createWindow() {
     },
     show: false
   });
+
+  // Maximize window in development mode
+  if (isDev) {
+    mainWindow.maximize();
+  }
 
 // IPC handler to locate physical info for a single file
 ipcMain.handle('locate-file', async (_evt, filePath) => {

@@ -122,6 +122,13 @@ def get_file_first_extent(path):
             capture_output=True, text=True, timeout=5
         )
         out_csv = (proc_csv.stdout or "")
+        err_csv = (proc_csv.stderr or "")
+        
+        # Check for errors
+        if proc_csv.returncode != 0 or "error" in err_csv.lower():
+            # Return None to indicate failure
+            return None, None
+            
         import re
         def to_int(s):
             try: return int(s, 0)
@@ -137,12 +144,19 @@ def get_file_first_extent(path):
                     vcn_val = to_int(parts[0])
                     clusters = to_int(parts[1])
                     lcn = to_int(parts[2])
-                    return lcn, clusters
+                    # Validate that we got reasonable values
+                    if lcn >= 0 and clusters >= 0:
+                        return lcn, clusters
 
         # Fallback: CMD non-CSV (some builds print usable lines)
         proc = subprocess.run(["cmd", "/c", f"fsutil file queryextents \"{path}\""],
                               capture_output=True, text=True)
         out = (proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")
+        
+        # Check for errors in output
+        if "error" in out.lower() or proc.returncode != 0:
+            return None, None
+            
         lcn_m = re.search(r"Starting\s+Lcn\s*:\s*(0x[0-9A-Fa-f]+|\d+)", out)
         vcn_start_m = re.search(r"Starting\s+Vcn\s*:\s*(0x[0-9A-Fa-f]+|\d+)", out)
         vcn_next_m = re.search(r"Next\s+Vcn\s*:\s*(0x[0-9A-Fa-f]+|\d+)", out)
@@ -154,16 +168,21 @@ def get_file_first_extent(path):
             vcn_start = to_int2(vcn_start_m.group(1))
             vcn_next = to_int2(vcn_next_m.group(1))
             clusters = max(0, vcn_next - vcn_start)
-            return lcn, clusters
+            if lcn >= 0 and clusters >= 0:
+                return lcn, clusters
         vc = re.search(r"VCN\s*:\s*(0x[0-9A-Fa-f]+|\d+)\s+Clusters\s*:\s*(0x[0-9A-Fa-f]+|\d+)\s+LCN\s*:\s*(0x[0-9A-Fa-f]+|\d+)", out)
         if vc:
             vcn_val = to_int2(vc.group(1))
             clusters = to_int2(vc.group(2))
             lcn = to_int2(vc.group(3))
-            return lcn, clusters
+            if lcn >= 0 and clusters >= 0:
+                return lcn, clusters
         nums = re.findall(r"(0x[0-9A-Fa-f]+|\d+)", out)
         if len(nums) >= 2:
-            return to_int2(nums[0]), to_int2(nums[1])
+            lcn = to_int2(nums[0])
+            clusters = to_int2(nums[1])
+            if lcn >= 0 and clusters >= 0:
+                return lcn, clusters
     except Exception:
         pass
     return None, None
@@ -251,7 +270,7 @@ def safe_scandir(path):
     except Exception:
         return []
 
-def analyze_filesystem(root, time_budget_sec=8, top_n=8, min_large_bytes=100*1024*1024):
+def analyze_filesystem(root, time_budget_sec=8, top_n=8, min_large_bytes=100*1024*1024, progress_callback=None):
     start = time.time()
     total_files = 0
     total_dirs = 0
@@ -262,12 +281,24 @@ def analyze_filesystem(root, time_budget_sec=8, top_n=8, min_large_bytes=100*102
     # largest files via min-heap
     largest = []
     sensitive = []
+    
+    last_progress_time = start
+    progress_interval = 0.5  # Emit progress every 0.5 seconds
 
     # We bound traversal by time budget to keep UI responsive
     def walk(path):
-        nonlocal total_files, total_dirs, skipped_errors, largest, sensitive
+        nonlocal total_files, total_dirs, skipped_errors, largest, sensitive, last_progress_time
         if time.time() - start > time_budget_sec:
             return
+        
+        # Emit progress periodically
+        current_time = time.time()
+        if progress_callback and (current_time - last_progress_time) >= progress_interval:
+            elapsed = current_time - start
+            progress_pct = min(90, (elapsed / time_budget_sec) * 90)  # Cap at 90% during scan
+            progress_callback(progress_pct, f"Scanned {total_files} files, {total_dirs} directories...")
+            last_progress_time = current_time
+        
         # dirs and files
         for entry in safe_scandir(path):
             try:
@@ -334,7 +365,7 @@ def analyze_filesystem(root, time_budget_sec=8, top_n=8, min_large_bytes=100*102
 def emit_progress(percent, message):
     print(f"::progress::{percent}::{message}", flush=True)
 
-def scan_drive_root(root):
+def scan_drive_root(root, progress_callback=None):
     # Disk usage
     try:
         total, used, free = shutil.disk_usage(root)
@@ -349,7 +380,7 @@ def scan_drive_root(root):
 
     # Analyze FS with a short budget for responsiveness
     fs_t0 = time.time()
-    analysis = analyze_filesystem(root, time_budget_sec=60)
+    analysis = analyze_filesystem(root, time_budget_sec=60, progress_callback=progress_callback)
     fs_dt = time.time() - fs_t0
 
     drive_info = {
@@ -507,14 +538,24 @@ def main():
         per_drive_pct = 90 / max(1, len(roots))
         current_pct = 5
         t0 = time.time()
+        
         for idx, root in enumerate(roots):
-            emit_progress(int(current_pct), f"Scanning {root}...")
+            drive_start_pct = current_pct
+            drive_end_pct = 5 + per_drive_pct * (idx + 1)
+            
+            # Progress callback for this drive
+            def drive_progress(sub_pct, msg):
+                # Map sub_pct (0-90) to this drive's range
+                actual_pct = drive_start_pct + (sub_pct / 90.0) * (drive_end_pct - drive_start_pct)
+                emit_progress(int(actual_pct), f"{root}: {msg}")
+            
+            emit_progress(int(drive_start_pct), f"Starting scan of {root}...")
             d0 = time.time()
-            info = scan_drive_root(root)
+            info = scan_drive_root(root, progress_callback=drive_progress)
             # ensure each drive is at least counted as some time
             info["scan_duration_seconds"] = max(info.get("scan_duration_seconds", 0.0), round(time.time() - d0, 1))
             drives_out.append(info)
-            current_pct = 5 + per_drive_pct * (idx + 1)
+            current_pct = drive_end_pct
 
         emit_progress(95, "Finalizing report...")
         out = {

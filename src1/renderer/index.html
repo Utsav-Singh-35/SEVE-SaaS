@@ -345,10 +345,41 @@ await engine.boot();</code></pre>
             var fadeText = document.querySelector('.fade-text');
             var seveLogo = document.getElementById('seveLogo');
             var deviceShell = document.getElementById('deviceShell');
+            var animationSkipped = false;
 
             // Lock scroll during animation
             document.body.classList.add('no-scroll');
             window.scrollTo(0, 0);
+
+            // Handle spacebar to skip animation
+            function handleSkipAnimation(e) {
+                if (e.code === 'Space' && !animationSkipped) {
+                    e.preventDefault();
+                    animationSkipped = true;
+                    skipToMainContent();
+                }
+            }
+
+            function skipToMainContent() {
+                // Clear all timeouts
+                clearTimeout(typingTimer);
+                clearTimeout(moveTimer);
+                clearTimeout(finalSequenceTimer);
+
+                // Immediately show main content
+                document.body.classList.remove('no-scroll');
+                deviceShell.style.opacity = '1';
+                
+                // Remove animation container
+                if (mainContainer) {
+                    mainContainer.style.opacity = '0';
+                    setTimeout(() => {
+                        if (mainContainer) mainContainer.remove();
+                    }, 300);
+                }
+            }
+
+            var typingTimer, moveTimer, finalSequenceTimer;
 
             // Clear any existing content first
             if (typingDiv) {
@@ -465,7 +496,7 @@ await engine.boot();</code></pre>
                 const finishDelay = isMobile ? 2000 : 800;
 
                 // Show main content after the delay
-                setTimeout(() => {
+                finalSequenceTimer = setTimeout(() => {
                     document.body.classList.remove('no-scroll');
                     deviceShell.style.opacity = '1';
 
@@ -484,10 +515,10 @@ await engine.boot();</code></pre>
                 startFinalSequence();
             } else {
                 // Desktop sequence: start typing after delay
-                setTimeout(typeWriter, 3500);
+                typingTimer = setTimeout(typeWriter, 3500);
 
                 // Build exact same logic as requested: Move SEVE to top after 7.5 seconds
-                setTimeout(function () {
+                moveTimer = setTimeout(function () {
                     if (mainContainer && !mainContainer.classList.contains('final-state')) {
                         mainContainer.classList.add('top-center');
                     }
@@ -504,6 +535,9 @@ await engine.boot();</code></pre>
             if (mainContainer) {
                 mainContainer.addEventListener('transitionend', handleTransitionEnd);
             }
+
+            // Add spacebar listener for skipping animation
+            window.addEventListener('keydown', handleSkipAnimation);
         });
     </script>
     <script src="script.js"></script>

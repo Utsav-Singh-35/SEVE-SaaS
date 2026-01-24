@@ -290,10 +290,23 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     closePreview?.addEventListener('click', () => previewModal.classList.add('hidden'));
     previewModal?.addEventListener('click', (e) => { if (e.target === previewModal) previewModal.classList.add('hidden'); });
+    
     // Event delegation for file actions
     const listContainer = document.getElementById('driveCards');
     listContainer.addEventListener('change', onListChange, true);
     listContainer.addEventListener('click', onListClick, true);
+    
+    // Event delegation for search results preview buttons (use document since search results are dynamic)
+    document.addEventListener('click', (e) => {
+        const previewBtn = e.target.closest('.search-preview-btn');
+        if (previewBtn) {
+            const path = previewBtn.getAttribute('data-path');
+            const name = previewBtn.getAttribute('data-name');
+            if (path && name) {
+                openPreview(path, name);
+            }
+        }
+    });
 });
 
 // Refresh function
@@ -356,33 +369,19 @@ function showLoading(message = 'Scanning drives...') {
     displayedProgress = 0;
     targetProgress = 0;
     stallIndex = 0;
-    stallPoints = Array.from({ length: 3 + Math.floor(Math.random()*2) }) // 3-4 stalls
-        .map(() => 0.08 + Math.random()*0.72) // between 8% and 80%
-        .sort((a,b) => a - b);
+    stallPoints = []; // No artificial stalls - show real progress
     stallUntil = 0;
     progressMessage = message;
     if (progressAnimId) cancelAnimationFrame(progressAnimId);
     const animate = () => {
         const now = Date.now();
-        // Handle active stall
-        if (stallUntil && now < stallUntil) {
-            updateProgress(displayedProgress, progressMessage);
-            progressAnimId = requestAnimationFrame(animate);
-            return;
-        }
-        // Trigger new stall if we crossed next stall point
-        if (stallIndex < stallPoints.length && displayedProgress >= stallPoints[stallIndex]) {
-            stallIndex++;
-            // Stall 250-700ms randomly
-            stallUntil = now + (250 + Math.random()*450);
-        } else {
-            stallUntil = 0;
-        }
-        // Ease towards target progress
+        
+        // Smoothly ease towards target progress (no stalls)
         const delta = targetProgress - displayedProgress;
-        const step = Math.sign(delta) * Math.min(Math.abs(delta), 0.02 + Math.abs(delta)*0.2); // adaptive speed
+        const step = Math.sign(delta) * Math.min(Math.abs(delta), 0.05); // Faster, smoother animation
         displayedProgress = Math.max(0, Math.min(1, displayedProgress + step));
         updateProgress(displayedProgress, progressMessage);
+        
         // Continue until finished
         if (displayedProgress < 1) {
             progressAnimId = requestAnimationFrame(animate);
@@ -1342,13 +1341,51 @@ function onListClick(e) {
 
 async function openPreview(path, name) {
     try {
-        const res = await window.electronAPI.previewFile(path);
         const modal = document.getElementById('previewModal');
         const title = document.getElementById('previewTitle');
         const body = document.getElementById('previewBody');
+        
+        // Get file extension
+        const ext = (name.split('.').pop() || '').toLowerCase();
+        const imageExts = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg', 'ico'];
+        const pdfExts = ['pdf'];
+        
+        // For images, show the actual image
+        if (imageExts.includes(ext)) {
+            title.textContent = `Preview: ${name}`;
+            body.innerHTML = `
+                <div style="display: flex; justify-content: center; align-items: center; padding: 20px; background: #000;">
+                    <img src="file:///${path.replace(/\\/g, '/')}" 
+                         style="max-width: 100%; max-height: 70vh; object-fit: contain;" 
+                         onerror="this.parentElement.innerHTML='<p style=color:#ff8a8a;>Failed to load image</p>'"
+                         alt="${name}">
+                </div>
+            `;
+            modal.classList.remove('hidden');
+            return;
+        }
+        
+        // For PDFs, embed the PDF viewer
+        if (pdfExts.includes(ext)) {
+            title.textContent = `Preview: ${name}`;
+            body.innerHTML = `
+                <div style="width: 100%; height: 70vh; background: #000;">
+                    <embed src="file:///${path.replace(/\\/g, '/')}" 
+                           type="application/pdf" 
+                           width="100%" 
+                           height="100%"
+                           style="border: none;">
+                </div>
+            `;
+            modal.classList.remove('hidden');
+            return;
+        }
+        
+        // For other files, use the backend preview
+        const res = await window.electronAPI.previewFile(path);
         if (!res.success) {
             title.textContent = `Preview: ${name}`;
-            body.textContent = `Error: ${res.error}`;
+            body.innerHTML = `<pre style="color: #ff8a8a;">Error: ${res.error}</pre>`;
         } else {
             title.textContent = `Preview: ${name} (${res.isBinary ? 'binary' : 'text'}, ${formatBytes(res.size)})`;
             body.textContent = res.isBinary ? res.snippet : res.snippet;
@@ -1394,56 +1431,24 @@ async function deleteSelectedFiles() {
     document.body.classList.add('modal-open');
 
     try {
-        // Simulate deletion progress
-        let progress = 0;
         const totalFiles = filesToDelete.length;
-        let processedFiles = 0;
-        let totalBytes = 0;
-        
-        // Simulate progress updates
-        const updateProgress = () => {
-            return new Promise(resolve => {
-                const interval = setInterval(() => {
-                    if (progress >= 100) {
-                        clearInterval(interval);
-                        resolve();
-                        return;
-                    }
-                    
-                    progress += Math.random() * 10 + 5; // 5-15% per update
-                    if (progress > 100) progress = 100;
-                    
-                    // Update progress bar
-                    const progressPercent = Math.round(progress);
-                    progressFill.style.width = `${progressPercent}%`;
-                    percentEl.textContent = `${progressPercent}%`;
-                    
-                    // Update other stats
-                    processedFiles = Math.min(totalFiles, Math.round((progress / 100) * totalFiles));
-                    totalBytes = Math.round((progress / 100) * totalFiles * 1024 * 1024 * 5); // Simulate 5MB per file
-                    
-                    filesEl.textContent = processedFiles;
-                    bytesEl.textContent = formatBytes(totalBytes);
-                    
-                    // Simple ETA calculation (1-3 seconds remaining)
-                    const remaining = (100 - progress) / 10;
-                    etaEl.textContent = `${Math.max(1, Math.round(remaining))}s`;
-                    
-                    message.textContent = `Deleting file ${processedFiles} of ${totalFiles}...`;
-                    
-                }, 300 + Math.random() * 300); // Random interval between 300-600ms
-            });
-        };
-        
-        // Simulate the deletion process
-        await updateProgress();
-        
-        // Close progress modal
-        modal.classList.add('hidden');
+        const startTime = Date.now();
         
         // Call the actual deletion API
         const result = await window.electronAPI.deleteFiles(filesToDelete);
         driveData.deletion_report = result.report;
+
+        // Update progress to 100% when complete
+        progressFill.style.width = '100%';
+        percentEl.textContent = '100%';
+        filesEl.textContent = totalFiles;
+        message.textContent = 'Deletion complete';
+        
+        // Brief delay to show completion
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        // Close progress modal
+        modal.classList.add('hidden');
 
         if (result.success && result.report.deleted > 0) {
             // Show success modal with deletion summary
