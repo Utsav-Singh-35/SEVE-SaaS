@@ -763,7 +763,9 @@ function createDriveCard(drive) {
     
     card.innerHTML = `
         <div class="drive-header" style="display:flex;align-items:center;gap:15px;padding:15px;background:rgba(30,30,30,0.5);border-radius:8px;margin-bottom:15px;">
-            <span class="drive-icon" style="font-size:2rem;flex-shrink:0;">💾</span>
+            <span class="drive-icon" style="font-size:2rem;flex-shrink:0;">
+                <i data-lucide="hard-drive" style="width: 2rem; height: 2rem; color: #ff4444;"></i>
+            </span>
             <div style="flex:1;min-width:0;">
                 <div class="drive-title" style="font-size:1.2rem;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                     ${drive.model || 'Unknown Drive'} (${drive.drive || 'Unknown'})
@@ -816,7 +818,9 @@ function createDriveCard(drive) {
         
         <div class="search-section">
             <div class="section-title">
-                <span>🔍</span>
+                <span>
+                    <i data-lucide="search" style="width: 1.1rem; height: 1.1rem; color: #ff4444;"></i>
+                </span>
                 Search Files
             </div>
             <div class="search-container">
@@ -837,7 +841,9 @@ function createDriveCard(drive) {
         
         <div class="section" style="margin:25px 0;padding:15px;background:rgba(30,30,30,0.3);border-radius:8px;">
             <div class="section-title" style="display:flex;align-items:center;gap:8px;font-size:1.1rem;margin-bottom:15px;color:#fff;font-weight:500;">
-                <span>📊</span>
+                <span>
+                    <i data-lucide="bar-chart-3" style="width: 1.1rem; height: 1.1rem; color: #ff4444;"></i>
+                </span>
                 File Categories
             </div>
             <div class="file-categories" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:12px;">
@@ -869,45 +875,47 @@ function createDriveCard(drive) {
         
         ${drive.file_analysis.largest_files.length > 0 ? `
         <!-- ========== LARGEST FILES SECTION ========== -->
-        <div class="section" style="margin:25px 0;padding:25px;background:rgba(45,45,45,0.9);border-radius:12px;border-left:5px solid #ff5252;position:relative;overflow:hidden;">
-            <!-- Section background highlight -->
-            <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg, #ff5252, #ff8a80);"></div>
+        <div class="section" style="margin:25px 0;padding:25px;background:transparent;border-radius:0;position:relative;overflow:hidden;">
             
             <!-- Section Header -->
             <div class="section-title" style="display:flex;align-items:center;gap:12px;font-size:1.25rem;margin-bottom:20px;color:#ff8a80;font-weight:700;text-transform:uppercase;letter-spacing:1px;position:relative;z-index:1;">
-                <span style="font-size:1.5em;filter:drop-shadow(0 0 5px rgba(255,138,128,0.5));">🔍</span>
-                <span style="text-shadow:0 1px 2px rgba(0,0,0,0.3);">LARGEST FILES (&gt;100MB)</span>
+                <span style="font-size:1.5em;">
+                    <i data-lucide="file-search" style="width: 1.5em; height: 1.5em; color: #ff8a80;"></i>
+                </span>
+                <span>LARGEST FILES (&gt;100MB)</span>
             </div>
             
             <!-- File List Container -->
-            <div class="file-list" style="background:rgba(60,60,60,0.8);border-radius:10px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.05);">
+            <div class="file-list" style="background:transparent;border-radius:0;overflow:hidden;box-shadow:none;border:none;">
                 ${renderLargestFiles(drive.file_analysis.largest_files)}
             </div>
         </div>` : ''}
         
         ${drive.file_analysis.sensitive_files && drive.file_analysis.sensitive_files.length > 0 ? `
         <!-- ========== SENSITIVE FILES SECTION ========== -->
-        <div class="section" style="margin:35px 0;padding:25px;background:rgba(50,30,30,0.9);border-radius:12px;border-left:5px solid #ff5252;position:relative;overflow:hidden;">
-            <!-- Section background highlight -->
-            <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg, #ff5252, #ff8a80);"></div>
+        <div class="section" style="margin:35px 0;padding:25px;background:transparent;border-radius:0;position:relative;overflow:hidden;">
             
             <!-- Section Header -->
             <div class="section-title" style="display:flex;align-items:center;gap:12px;font-size:1.25rem;margin-bottom:20px;color:#ff8a80;font-weight:700;text-transform:uppercase;letter-spacing:1px;position:relative;z-index:1;">
-                <span style="font-size:1.5em;filter:drop-shadow(0 0 5px rgba(255,138,128,0.5));">⚠️</span>
-                <span style="text-shadow:0 1px 2px rgba(0,0,0,0.3);">POTENTIALLY SENSITIVE FILES</span>
+                <span style="font-size:1.5em;">
+                    <i data-lucide="alert-triangle" style="width: 1.5em; height: 1.5em; color: #ff8a80;"></i>
+                </span>
+                <span>POTENTIALLY SENSITIVE FILES</span>
                 <span style="margin-left:auto;font-size:0.9rem;color:#ff8a8a;background:rgba(255,80,80,0.3);padding:4px 12px;border-radius:999px;font-weight:600;letter-spacing:0.5px;border:1px solid rgba(255,138,128,0.2);">
                     ${drive.file_analysis.sensitive_files.length} FILES FOUND
                 </span>
             </div>
             <!-- Sensitive Files List Container -->
-            <div class="sensitive-files" style="background:rgba(0,0,0,0.25);border-radius:10px;overflow:hidden;box-shadow:inset 0 1px 4px rgba(0,0,0,0.4);border:1px solid rgba(255,80,80,0.1);">
+            <div class="sensitive-files" style="background:transparent;border-radius:0;overflow:hidden;box-shadow:none;border:none;">
                 ${renderSensitiveFiles(drive.file_analysis.sensitive_files)}
             </div>
             <!-- Important Notice -->
             <div style="margin-top:20px;padding:16px;background:rgba(255,80,80,0.15);border-radius:8px;border-left:4px solid #ff6b6b;position:relative;overflow:hidden;">
                 <div style="position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(45deg, rgba(255,80,80,0.03), rgba(255,80,80,0.08));pointer-events:none;"></div>
                 <div style="display:flex;align-items:flex-start;gap:12px;position:relative;z-index:1;">
-                    <span style="color:#ff8a8a;font-size:1.4em;text-shadow:0 0 10px rgba(255,138,128,0.3);">⚠️</span>
+                    <span style="color:#ff8a8a;font-size:1.4em;text-shadow:0 0 10px rgba(255,138,128,0.3);">
+                        <i data-lucide="alert-triangle" style="width: 1.4em; height: 1.4em; color: #ff8a8a;"></i>
+                    </span>
                     <div>
                         <div style="font-weight:700;color:#ffdddd;margin-bottom:6px;font-size:1.05rem;letter-spacing:0.3px;">IMPORTANT NOTICE</div>
                         <div style="font-size:0.92rem;color:rgba(255,220,220,0.95);line-height:1.6;letter-spacing:0.1px;">
@@ -946,85 +954,332 @@ function renderFileCategories(categories) {
 }
 
 function renderLargestFiles(files) {
-    return files.slice(0, 5).map(file => `
-        <div class="file-item">
-            <div class="file-header">
-                <span class="file-type">
-                    ${file.type || 'Large File'}
-                </span>
-                <span class="file-size">
-                    ${formatBytes(file.size || 0)}
-                </span>
-            </div>
-            <div class="file-name">
-                <span class="file-ext">${file.extension || 'FILE'}</span>
-                ${file.name || 'Unknown File'}
-            </div>
-            <div class="file-path">
-                ${file.path || ''}
-            </div>
-            <div class="phys-slot" data-path="${file.path}">
-                ${renderPhysicalLocation(file.physical_location) || `<button class="locate-btn" data-path="${file.path}">📍 Locate</button>`}
-            </div>
-            <div class="file-actions">
-                <select class="remark-select" data-path="${file.path}">
-                    <option value="">Add Remark</option>
-                    <option value="Should erase">⚠️ Should erase</option>
-                    <option value="Can erase">✓ Can erase</option>
-                    <option value="Keep">✗ Keep</option>
-                </select>
-                <button class="preview-btn" 
-                        data-path="${file.path}" 
-                        data-name="${file.name}">
-                     Preview
-                </button>
-                <label class="file-select-label">
-                    <input type="checkbox" class="file-select" data-path="${file.path}">
-                    <span>SELECT</span>
-                </label>
-            </div>
+    if (!files || files.length === 0) return '<div class="no-files">No large files found</div>';
+    
+    const totalFiles = files.length;
+    const initialRows = 5;
+    const showViewMore = totalFiles > initialRows;
+    
+    return `
+        <div class="file-table-container">
+            <table class="file-table">
+                <thead>
+                    <tr>
+                        <th class="file-name-col">FILE NAME</th>
+                        <th class="file-size-col">SIZE</th>
+                        <th class="file-type-col">TYPE</th>
+                        <th class="file-location-col">LOCATION</th>
+                        <th class="file-actions-col">ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody class="file-table-body">
+                    ${files.slice(0, initialRows).map((file, index) => `
+                        <tr class="file-row ${index >= initialRows ? 'hidden-row' : ''}">
+                            <td class="file-name-cell">
+                                <div class="file-name-wrapper">
+                                    <span class="file-name-text">${file.name || 'Unknown File'}</span>
+                                    <span class="file-ext-badge">FILE</span>
+                                </div>
+                            </td>
+                            <td class="file-size-cell">
+                                <span class="file-size-text">${formatBytes(file.size || 0)}</span>
+                            </td>
+                            <td class="file-type-cell">
+                                <span class="file-type-badge">LARGE FILE</span>
+                            </td>
+                            <td class="file-location-cell">
+                                <div class="file-path-wrapper">
+                                    <span class="file-path-text" title="${file.path || ''}">${truncatePath(file.path || '', 35)}</span>
+                                </div>
+                                <div class="phys-slot" data-path="${file.path}">
+                                    ${renderPhysicalLocation(file.physical_location) || `<button class="locate-btn" data-path="${file.path}">LOCATE</button>`}
+                                </div>
+                            </td>
+                            <td class="file-actions-cell">
+                                <div class="file-actions-wrapper">
+                                    <select class="remark-select" data-path="${file.path}">
+                                        <option value="">Remark</option>
+                                        <option value="Should erase">⚠ Should erase</option>
+                                        <option value="Can erase">✓ Can erase</option>
+                                        <option value="Keep">✗ Keep</option>
+                                    </select>
+                                    <button class="preview-btn" data-path="${file.path}" data-name="${file.name}" title="Preview File">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+                                    <label class="file-select-label" title="Select File">
+                                        <input type="checkbox" class="file-select" data-path="${file.path}">
+                                        <i data-lucide="check" class="check-mark"></i>
+                                    </label>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('')}
+                    ${files.slice(initialRows).map((file, index) => `
+                        <tr class="file-row hidden-row" style="display: none;">
+                            <td class="file-name-cell">
+                                <div class="file-name-wrapper">
+                                    <span class="file-name-text">${file.name || 'Unknown File'}</span>
+                                    <span class="file-ext-badge">FILE</span>
+                                </div>
+                            </td>
+                            <td class="file-size-cell">
+                                <span class="file-size-text">${formatBytes(file.size || 0)}</span>
+                            </td>
+                            <td class="file-type-cell">
+                                <span class="file-type-badge">LARGE FILE</span>
+                            </td>
+                            <td class="file-location-cell">
+                                <div class="file-path-wrapper">
+                                    <span class="file-path-text" title="${file.path || ''}">${truncatePath(file.path || '', 35)}</span>
+                                </div>
+                                <div class="phys-slot" data-path="${file.path}">
+                                    ${renderPhysicalLocation(file.physical_location) || `<button class="locate-btn" data-path="${file.path}">LOCATE</button>`}
+                                </div>
+                            </td>
+                            <td class="file-actions-cell">
+                                <div class="file-actions-wrapper">
+                                    <select class="remark-select" data-path="${file.path}">
+                                        <option value="">Remark</option>
+                                        <option value="Should erase">⚠ Should erase</option>
+                                        <option value="Can erase">✓ Can erase</option>
+                                        <option value="Keep">✗ Keep</option>
+                                    </select>
+                                    <button class="preview-btn" data-path="${file.path}" data-name="${file.name}" title="Preview File">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+                                    <label class="file-select-label" title="Select File">
+                                        <input type="checkbox" class="file-select" data-path="${file.path}">
+                                        <i data-lucide="check" class="check-mark"></i>
+                                    </label>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+            ${showViewMore ? `
+                <div class="view-more-container">
+                    <button class="view-more-btn" onclick="toggleFileRows(this, 'largest')">
+                        <i data-lucide="chevron-down" class="view-more-icon"></i>
+                        <span class="view-more-text">View More (${totalFiles - initialRows} more files)</span>
+                    </button>
+                </div>
+            ` : ''}
         </div>
-    `).join('');
+    `;
 }
 
 function renderSensitiveFiles(files) {
-    return files.map(file => `
-        <div class="file-item sensitive-file">
-            <div class="file-header">
-                <span class="file-type sensitive">
-                    ${file.type || 'Sensitive'}
-                </span>
-                <span class="file-size sensitive">
-                    ${formatBytes(file.size || 0)}
-                </span>
-            </div>
-            <div class="file-name">
-                <span class="file-ext">${file.extension || 'SENS'}</span>
-                ${file.name || 'Unknown File'}
-            </div>
-            <div class="file-path">
-                ${file.path || ''}
-            </div>
-            ${renderPhysicalLocation(file.physical_location)}
-            <div class="file-actions">
-                <select class="remark-select" data-path="${file.path}">
-                    <option value="">Add Remark</option>
-                    <option value="Should erase">⚠️ Should erase</option>
-                    <option value="Can erase">✓ Can erase</option>
-                    <option value="Keep">✗ Keep</option>
-                </select>
-                <button class="preview-btn" 
-                        data-path="${file.path}" 
-                        data-name="${file.name}">
-                     Preview
-                </button>
-                <label class="file-select-label">
-                    <input type="checkbox" class="file-select" data-path="${file.path}">
-                    <span>SELECT</span>
-                </label>
-            </div>
+    if (!files || files.length === 0) return '<div class="no-files">No sensitive files found</div>';
+    
+    const totalFiles = files.length;
+    const initialRows = 5;
+    const showViewMore = totalFiles > initialRows;
+    
+    return `
+        <div class="file-table-container">
+            <table class="file-table sensitive-table">
+                <thead>
+                    <tr>
+                        <th class="file-name-col">FILE NAME</th>
+                        <th class="file-size-col">SIZE</th>
+                        <th class="file-type-col">SENSITIVITY</th>
+                        <th class="file-location-col">LOCATION</th>
+                        <th class="file-actions-col">ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody class="file-table-body">
+                    ${files.slice(0, initialRows).map((file, index) => `
+                        <tr class="file-row sensitive-row ${index >= initialRows ? 'hidden-row' : ''}">
+                            <td class="file-name-cell">
+                                <div class="file-name-wrapper">
+                                    <span class="file-name-text">${file.name || 'Unknown File'}</span>
+                                    <span class="file-ext-badge sensitive-badge">SENS</span>
+                                </div>
+                            </td>
+                            <td class="file-size-cell">
+                                <span class="file-size-text">${formatBytes(file.size || 0)}</span>
+                            </td>
+                            <td class="file-type-cell">
+                                <span class="file-type-badge sensitive-type">SENSITIVE</span>
+                            </td>
+                            <td class="file-location-cell">
+                                <div class="file-path-wrapper">
+                                    <span class="file-path-text" title="${file.path || ''}">${truncatePath(file.path || '', 35)}</span>
+                                </div>
+                                ${renderPhysicalLocation(file.physical_location)}
+                            </td>
+                            <td class="file-actions-cell">
+                                <div class="file-actions-wrapper">
+                                    <select class="remark-select" data-path="${file.path}">
+                                        <option value="">Remark</option>
+                                        <option value="Should erase">⚠ Should erase</option>
+                                        <option value="Can erase">✓ Can erase</option>
+                                        <option value="Keep">✗ Keep</option>
+                                    </select>
+                                    <button class="preview-btn" data-path="${file.path}" data-name="${file.name}" title="Preview File">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+                                    <label class="file-select-label" title="Select File">
+                                        <input type="checkbox" class="file-select" data-path="${file.path}">
+                                        <i data-lucide="check" class="check-mark"></i>
+                                    </label>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('')}
+                    ${files.slice(initialRows).map((file, index) => `
+                        <tr class="file-row sensitive-row hidden-row" style="display: none;">
+                            <td class="file-name-cell">
+                                <div class="file-name-wrapper">
+                                    <span class="file-name-text">${file.name || 'Unknown File'}</span>
+                                    <span class="file-ext-badge sensitive-badge">SENS</span>
+                                </div>
+                            </td>
+                            <td class="file-size-cell">
+                                <span class="file-size-text">${formatBytes(file.size || 0)}</span>
+                            </td>
+                            <td class="file-type-cell">
+                                <span class="file-type-badge sensitive-type">SENSITIVE</span>
+                            </td>
+                            <td class="file-location-cell">
+                                <div class="file-path-wrapper">
+                                    <span class="file-path-text" title="${file.path || ''}">${truncatePath(file.path || '', 35)}</span>
+                                </div>
+                                ${renderPhysicalLocation(file.physical_location)}
+                            </td>
+                            <td class="file-actions-cell">
+                                <div class="file-actions-wrapper">
+                                    <select class="remark-select" data-path="${file.path}">
+                                        <option value="">Remark</option>
+                                        <option value="Should erase">⚠ Should erase</option>
+                                        <option value="Can erase">✓ Can erase</option>
+                                        <option value="Keep">✗ Keep</option>
+                                    </select>
+                                    <button class="preview-btn" data-path="${file.path}" data-name="${file.name}" title="Preview File">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+                                    <label class="file-select-label" title="Select File">
+                                        <input type="checkbox" class="file-select" data-path="${file.path}">
+                                        <i data-lucide="check" class="check-mark"></i>
+                                    </label>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+            ${showViewMore ? `
+                <div class="view-more-container">
+                    <button class="view-more-btn" onclick="toggleFileRows(this, 'sensitive')">
+                        <i data-lucide="chevron-down" class="view-more-icon"></i>
+                        <span class="view-more-text">View More (${totalFiles - initialRows} more files)</span>
+                    </button>
+                </div>
+            ` : ''}
         </div>
-    `).join('');
+    `;
+}
+
+// Helper functions for file display
+function getFileIcon(extension) {
+    if (!extension) return 'file';
+    
+    const ext = extension.toLowerCase();
+    const iconMap = {
+        // Documents
+        'pdf': 'file-text',
+        'doc': 'file-text',
+        'docx': 'file-text',
+        'txt': 'file-text',
+        'rtf': 'file-text',
+        
+        // Spreadsheets
+        'xls': 'file-spreadsheet',
+        'xlsx': 'file-spreadsheet',
+        'csv': 'file-spreadsheet',
+        
+        // Images
+        'jpg': 'image',
+        'jpeg': 'image',
+        'png': 'image',
+        'gif': 'image',
+        'bmp': 'image',
+        'svg': 'image',
+        'webp': 'image',
+        
+        // Videos
+        'mp4': 'video',
+        'avi': 'video',
+        'mkv': 'video',
+        'mov': 'video',
+        'wmv': 'video',
+        'flv': 'video',
+        'webm': 'video',
+        
+        // Audio
+        'mp3': 'music',
+        'wav': 'music',
+        'flac': 'music',
+        'aac': 'music',
+        'ogg': 'music',
+        'wma': 'music',
+        
+        // Archives
+        'zip': 'archive',
+        'rar': 'archive',
+        '7z': 'archive',
+        'tar': 'archive',
+        'gz': 'archive',
+        
+        // Code
+        'js': 'code',
+        'html': 'code',
+        'css': 'code',
+        'py': 'code',
+        'java': 'code',
+        'cpp': 'code',
+        'c': 'code',
+        'php': 'code',
+        'json': 'code',
+        'xml': 'code',
+        
+        // Executables
+        'exe': 'cpu',
+        'msi': 'cpu',
+        'app': 'cpu',
+        'deb': 'cpu',
+        'rpm': 'cpu',
+        
+        // System
+        'dll': 'settings',
+        'sys': 'settings',
+        'ini': 'settings',
+        'cfg': 'settings',
+        'conf': 'settings'
+    };
+    
+    return iconMap[ext] || 'file';
+}
+
+function truncatePath(path, maxLength) {
+    if (!path || path.length <= maxLength) return path;
+    
+    const parts = path.split(/[/\\]/);
+    if (parts.length <= 2) return path;
+    
+    let result = parts[0] + '/.../' + parts[parts.length - 1];
+    if (result.length <= maxLength) return result;
+    
+    // If still too long, truncate the filename
+    const filename = parts[parts.length - 1];
+    const maxFilenameLength = maxLength - parts[0].length - 5; // 5 for "/.../"
+    if (maxFilenameLength > 10) {
+        const truncatedFilename = filename.substring(0, maxFilenameLength - 3) + '...';
+        return parts[0] + '/.../' + truncatedFilename;
+    }
+    
+    return path.substring(0, maxLength - 3) + '...';
 }
 
 // Event handlers for delegated events
@@ -1063,11 +1318,11 @@ function onListClick(e) {
                 if (res && res.success && slot) {
                     slot.innerHTML = renderPhysicalLocation(res.physical_location);
                 } else if (slot) {
-                    slot.innerHTML = `<div class="physical-location error"><span class="physical-icon">⚠️</span><small>${res?.error || 'Location unavailable'}</small></div>`;
+                    slot.innerHTML = `<div class="physical-location error"><span class="physical-icon"><i data-lucide="alert-triangle" style="width: 16px; height: 16px; color: #ff8a8a;"></i></span><small>${res?.error || 'Location unavailable'}</small></div>`;
                 }
             } catch (err) {
                 const slot = locateBtn.closest('.phys-slot');
-                if (slot) slot.innerHTML = `<div class="physical-location error"><span class="physical-icon">⚠️</span><small>${err.message || 'Locate error'}</small></div>`;
+                if (slot) slot.innerHTML = `<div class="physical-location error"><span class="physical-icon"><i data-lucide="alert-triangle" style="width: 16px; height: 16px; color: #ff8a8a;"></i></span><small>${err.message || 'Locate error'}</small></div>`;
             }
         })();
         return;
@@ -1384,7 +1639,7 @@ async function performSearch(driveId) {
 
     // UI: searching state
     searchResults.classList.remove('hidden');
-    searchResults.innerHTML = '<div style="padding:10px;opacity:0.8;">🔍 Searching...</div>';
+    searchResults.innerHTML = '<div style="padding:10px;opacity:0.8;"><i data-lucide="search" style="width: 16px; height: 16px; margin-right: 8px;"></i>Searching...</div>';
 
     try {
         // Normalize drive root for backend (attribute may contain CSS.escape artifacts like "E\\:")
@@ -1424,7 +1679,7 @@ async function performSearch(driveId) {
                             <span class="file-ext">${(item.name?.split('.').pop() || '').toUpperCase() || 'FILE'}</span>
                             ${item.name}
                         </div>
-                        <div class="file-path">📁 ${item.readable_path}</div>
+                        <div class="file-path"><i data-lucide="folder" style="width: 14px; height: 14px; margin-right: 4px;"></i> ${item.readable_path}</div>
                         ${renderPhysicalLocation(item.physical_location)}
                         <div class="file-actions">
                             ${item.is_dir ? '' : `
@@ -1507,13 +1762,13 @@ function renderPhysicalLocation(physicalLocation) {
 
     // Error case with helpful icon/class
     if (physicalLocation.error) {
-        let icon = '⚠️';
+        let icon = '<i data-lucide="alert-triangle" style="width: 16px; height: 16px; color: #ff8a8a;"></i>';
         let cssClass = 'error';
         if (physicalLocation.error.includes('administrator')) {
-            icon = '🔒';
+            icon = '<i data-lucide="lock" style="width: 16px; height: 16px; color: #ff8a8a;"></i>';
             cssClass = 'admin-required';
         } else if (physicalLocation.error.includes('File system')) {
-            icon = '💿';
+            icon = '<i data-lucide="disc" style="width: 16px; height: 16px; color: #ff8a8a;"></i>';
             cssClass = 'filesystem-error';
         }
         return `<div class="physical-location ${cssClass}">
@@ -1525,7 +1780,7 @@ function renderPhysicalLocation(physicalLocation) {
     // Special device types
     if (physicalLocation.device_type === 'MTP') {
         return `<div class="physical-location mtp">
-            <span class="physical-icon">📱</span>
+            <span class="physical-icon"><i data-lucide="smartphone" style="width: 16px; height: 16px; color: #ff8a8a;"></i></span>
             <small>${physicalLocation.note || 'Mobile device path (MTP)'}</small>
         </div>`;
     }
@@ -1542,7 +1797,7 @@ function renderPhysicalLocation(physicalLocation) {
         const hasOffset = Number.isFinite(offset) && offset >= 0;
         const offsetHex = hasOffset ? ('0x' + offset.toString(16).toUpperCase().padStart(8, '0')) : null;
         return `<div class="physical-location success">
-            <span class="physical-icon">💾</span>
+            <span class="physical-icon"><i data-lucide="hard-drive" style="width: 16px; height: 16px; color: #00ff88;"></i></span>
             <div class="physical-details">
                 <div class="offset-info"><strong>LCN:</strong> ${lcn.toLocaleString()} • <strong>Clusters:</strong> ${clusters.toLocaleString()}</div>
                 <div class="offset-info"><strong>Offset:</strong> ${hasOffset ? offsetHex : 'N/A'} ${csize ? `• <strong>Cluster Size:</strong> ${formatBytes(csize)}` : ''}</div>
@@ -1561,7 +1816,7 @@ function renderPhysicalLocation(physicalLocation) {
         const diskStartHex = physicalLocation.disk_starting_offset !== undefined ?
             '0x' + physicalLocation.disk_starting_offset.toString(16).toUpperCase().padStart(8, '0') : 'N/A';
         return `<div class="physical-location success">
-            <span class="physical-icon">💾</span>
+            <span class="physical-icon"><i data-lucide="hard-drive" style="width: 16px; height: 16px; color: #00ff88;"></i></span>
             <div class="physical-details">
                 <div class="offset-info"><strong>File Offsets:</strong> ${fileStartHex} - ${fileEndHex}</div>
                 <div class="offset-info"><strong>Disk Position:</strong> ${diskStartHex}</div>
@@ -1580,3 +1835,37 @@ document.addEventListener('keydown', (e) => {
         performSearch(driveId);
     }
 });
+// Toggle file rows visibility
+function toggleFileRows(button, tableType) {
+    const container = button.closest('.file-table-container');
+    const hiddenRows = container.querySelectorAll('.hidden-row');
+    const icon = button.querySelector('.view-more-icon');
+    const text = button.querySelector('.view-more-text');
+    const isExpanded = button.classList.contains('expanded');
+    
+    if (isExpanded) {
+        // Collapse - hide additional rows
+        hiddenRows.forEach(row => {
+            row.style.display = 'none';
+        });
+        button.classList.remove('expanded');
+        icon.style.transform = 'rotate(0deg)';
+        
+        // Update button text
+        const hiddenCount = hiddenRows.length;
+        text.textContent = `View More (${hiddenCount} more files)`;
+    } else {
+        // Expand - show all rows
+        hiddenRows.forEach(row => {
+            row.style.display = 'table-row';
+        });
+        button.classList.add('expanded');
+        icon.style.transform = 'rotate(180deg)';
+        text.textContent = 'View Less';
+    }
+    
+    // Re-initialize Lucide icons for any newly shown content
+    if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        lucide.createIcons();
+    }
+}

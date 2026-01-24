@@ -1214,6 +1214,410 @@ body {
     }
 }
 
+/* File Table Styles */
+.file-table-container {
+    background: transparent;
+    border-radius: 0;
+    overflow: hidden;
+    border: none;
+    box-shadow: none;
+}
+
+.file-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    background: transparent;
+}
+
+.file-table thead {
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+.file-table th {
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+    color: #ff8a8a;
+    border-bottom: 1px solid rgba(255, 68, 68, 0.3);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background: transparent;
+}
+
+.file-table td {
+    padding: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    vertical-align: middle;
+    background: transparent;
+}
+
+.file-row {
+    transition: all 0.2s ease;
+}
+
+.file-row:hover {
+    background: transparent !important;
+}
+
+.file-row:hover td {
+    background: transparent;
+}
+
+.sensitive-row:hover {
+    background: transparent !important;
+}
+
+.sensitive-row:hover td {
+    background: transparent;
+}
+
+.file-icon-col { width: 60px; text-align: center; }
+.file-name-col { width: 25%; }
+.file-size-col { width: 100px; text-align: center; }
+.file-type-col { width: 120px; text-align: center; white-space: nowrap; }
+.file-location-col { width: 25%; }
+.file-actions-col { width: 250px; text-align: center; }
+
+.file-icon-cell {
+    text-align: center;
+}
+
+.table-icon, .file-type-icon {
+    width: 18px;
+    height: 18px;
+    color: #ff8a8a;
+}
+
+.sensitive-icon {
+    color: #ff6b6b;
+}
+
+.file-name-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.file-name-text {
+    font-weight: 500;
+    color: #ffffff;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.9rem;
+}
+
+.file-ext-badge {
+    background: rgba(255, 68, 68, 0.3);
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 68, 68, 0.4);
+}
+
+.sensitive-badge {
+    background: rgba(255, 107, 107, 0.4);
+    color: #ffffff;
+    border-color: rgba(255, 107, 107, 0.5);
+}
+
+.file-size-text {
+    font-weight: 600;
+    color: #ff8a8a;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+}
+
+.file-type-badge {
+    background: rgba(255, 68, 68, 0.2);
+    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border: 1px solid rgba(255, 68, 68, 0.3);
+    text-transform: uppercase;
+    white-space: nowrap;
+    display: inline-block;
+}
+
+.sensitive-type {
+    background: rgba(255, 107, 107, 0.3);
+    color: #ffffff;
+    border-color: rgba(255, 107, 107, 0.4);
+}
+
+.file-path-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.path-icon {
+    width: 14px;
+    height: 14px;
+    color: #888888;
+    flex-shrink: 0;
+}
+
+.file-path-text {
+    color: #aaaaaa;
+    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.file-actions-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: nowrap;
+    padding: 8px 0;
+}
+
+.file-actions-wrapper .remark-select {
+    padding: 10px 16px;
+    font-size: 0.85rem;
+    min-width: 130px;
+    background: rgba(0, 0, 0, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 8px;
+    color: #ffffff;
+    flex-shrink: 0;
+    height: 42px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.file-actions-wrapper .remark-select:hover {
+    border-color: #ff8a8a;
+    background: rgba(0, 0, 0, 0.9);
+    box-shadow: 0 2px 8px rgba(255, 138, 138, 0.2);
+}
+
+.file-actions-wrapper .remark-select:focus {
+    outline: none;
+    border-color: #ff6666;
+    box-shadow: 0 0 0 2px rgba(255, 102, 102, 0.3);
+}
+
+.file-actions-wrapper .preview-btn {
+    padding: 0;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    color: #ffffff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    font-size: 18px;
+    position: relative;
+    overflow: hidden;
+}
+
+.file-actions-wrapper .preview-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.file-actions-wrapper .preview-btn:hover {
+    color: #ff8a8a;
+    background: rgba(255, 138, 138, 0.15);
+    border-color: #ff8a8a;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 138, 138, 0.3);
+}
+
+.file-actions-wrapper .preview-btn:hover::before {
+    left: 100%;
+}
+
+.file-select-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.file-select-label::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.file-select-label:hover {
+    background: rgba(255, 138, 138, 0.15);
+    border-color: #ff8a8a;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 138, 138, 0.3);
+}
+
+.file-select-label:hover::before {
+    left: 100%;
+}
+
+.file-select-label input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    margin: 0;
+}
+
+.file-select-label .check-mark {
+    color: #00ff88;
+    opacity: 0;
+    transition: all 0.3s ease;
+    pointer-events: none;
+    font-size: 18px;
+    font-weight: bold;
+    text-shadow: 0 0 8px rgba(0, 255, 136, 0.5);
+}
+
+.file-select-label input[type="checkbox"]:checked + .check-mark {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+.file-select-label:hover .check-mark {
+    color: #ff8a8a;
+    text-shadow: 0 0 8px rgba(255, 138, 138, 0.5);
+}
+
+/* Default unchecked state - improved checkbox */
+.file-select-label::after {
+    content: '';
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    border-radius: 4px;
+    position: absolute;
+    transition: all 0.3s ease;
+    z-index: 1;
+}
+
+.file-select-label:hover::after {
+    border-color: #ff8a8a;
+    box-shadow: 0 0 8px rgba(255, 138, 138, 0.3);
+}
+
+.file-select-label input[type="checkbox"]:checked::after {
+    opacity: 0;
+    transform: scale(0.8);
+}
+
+/* Fallback styling for buttons */
+.btn-fallback, .check-fallback {
+    display: none;
+    font-size: 14px;
+}
+
+/* Show fallback if Lucide icons fail to load */
+.file-actions-wrapper .preview-btn:not(:has(i[data-lucide])) .btn-fallback,
+.file-select-label:not(:has(i[data-lucide])) .check-fallback {
+    display: inline-block;
+}
+
+/* Ensure icons are visible */
+.file-actions-wrapper .preview-btn i[data-lucide],
+.file-select-label i[data-lucide] {
+    display: inline-block !important;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Make sure checkbox shows check when selected */
+.file-select-label input[type="checkbox"]:checked ~ .check-fallback {
+    display: inline-block;
+    opacity: 1;
+}
+
+.locate-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    background: rgba(255, 68, 68, 0.2);
+    border: 1px solid rgba(255, 68, 68, 0.3);
+    border-radius: 4px;
+    color: #ffffff;
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: 4px;
+    text-transform: uppercase;
+    font-weight: 500;
+}
+
+.locate-btn:hover {
+    background: rgba(255, 68, 68, 0.3);
+    border-color: #ff8a8a;
+}
+
+.locate-btn i {
+    width: 12px;
+    height: 12px;
+}
+
+.no-files {
+    padding: 40px;
+    text-align: center;
+    color: #888888;
+    font-style: italic;
+    background: transparent;
+}
+
+/* Sensitive table specific styles */
+.sensitive-table thead {
+    background: rgba(255, 107, 107, 0.2);
+}
+
+.sensitive-table th {
+    color: #ff6b6b;
+    border-bottom-color: rgba(255, 107, 107, 0.4);
+}
+
 /* Error State */
 .error-state {
     text-align: center;
@@ -1810,4 +2214,248 @@ button:hover:not(:disabled),
 .device-outer-shell {
     scrollbar-width: thin;
     scrollbar-color: #e26363 #2a2a2a;
+}
+
+/* Lucide Icon Styles */
+i[data-lucide] {
+    display: inline-block !important;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: middle;
+}
+
+/* Card icon styles - match the 2.5rem size */
+.card-icon i[data-lucide] {
+    display: block !important;
+    margin: 0 auto;
+    width: 2.5rem;
+    height: 2.5rem;
+    stroke-width: 1.5;
+}
+
+/* Button icon styles */
+.btn-icon i[data-lucide] {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2;
+}
+
+/* Navigation icon styles - match existing 22px */
+.nav-icon {
+    width: 22px !important;
+    height: 22px !important;
+    stroke-width: 2 !important;
+}
+
+/* Step icon styles - match existing 24px */
+.step-icon {
+    width: 24px !important;
+    height: 24px !important;
+    stroke-width: 2 !important;
+}
+
+/* Refresh icon - match existing 20px */
+.refresh-icon {
+    width: 20px !important;
+    height: 20px !important;
+    stroke-width: 2 !important;
+}
+
+/* Physical location icon styles */
+.physical-icon i[data-lucide] {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2;
+}
+
+/* File action icon styles */
+.file-actions-wrapper i[data-lucide] {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2;
+}
+
+/* Preview button icon */
+.preview-btn i[data-lucide] {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2;
+    color: inherit;
+}
+
+/* Check mark icon */
+.check-mark {
+    width: 18px !important;
+    height: 18px !important;
+    stroke-width: 2 !important;
+}
+
+/* Search icon in search results */
+.search-results i[data-lucide] {
+    vertical-align: middle;
+    width: 16px;
+    height: 16px;
+}
+
+/* Section title icons - match font size context */
+.section-title i[data-lucide] {
+    vertical-align: middle;
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+/* Large section title icons */
+.section-title span[style*="1.5em"] i[data-lucide] {
+    width: 1.5em;
+    height: 1.5em;
+    stroke-width: 1.5;
+}
+
+/* Drive icon - match 2rem size */
+.drive-icon i[data-lucide] {
+    width: 2rem;
+    height: 2rem;
+    stroke-width: 1.5;
+}
+
+/* Loading center icon */
+.center-icon {
+    width: 20px !important;
+    height: 20px !important;
+    stroke-width: 2 !important;
+}
+
+/* Error icon */
+.error-icon {
+    width: 48px !important;
+    height: 48px !important;
+    stroke-width: 1.5 !important;
+}
+
+/* Success modal icon */
+.modal-content i[data-lucide] {
+    width: 24px;
+    height: 24px;
+    stroke-width: 2;
+}
+
+/* Make sure all Lucide icons inherit color properly */
+i[data-lucide] {
+    color: inherit;
+}
+
+/* Specific color overrides for different contexts */
+.nav-icon {
+    color: #888888;
+}
+
+.nav-item.active .nav-icon,
+.nav-item:hover .nav-icon {
+    color: #ffffff;
+}
+
+.step-icon {
+    color: #ff4444;
+}
+
+.refresh-icon {
+    color: #4a9eff;
+}
+
+.sidebar-refresh-btn:hover .refresh-icon {
+    color: #6bb6ff;
+}
+/* View More Button Styles */
+.view-more-container {
+    display: flex;
+    justify-content: center;
+    padding: 20px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    margin-top: 10px;
+}
+
+.view-more-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    color: #ffffff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    font-weight: 500;
+    position: relative;
+    overflow: hidden;
+}
+
+.view-more-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.view-more-btn:hover {
+    background: rgba(255, 138, 138, 0.15);
+    border-color: #ff8a8a;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 138, 138, 0.3);
+}
+
+.view-more-btn:hover::before {
+    left: 100%;
+}
+
+.view-more-icon {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2;
+    transition: transform 0.3s ease;
+}
+
+.view-more-text {
+    font-weight: 500;
+    letter-spacing: 0.3px;
+}
+
+.view-more-btn.expanded .view-more-icon {
+    transform: rotate(180deg);
+}
+
+/* Hidden row styles */
+.hidden-row {
+    display: none;
+}
+
+/* Animation for expanding rows */
+.file-row {
+    transition: opacity 0.3s ease;
+}
+
+.file-row.hidden-row[style*="table-row"] {
+    animation: fadeInRow 0.3s ease forwards;
+}
+
+@keyframes fadeInRow {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }

@@ -5,7 +5,7 @@
     
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SEVE Desktop</title>
+    <title>SEVE.AI</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -73,23 +73,23 @@
             </div>
             <ul class="nav-links">
                 <li class="nav-item active" data-section="home">
-                    <i data-lucide="home" class="nav-icon"></i>
+                    <i data-lucide="layout-dashboard" class="nav-icon"></i>
                     <span class="nav-text">Home</span>
                 </li>
                 <li class="nav-item" data-section="erase-engine">
-                    <i data-lucide="trash-2" class="nav-icon"></i>
+                    <i data-lucide="shield-x" class="nav-icon"></i>
                     <span class="nav-text">Erase Engine</span>
                 </li>
                 <li class="nav-item" data-section="health">
-                    <i data-lucide="activity" class="nav-icon"></i>
+                    <i data-lucide="heart-pulse" class="nav-icon"></i>
                     <span class="nav-text">Health Dashboard</span>
                 </li>
                 <li class="nav-item" data-section="performance">
-                    <i data-lucide="zap" class="nav-icon"></i>
+                    <i data-lucide="gauge" class="nav-icon"></i>
                     <span class="nav-text">Performance</span>
                 </li>
                 <li class="nav-item" data-section="chat">
-                    <i data-lucide="message-circle" class="nav-icon"></i>
+                    <i data-lucide="bot" class="nav-icon"></i>
                     <span class="nav-text">Chat</span>
                 </li>
             </ul>
@@ -133,13 +133,17 @@ await engine.boot();</code></pre>
                     </div>
 
                     <div class="home-card">
-                        <div class="card-icon">🔐</div>
+                        <div class="card-icon">
+                            <i data-lucide="shield-check" style="width: 2.5rem; height: 2.5rem; color: #ff4444;"></i>
+                        </div>
                         <h3>Security Level</h3>
                         <p>Military Grade (DOD 5220.22-M)</p>
                     </div>
 
                     <div class="home-card">
-                        <div class="card-icon">📊</div>
+                        <div class="card-icon">
+                            <i data-lucide="bar-chart-3" style="width: 2.5rem; height: 2.5rem; color: #ff4444;"></i>
+                        </div>
                         <h3>Last Clean</h3>
                         <p>4.2 TB Erased securely</p>
                     </div>
@@ -165,7 +169,7 @@ await engine.boot();</code></pre>
                     
                     <div class="step-card">
                         <div class="step-header">
-                            <i data-lucide="hard-drive" class="step-icon"></i>
+                            <i data-lucide="hard-drive-download" class="step-icon"></i>
                             <h3>Step 2: Select Drives</h3>
                         </div>
                         <p>Choose the drives you want to securely erase. All selected data will be permanently deleted.</p>
@@ -173,7 +177,7 @@ await engine.boot();</code></pre>
                     
                     <div class="step-card">
                         <div class="step-header">
-                            <i data-lucide="file-text" class="step-icon"></i>
+                            <i data-lucide="file-check" class="step-icon"></i>
                             <h3>Step 3: Get Report</h3>
                         </div>
                         <p>Download a detailed PDF log of all deleted files and erasure verification.</p>
@@ -183,11 +187,11 @@ await engine.boot();</code></pre>
                 <!-- Action Buttons -->
                 <div class="erase-actions">
                     <button id="scanBtn" class="btn btn-primary">
-                        <i data-lucide="search" class="btn-icon"></i>
+                        <i data-lucide="scan-search" class="btn-icon"></i>
                         Scan Drives
                     </button>
                     <button id="saveBtn" class="btn btn-secondary" disabled>
-                        <i data-lucide="download" class="btn-icon"></i>
+                        <i data-lucide="hard-drive-download" class="btn-icon"></i>
                         Machine Report
                     </button>
                     <button id="pdfBtn" class="btn btn-accent" disabled>
@@ -267,15 +271,23 @@ await engine.boot();</code></pre>
             </div>
             <div style="padding:20px;">
                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
-                    <div style="font-size:24px;">✅</div>
+                    <div style="font-size:24px;">
+                        <i data-lucide="check-circle" style="width: 24px; height: 24px; color: #00ff88;"></i>
+                    </div>
                     <div style="font-size:18px;font-weight:500;">Operation completed successfully</div>
                 </div>
                 <div id="opSummary"
                     style="margin-bottom:20px;padding:12px;background:rgba(0,0,0,0.1);border-radius:6px;"></div>
                 <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;">
-                    <button id="saveClearanceBtn" class="btn btn-secondary"><span class="btn-icon">💾</span> Machine
+                    <button id="saveClearanceBtn" class="btn btn-secondary">
+                        <span class="btn-icon">
+                            <i data-lucide="hard-drive-download" style="width: 16px; height: 16px;"></i>
+                        </span> Machine
                         Report</button>
-                    <button id="pdfClearanceBtn" class="btn btn-accent"><span class="btn-icon">📄</span> PDF
+                    <button id="pdfClearanceBtn" class="btn btn-accent">
+                        <span class="btn-icon">
+                            <i data-lucide="file-text" style="width: 16px; height: 16px;"></i>
+                        </span> PDF
                         Report</button>
                 </div>
             </div>
@@ -497,7 +509,32 @@ await engine.boot();</code></pre>
     <script src="script.js"></script>
     <script>
         // Initialize Lucide icons
-        lucide.createIcons();
+        if (typeof lucide !== 'undefined' && lucide.createIcons) {
+            lucide.createIcons();
+            
+            // Re-initialize icons after dynamic content is added
+            const observer = new MutationObserver(function(mutations) {
+                mutations.forEach(function(mutation) {
+                    if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
+                        // Check if any added nodes contain Lucide icons
+                        for (let node of mutation.addedNodes) {
+                            if (node.nodeType === 1) { // Element node
+                                if (node.querySelector && node.querySelector('[data-lucide]')) {
+                                    lucide.createIcons();
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+            
+            // Start observing
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true
+            });
+        }
     </script>
 
     <!-- Full-Screen Loading Overlay (Hidden by default) -->
