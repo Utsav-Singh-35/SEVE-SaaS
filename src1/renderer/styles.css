@@ -75,24 +75,419 @@ body {
 
 /* Search Results Styling */
 .search-results {
-    max-height: 400px;
+    max-height: 500px;
     overflow-y: auto;
     margin: 15px 0;
-    border-radius: 8px;
-    background: rgba(20, 20, 20, 0.6);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    scrollbar-width: thin;
+    scrollbar-color: #ff4444 rgba(255, 255, 255, 0.1);
+}
+
+.search-results::-webkit-scrollbar {
+    width: 8px;
+}
+
+.search-results::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+.search-results::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #ff4444, #ff6666);
+    border-radius: 4px;
+}
+
+.search-results::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #ff5555, #ff7777);
 }
 
 .search-results.hidden {
     display: none;
 }
 
-.search-results .file-list {
+/* Search Results Header */
+.search-results-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.search-header-icon {
+    width: 18px;
+    height: 18px;
+    color: #ff8a8a;
+    stroke-width: 2;
+}
+
+.search-results-count {
+    font-weight: 600;
+    color: #ffffff;
+    font-size: 0.95rem;
+    letter-spacing: 0.3px;
+}
+
+/* Search File List */
+.search-file-list {
     display: flex;
     flex-direction: column;
+    gap: 0;
+}
+
+/* Search File Item */
+.search-file-item {
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.search-file-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.03), transparent);
+    transition: left 0.4s ease;
+}
+
+.search-file-item:hover {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+}
+
+.search-file-item:hover::before {
+    left: 100%;
+}
+
+.search-file-item:last-child {
+    border-bottom: none;
+}
+
+/* Search File Header */
+.search-file-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+}
+
+.search-file-info {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Search File Name */
+.search-file-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.search-file-icon {
+    width: 18px;
+    height: 18px;
+    color: #ff8a8a;
+    stroke-width: 2;
+    flex-shrink: 0;
+}
+
+.search-file-title {
+    font-weight: 600;
+    color: #ffffff;
+    font-size: 0.95rem;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.search-file-ext {
+    background: rgba(255, 68, 68, 0.3);
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 68, 68, 0.4);
+}
+
+/* Search File Path */
+.search-file-path {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    opacity: 0.8;
+}
+
+.search-path-icon {
+    width: 14px;
+    height: 14px;
+    color: #888888;
+    stroke-width: 2;
+    flex-shrink: 0;
+}
+
+.search-path-text {
+    color: #aaaaaa;
+    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Search File Size */
+.search-file-size {
+    font-weight: 600;
+    color: #ff8a8a;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    background: rgba(255, 68, 68, 0.15);
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 68, 68, 0.3);
+    flex-shrink: 0;
+}
+
+/* Search Physical Location */
+.search-physical-location {
+    margin: 8px 0;
+}
+
+.search-physical-location .physical-location {
+    font-size: 0.8rem;
+    padding: 8px 12px;
+    border-radius: 6px;
+}
+
+/* Search File Actions */
+.search-file-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* Directory Badge */
+.search-directory-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: rgba(100, 180, 255, 0.15);
+    border: 1px solid rgba(100, 180, 255, 0.3);
+    border-radius: 6px;
+    color: #64b4ff;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.directory-icon {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2;
+}
+
+/* Search Action Buttons */
+.search-preview-btn,
+.search-select-label {
+    display: flex;
+    align-items: center;
     gap: 8px;
-    padding: 10px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    min-width: 120px;
+    justify-content: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.search-preview-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+}
+
+.search-preview-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.search-preview-btn:hover {
+    background: rgba(255, 138, 138, 0.15);
+    border-color: #ff8a8a;
+    color: #ffffff;
+    box-shadow: 0 6px 20px rgba(255, 138, 138, 0.4);
+}
+
+.search-preview-btn:hover::before {
+    left: 100%;
+}
+
+/* Select Button - Unselected State */
+.search-select-label {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+    position: relative;
+}
+
+.search-select-label::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.search-select-label:hover {
+    background: rgba(0, 255, 136, 0.15);
+    border-color: #00ff88;
+    color: #00ff88;
+    box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+}
+
+.search-select-label:hover::before {
+    left: 100%;
+}
+
+/* Select Button - Selected State */
+.search-select-label.selected {
+    background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+    border: 1px solid #00ff88;
+    color: #000000;
+    box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+}
+
+.search-select-label.selected::before {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+}
+
+.search-select-label.selected:hover {
+    background: linear-gradient(135deg, #00cc6a 0%, #00aa55 100%);
+    border-color: #00cc6a;
+    color: #000000;
+    box-shadow: 0 6px 20px rgba(0, 255, 136, 0.5);
+}
+
+.search-select-label input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    margin: 0;
+    z-index: 2;
+}
+
+/* Icon States */
+.search-select-label .select-icon {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.5;
+    transition: all 0.3s ease;
+}
+
+/* Unselected state icons */
+.search-select-label .unselected-icon {
+    opacity: 1;
+    transform: scale(1);
+    color: #ffffff;
+}
+
+.search-select-label:hover .unselected-icon {
+    color: #00ff88;
+}
+
+/* Selected state icons */
+.search-select-label .selected-icon {
+    opacity: 1;
+    transform: scale(1.1);
+    color: #000000;
+}
+
+.search-select-label.selected .unselected-icon {
+    display: none !important;
+}
+
+.search-select-label.selected .selected-icon {
+    display: inline-block !important;
+    color: #000000;
+}
+
+/* Text states */
+.search-select-label .select-text {
+    transition: all 0.3s ease;
+    font-weight: 600;
+}
+
+.search-select-label.selected .select-text {
+    color: #000000;
+}
+
+.preview-icon {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .search-file-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    
+    .search-file-size {
+        align-self: flex-end;
+    }
+    
+    .search-file-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+    
+    .search-preview-btn,
+    .search-select-label {
+        flex: 1;
+        justify-content: center;
+        min-width: 0;
+    }
 }
 
 /* File Item Styling */
@@ -397,12 +792,10 @@ body {
 @keyframes fadeInDown {
     0% {
         opacity: 0;
-        transform: translateY(-40px);
     }
 
     100% {
         opacity: 1;
-        transform: translateY(0);
     }
 }
 
@@ -410,7 +803,6 @@ body {
     position: absolute;
     top: 50%;
     left: 0;
-    transform: translateY(-50%);
     width: 100%;
     height: clamp(1.2rem, 8vw, 4rem);
     background: #000;
@@ -1448,7 +1840,6 @@ body {
     color: #ff8a8a;
     background: rgba(255, 138, 138, 0.15);
     border-color: #ff8a8a;
-    transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(255, 138, 138, 0.3);
 }
 
@@ -1485,7 +1876,6 @@ body {
 .file-select-label:hover {
     background: rgba(255, 138, 138, 0.15);
     border-color: #ff8a8a;
-    transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(255, 138, 138, 0.3);
 }
 
@@ -1794,7 +2184,7 @@ body {
 .action-btn:hover {
     background: #3a3a3a;
     border-color: #666;
-    transform: translateY(-2px);
+    
 }
 
 .action-btn .btn-icon {
@@ -1895,7 +2285,7 @@ button,
 .action-btn:hover {
     background: #3a3a3a;
     border-color: #666;
-    transform: translateY(-2px);
+    
 }
 
 .action-btn .btn-icon {
@@ -2411,7 +2801,6 @@ i[data-lucide] {
     background: rgba(255, 138, 138, 0.15);
     border-color: #ff8a8a;
     color: #ffffff;
-    transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(255, 138, 138, 0.3);
 }
 
@@ -2452,10 +2841,8 @@ i[data-lucide] {
 @keyframes fadeInRow {
     from {
         opacity: 0;
-        transform: translateY(-10px);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
     }
 }

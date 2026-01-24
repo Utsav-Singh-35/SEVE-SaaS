@@ -1671,24 +1671,53 @@ async function performSearch(driveId) {
             return;
         }
         searchResults.innerHTML = `
-            <div style="padding:10px;border-bottom:1px solid rgba(255,255,255,0.1);font-weight:bold;">Found ${rows.length} item(s)</div>
-            <div class="file-list">
+            <div class="search-results-header">
+                <i data-lucide="search" class="search-header-icon"></i>
+                <span class="search-results-count">Found ${rows.length} item(s)</span>
+            </div>
+            <div class="search-file-list">
                 ${rows.map(item => `
-                    <div class="file-item search-result-item">
-                        <div class="file-name">
-                            <span class="file-ext">${(item.name?.split('.').pop() || '').toUpperCase() || 'FILE'}</span>
-                            ${item.name}
+                    <div class="search-file-item">
+                        <div class="search-file-header">
+                            <div class="search-file-info">
+                                <div class="search-file-name">
+                                    <i data-lucide="${getFileIcon(item.name?.split('.').pop())}" class="search-file-icon"></i>
+                                    <span class="search-file-title">${item.name || 'Unknown File'}</span>
+                                    <span class="search-file-ext">${(item.name?.split('.').pop() || '').toUpperCase() || 'FILE'}</span>
+                                </div>
+                                <div class="search-file-path">
+                                    <i data-lucide="folder" class="search-path-icon"></i>
+                                    <span class="search-path-text">${item.readable_path || item.path || ''}</span>
+                                </div>
+                            </div>
+                            <div class="search-file-size">
+                                ${formatBytes(item.size || 0)}
+                            </div>
                         </div>
-                        <div class="file-path"><i data-lucide="folder" style="width: 14px; height: 14px; margin-right: 4px;"></i> ${item.readable_path}</div>
-                        ${renderPhysicalLocation(item.physical_location)}
-                        <div class="file-actions">
-                            ${item.is_dir ? '' : `
-                                <button class="preview-btn" data-path="${item.path}" data-name="${item.name}"> Preview </button>
-                                <label class="file-select-label">
+                        
+                        ${renderPhysicalLocation(item.physical_location) ? `
+                            <div class="search-physical-location">
+                                ${renderPhysicalLocation(item.physical_location)}
+                            </div>
+                        ` : ''}
+                        
+                        <div class="search-file-actions">
+                            ${item.is_dir ? `
+                                <div class="search-directory-badge">
+                                    <i data-lucide="folder" class="directory-icon"></i>
+                                    <span>Directory</span>
+                                </div>
+                            ` : `
+                                <button class="search-preview-btn" data-path="${item.path}" data-name="${item.name}" title="Preview File">
+                                    <i data-lucide="eye" class="preview-icon"></i>
+                                    <span>Preview</span>
+                                </button>
+                                <label class="search-select-label" title="Select File">
                                     <input type="checkbox" class="file-select" data-path="${item.path}">
-                                    <span>SELECT</span>
+                                    <i data-lucide="plus" class="select-icon unselected-icon"></i>
+                                    <i data-lucide="check" class="select-icon selected-icon" style="display: none;"></i>
+                                    <span class="select-text">Select</span>
                                 </label>
-                                <div class="file-size">${formatBytes(item.size || 0)}</div>
                             `}
                         </div>
                     </div>
@@ -1869,3 +1898,31 @@ function toggleFileRows(button, tableType) {
         lucide.createIcons();
     }
 }
+// Handle search select button state changes
+document.addEventListener('change', function(e) {
+    if (e.target.classList.contains('file-select')) {
+        const label = e.target.closest('.search-select-label');
+        const unselectedIcon = label.querySelector('.unselected-icon');
+        const selectedIcon = label.querySelector('.selected-icon');
+        const selectText = label.querySelector('.select-text');
+        
+        if (e.target.checked) {
+            // Selected state
+            label.classList.add('selected');
+            if (unselectedIcon) unselectedIcon.style.display = 'none';
+            if (selectedIcon) selectedIcon.style.display = 'inline-block';
+            if (selectText) selectText.textContent = 'Selected';
+        } else {
+            // Unselected state
+            label.classList.remove('selected');
+            if (unselectedIcon) unselectedIcon.style.display = 'inline-block';
+            if (selectedIcon) selectedIcon.style.display = 'none';
+            if (selectText) selectText.textContent = 'Select';
+        }
+        
+        // Re-initialize Lucide icons
+        if (typeof lucide !== 'undefined' && lucide.createIcons) {
+            lucide.createIcons();
+        }
+    }
+});
