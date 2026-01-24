@@ -46,7 +46,14 @@
     <!-- Device Outer Shell (Main App Container) -->
     <div class="device-outer-shell" id="deviceShell" style="opacity:0;">
         <!-- Sidebar Navigation -->
-        <nav class="sidebar">
+        <nav class="sidebar" id="sidebar">
+            <!-- Hamburger Menu Button -->
+            <div class="hamburger-container">
+                <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleSidebar()" type="button">
+                    <i data-lucide="menu" class="hamburger-icon"></i>
+                </button>
+            </div>
+            
             <div class="sidebar-logo">
                 <svg class="sidebar-icon" viewBox="0 0 500 500" width="28" height="28">
                     <path fill="#ff4444"
@@ -72,23 +79,23 @@
                 </button>
             </div>
             <ul class="nav-links">
-                <li class="nav-item active" data-section="home">
+                <li class="nav-item active" data-section="home" data-tooltip="Home">
                     <i data-lucide="layout-dashboard" class="nav-icon"></i>
                     <span class="nav-text">Home</span>
                 </li>
-                <li class="nav-item" data-section="erase-engine">
+                <li class="nav-item" data-section="erase-engine" data-tooltip="Erase Engine">
                     <i data-lucide="shield-x" class="nav-icon"></i>
                     <span class="nav-text">Erase Engine</span>
                 </li>
-                <li class="nav-item" data-section="health">
+                <li class="nav-item" data-section="health" data-tooltip="Health Dashboard">
                     <i data-lucide="heart-pulse" class="nav-icon"></i>
                     <span class="nav-text">Health Dashboard</span>
                 </li>
-                <li class="nav-item" data-section="performance">
+                <li class="nav-item" data-section="performance" data-tooltip="Performance">
                     <i data-lucide="gauge" class="nav-icon"></i>
                     <span class="nav-text">Performance</span>
                 </li>
-                <li class="nav-item" data-section="chat">
+                <li class="nav-item" data-section="chat" data-tooltip="Chat">
                     <i data-lucide="bot" class="nav-icon"></i>
                     <span class="nav-text">Chat</span>
                 </li>
@@ -417,6 +424,50 @@ await engine.boot();</code></pre>
     </div>
 
     <script>
+        // Inline toggle function as backup
+        window.toggleSidebar = function() {
+            console.log('Toggle sidebar function called');
+            const sidebar = document.getElementById('sidebar');
+            const deviceShell = document.querySelector('.device-outer-shell');
+            
+            if (sidebar && deviceShell) {
+                const isCollapsed = sidebar.classList.contains('collapsed');
+                console.log('Current state:', isCollapsed ? 'collapsed' : 'expanded');
+                
+                // Add smooth transition class
+                sidebar.style.transition = 'width 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+                
+                if (isCollapsed) {
+                    sidebar.classList.remove('collapsed');
+                    deviceShell.classList.remove('sidebar-collapsed');
+                    localStorage.setItem('sidebarCollapsed', 'false');
+                    console.log('Sidebar expanded');
+                } else {
+                    sidebar.classList.add('collapsed');
+                    deviceShell.classList.add('sidebar-collapsed');
+                    localStorage.setItem('sidebarCollapsed', 'true');
+                    console.log('Sidebar collapsed');
+                }
+                
+                // Re-initialize Lucide icons after animation completes
+                setTimeout(() => {
+                    if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                        lucide.createIcons();
+                    }
+                }, 400);
+            } else {
+                console.error('Sidebar elements not found:', { sidebar, deviceShell });
+            }
+        };
+        
+        // Add keyboard shortcut (Ctrl+B or Cmd+B)
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
+                e.preventDefault();
+                window.toggleSidebar();
+            }
+        });
+        
         window.addEventListener('DOMContentLoaded', function () {
             var text = 'SECURE ERASE & VERIFICATION ENGINE';
             var typingDiv = document.getElementById('typingText');

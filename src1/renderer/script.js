@@ -243,8 +243,39 @@ document.addEventListener('DOMContentLoaded', function() {
                     section.classList.add('active');
                 }
             });
+            
+            // Auto-refresh health dashboard when navigating to it
+            if (targetSection === 'health') {
+                // Small delay to ensure the section is visible before refreshing
+                setTimeout(() => refreshSystemHealth(), 300);
+            }
         });
     });
+    
+    // Initialize sidebar toggle functionality - wait for Lucide icons to load
+    if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        // Icons are available, initialize immediately
+        setTimeout(() => {
+            initSidebarToggle();
+        }, 200);
+    } else {
+        // Wait for Lucide to load
+        let attempts = 0;
+        const waitForLucide = () => {
+            if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                setTimeout(() => {
+                    initSidebarToggle();
+                }, 200);
+            } else if (attempts < 50) { // Try for 5 seconds
+                attempts++;
+                setTimeout(waitForLucide, 100);
+            } else {
+                console.warn('Lucide icons not loaded, initializing sidebar toggle anyway');
+                initSidebarToggle();
+            }
+        };
+        waitForLucide();
+    }
     
     const scanBtn = document.getElementById('scanBtn');
     const saveBtn = document.getElementById('saveBtn');
@@ -294,6 +325,15 @@ document.addEventListener('DOMContentLoaded', function() {
             try { await generateClearancePDF(currentClearanceReport); } catch (e) { console.warn('PDF generation failed (clearance):', e); }
         });
     }
+    
+    // Initialize success modal close button
+    const closeBtn = document.getElementById('closeSuccessModal');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+            document.getElementById('opSuccessModal').classList.add('hidden');
+        });
+    }
+    
     closePreview?.addEventListener('click', () => previewModal.classList.add('hidden'));
     previewModal?.addEventListener('click', (e) => { if (e.target === previewModal) previewModal.classList.add('hidden'); });
     
@@ -2176,4 +2216,84 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+});
+// Debug function to test hamburger button
+window.testHamburgerButton = function() {
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const sidebar = document.getElementById('sidebar');
+    const deviceShell = document.querySelector('.device-outer-shell');
+    
+    console.log('=== Hamburger Button Debug ===');
+    console.log('Button element:', hamburgerBtn);
+    console.log('Button visible:', hamburgerBtn ? window.getComputedStyle(hamburgerBtn).display !== 'none' : false);
+    console.log('Button clickable:', hamburgerBtn ? !hamburgerBtn.disabled : false);
+    console.log('Sidebar element:', sidebar);
+    console.log('Device shell element:', deviceShell);
+    
+    if (hamburgerBtn) {
+        console.log('Button styles:', {
+            position: window.getComputedStyle(hamburgerBtn).position,
+            zIndex: window.getComputedStyle(hamburgerBtn).zIndex,
+            pointerEvents: window.getComputedStyle(hamburgerBtn).pointerEvents,
+            cursor: window.getComputedStyle(hamburgerBtn).cursor
+        });
+        
+        // Try to click programmatically
+        console.log('Attempting programmatic click...');
+        hamburgerBtn.click();
+    }
+};
+
+// Sidebar collapse/expand functionality
+function initSidebarToggle() {
+    console.log('Initializing sidebar toggle...');
+    
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const sidebar = document.getElementById('sidebar');
+    const deviceShell = document.querySelector('.device-outer-shell');
+    
+    console.log('Elements found:', { 
+        hamburgerBtn: !!hamburgerBtn, 
+        sidebar: !!sidebar, 
+        deviceShell: !!deviceShell 
+    });
+    
+    if (!hamburgerBtn || !sidebar || !deviceShell) {
+        console.error('Missing elements for sidebar toggle');
+        return;
+    }
+    
+    // Remove any existing event listeners
+    const newBtn = hamburgerBtn.cloneNode(true);
+    hamburgerBtn.parentNode.replaceChild(newBtn, hamburgerBtn);
+    
+    // Add fresh event listener
+    const freshBtn = document.getElementById('hamburgerBtn');
+    freshBtn.addEventListener('click', function(e) {
+        console.log('🍔 JavaScript event listener triggered!');
+        e.preventDefault();
+        e.stopPropagation();
+        window.toggleSidebar();
+    });
+    
+    // Also try mousedown as backup
+    freshBtn.addEventListener('mousedown', function(e) {
+        console.log('🍔 Mousedown event triggered!');
+        e.preventDefault();
+        setTimeout(() => window.toggleSidebar(), 10);
+    });
+    
+    // Restore sidebar state from localStorage
+    const savedState = localStorage.getItem('sidebarCollapsed');
+    if (savedState === 'true') {
+        sidebar.classList.add('collapsed');
+        deviceShell.classList.add('sidebar-collapsed');
+    }
+    
+    console.log('Sidebar toggle initialization complete');
+}
+
+// Initialize sidebar toggle on DOM load
+document.addEventListener('DOMContentLoaded', function() {
+    initSidebarToggle();
 });
