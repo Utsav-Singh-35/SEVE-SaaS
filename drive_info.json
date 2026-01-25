@@ -169,153 +169,151 @@
     },
     {
       "drive": "D:\\",
-      "model": "SAMSUNG MZVLQ512HBLU-00B",
+      "model": "EG6 KIOXIA 512GB",
       "filesystem": "NTFS/FAT/exFAT",
-      "total_space_bytes": 53686038528,
-      "used_space_bytes": 3410522112,
-      "free_space_bytes": 50275516416,
-      "total_space_human": "50.00 GB",
-      "used_space_human": "3.18 GB",
-      "free_space_human": "46.82 GB",
-      "usage_percentage": 6.4,
+      "total_space_bytes": 16105074688,
+      "used_space_bytes": 7023034368,
+      "free_space_bytes": 9082040320,
+      "total_space_human": "15.00 GB",
+      "used_space_human": "6.54 GB",
+      "free_space_human": "8.46 GB",
+      "usage_percentage": 43.6,
       "scan_mode": "Filesystem",
       "count_accuracy": "Exact",
+<<<<<<< Updated upstream
       "scan_duration_seconds": 6.8,
+=======
+      "scan_duration_seconds": 4.2,
+>>>>>>> Stashed changes
       "media_type": "HDD",
       "file_analysis": {
-        "total_files": 61766,
-        "total_directories": 14407,
+        "total_files": 92051,
+        "total_directories": 12359,
         "skipped_errors": 0,
         "categories": {
           "Documents": {
-            "count": 387,
-            "size": 162955185
+            "count": 458,
+            "size": 37209072
           },
           "Media": {
-            "count": 371,
-            "size": 156050366
+            "count": 127,
+            "size": 60516153
           },
           "Archives": {
-            "count": 15,
-            "size": 312049817
+            "count": 927,
+            "size": 4759649132
           },
           "Executables": {
-            "count": 418,
-            "size": 1073289856
+            "count": 294,
+            "size": 76841347
           },
           "Other": {
-            "count": 60575,
-            "size": 1426207528
+            "count": 90245,
+            "size": 1766800682
           }
         },
         "largest_files": [
           {
-            "name": "SEVE.zip",
-            "path": "D:\\PROJECTS\\SEVE.zip",
-            "readable_path": "D:\\PROJECTS\\SEVE.zip",
-            "size": 264866008
+            "name": "drive-download-20250927T140839Z-1-002.zip",
+            "path": "D:\\Class\\drive-download-20250927T140839Z-1-002.zip",
+            "readable_path": "D:\\Class\\drive-download-20250927T140839Z-1-002.zip",
+            "size": 2148946059
           },
           {
-            "name": "electron.exe",
-            "path": "D:\\PROJECTS\\SEVE\\node_modules\\electron\\dist\\electron.exe",
-            "readable_path": "D:\\PROJECTS\\SEVE\\node_modules\\electron\\dist\\electron.exe",
-            "size": 211136512
+            "name": "drive-download-20250927T142940Z-1-001.zip",
+            "path": "D:\\Class\\drive-download-20250927T142940Z-1-001.zip",
+            "readable_path": "D:\\Class\\drive-download-20250927T142940Z-1-001.zip",
+            "size": 1546692865
           },
           {
-            "name": "electron.exe",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\BlueBox\\frontend\\electron-desktop-app\\node_modules\\electron\\dist\\electron.exe",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\BlueBox\\frontend\\electron-desktop-app\\node_modules\\electron\\dist\\electron.exe",
-            "size": 163325952
+            "name": "drive-download-20250927T140528Z-1-001.zip",
+            "path": "D:\\Class\\drive-download-20250927T140528Z-1-001.zip",
+            "readable_path": "D:\\Class\\drive-download-20250927T140528Z-1-001.zip",
+            "size": 710771254
           },
           {
-            "name": "BlueBox.exe",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\bluebox-portable\\BlueBox.exe",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\bluebox-portable\\BlueBox.exe",
-            "size": 163325952
+            "name": "drive-download-20250927T142914Z-1-001.zip",
+            "path": "D:\\Class\\drive-download-20250927T142914Z-1-001.zip",
+            "readable_path": "D:\\Class\\drive-download-20250927T142914Z-1-001.zip",
+            "size": 315934878
           },
           {
-            "name": "bluebox.exe",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\bluebox.exe",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\bluebox.exe",
-            "size": 163325952
-          },
-          {
-            "name": "electron.exe",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\node_modules\\electron\\dist\\electron.exe",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\node_modules\\electron\\dist\\electron.exe",
-            "size": 163325952
+            "name": "torch_cpu.dll",
+            "path": "D:\\MH\\venv\\Lib\\site-packages\\torch\\lib\\torch_cpu.dll",
+            "readable_path": "D:\\MH\\venv\\Lib\\site-packages\\torch\\lib\\torch_cpu.dll",
+            "size": 262656512
           }
         ],
         "sensitive_files": [
           {
             "type": "SensitiveName",
-            "name": "macroExpander.d.ts",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\node_modules\\app-builder-lib\\out\\util\\macroExpander.d.ts",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\node_modules\\app-builder-lib\\out\\util\\macroExpander.d.ts",
-            "size": 237
+            "name": "interopRequireWildcard.js",
+            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@babel\\runtime\\helpers\\esm\\interopRequireWildcard.js",
+            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@babel\\runtime\\helpers\\esm\\interopRequireWildcard.js",
+            "size": 812
           },
           {
             "type": "SensitiveName",
-            "name": "macroExpander.js",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\node_modules\\app-builder-lib\\out\\util\\macroExpander.js",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\node_modules\\app-builder-lib\\out\\util\\macroExpander.js",
-            "size": 2694
+            "name": "interopRequireWildcard.js",
+            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@babel\\runtime\\helpers\\interopRequireWildcard.js",
+            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@babel\\runtime\\helpers\\interopRequireWildcard.js",
+            "size": 994
           },
           {
             "type": "SensitiveName",
-            "name": "macroExpander.js.map",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\node_modules\\app-builder-lib\\out\\util\\macroExpander.js.map",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R8HCY8S\\O-Zone\\README1\\node_modules\\app-builder-lib\\out\\util\\macroExpander.js.map",
-            "size": 4262
+            "name": "typanion.d.ts",
+            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.d.ts",
+            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.d.ts",
+            "size": 90
           },
           {
             "type": "SensitiveName",
-            "name": "call_account_api.py",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\api_client\\call_account_api.py",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\api_client\\call_account_api.py",
-            "size": 1700
+            "name": "typanion.js",
+            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.js",
+            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.js",
+            "size": 492
           },
           {
             "type": "SensitiveName",
-            "name": "call_account_api.cpython-314.pyc",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\api_client\\__pycache__\\call_account_api.cpython-314.pyc",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\api_client\\__pycache__\\call_account_api.cpython-314.pyc",
-            "size": 2174
+            "name": "typanion.js.map",
+            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.js.map",
+            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.js.map",
+            "size": 2127
           },
           {
             "type": "SensitiveName",
-            "name": "account.py",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\provisioning\\account.py",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\provisioning\\account.py",
-            "size": 19587
+            "name": "typanion.mjs",
+            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.mjs",
+            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.mjs",
+            "size": 516
           },
           {
             "type": "SensitiveName",
-            "name": "account_config.py",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\provisioning\\account_config.py",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\provisioning\\account_config.py",
-            "size": 1112
+            "name": "typanion.modern.mjs",
+            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.modern.mjs",
+            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.modern.mjs",
+            "size": 451
           },
           {
             "type": "SensitiveName",
-            "name": "account.cpython-314.pyc",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\provisioning\\__pycache__\\account.cpython-314.pyc",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\provisioning\\__pycache__\\account.cpython-314.pyc",
-            "size": 19330
+            "name": "typanion.modern.mjs.map",
+            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.modern.mjs.map",
+            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.modern.mjs.map",
+            "size": 2081
           },
           {
             "type": "SensitiveName",
-            "name": "account_config.cpython-314.pyc",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\provisioning\\__pycache__\\account_config.cpython-314.pyc",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\cloudinary\\provisioning\\__pycache__\\account_config.cpython-314.pyc",
-            "size": 2361
+            "name": "typanion.module.js",
+            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.module.js",
+            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.module.js",
+            "size": 516
           },
           {
             "type": "SensitiveName",
-            "name": "unusable_password_field.css",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\django\\contrib\\admin\\static\\admin\\css\\unusable_password_field.css",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RB22BGP\\venv\\Lib\\site-packages\\django\\contrib\\admin\\static\\admin\\css\\unusable_password_field.css",
-            "size": 663
+            "name": "typanion.module.js.map",
+            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.module.js.map",
+            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.module.js.map",
+            "size": 2156
           }
         ]
       }
@@ -323,5 +321,9 @@
   ],
   "user_remarks": {},
   "deletion_report": null,
+<<<<<<< Updated upstream
   "total_scan_seconds": 70.6
+=======
+  "total_scan_seconds": 4.2
+>>>>>>> Stashed changes
 }
