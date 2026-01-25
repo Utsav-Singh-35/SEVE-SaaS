@@ -1,7 +1,7 @@
 # Python dependencies for SEVE auxiliary scripts (report generator, scanning, wiping)
 # Install these into the Python interpreter used by the Electron app
 # If using the embedded interpreter at ./python/python.exe:
-#   "python/python.exe" -m pip install -r requirements.txt
+#   python -m pip install -r requirements.txt --target python/Lib/site-packages
 # If using system Python:
 #   python -m pip install -r requirements.txt
 
@@ -9,3 +9,4 @@ reportlab==4.0.9
 Pillow==10.4.0
 pywin32==311
 watchdog==6.0.0
+psutil==7.2.1
