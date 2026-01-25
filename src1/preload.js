@@ -25,6 +25,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   generateSeveReport: (filePath, data) => ipcRenderer.invoke('generate-seve-report', { filePath, data }),
   getDriveInfo: (driveId) => ipcRenderer.invoke('get-drive-info', driveId),
   getSystemHealth: () => ipcRenderer.invoke('get-system-health'),
+  generateAISummary: (payload) => ipcRenderer.invoke('generate-ai-summary', payload),
+  aiChat: (message, options) => ipcRenderer.invoke('ai-chat', { message, options }),
+  analyzeFileContent: (filePath, content, snippet) => ipcRenderer.invoke('analyze-file-content', { filePath, content, snippet }),
+  generateFileRemarks: (files) => ipcRenderer.invoke('generate-file-remarks', { files }),
+  resetChat: () => ipcRenderer.invoke('reset-chat'),
   onScanProgress: (callback) => {
     const listener = (_event, payload) => callback(payload);
     ipcRenderer.on('scan-progress', listener);

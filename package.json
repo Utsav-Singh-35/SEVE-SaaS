@@ -22,7 +22,10 @@
     "generate-icons": "electron-icon-builder --input=./assets/icon.png --output=build --flatten"
   },
   "dependencies": {
-    "jspdf": "^4.0.0"
+    "dotenv": "^17.2.3",
+    "jspdf": "^4.0.0",
+    "llama-node": "^0.1.6",
+    "mongodb": "^7.0.0"
   },
   "devDependencies": {
     "cross-env": "^10.0.0",
@@ -52,11 +55,15 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         },
         {
           "target": "portable",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "SEVE-logo.png",
