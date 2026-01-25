@@ -1,7 +1,172 @@
 {
   "scanner_version": "2.2 Windows Enhanced",
-  "total_drives": 1,
+  "total_drives": 2,
   "drives": [
+    {
+      "drive": "C:\\",
+      "model": "SAMSUNG MZVLQ512HBLU-00B",
+      "filesystem": "NTFS/FAT/exFAT",
+      "total_space_bytes": 457532502016,
+      "used_space_bytes": 202089140224,
+      "free_space_bytes": 255443361792,
+      "total_space_human": "426.11 GB",
+      "used_space_human": "188.21 GB",
+      "free_space_human": "237.90 GB",
+      "usage_percentage": 44.2,
+      "scan_mode": "Filesystem",
+      "count_accuracy": "Exact",
+      "scan_duration_seconds": 63.8,
+      "media_type": "HDD",
+      "file_analysis": {
+        "total_files": 603785,
+        "total_directories": 89446,
+        "skipped_errors": 0,
+        "categories": {
+          "Documents": {
+            "count": 2023,
+            "size": 79485677
+          },
+          "Media": {
+            "count": 1142,
+            "size": 1911852585
+          },
+          "Archives": {
+            "count": 1037,
+            "size": 1144761414
+          },
+          "Executables": {
+            "count": 2447,
+            "size": 2309309534
+          },
+          "Other": {
+            "count": 597136,
+            "size": 24092802875
+          }
+        },
+        "largest_files": [
+          {
+            "name": "pagefile.sys",
+            "path": "C:\\pagefile.sys",
+            "readable_path": "C:\\pagefile.sys",
+            "size": 11762565120
+          },
+          {
+            "name": "hiberfil.sys",
+            "path": "C:\\hiberfil.sys",
+            "readable_path": "C:\\hiberfil.sys",
+            "size": 3303178240
+          },
+          {
+            "name": "$RPA2ENO.mp4",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RPA2ENO.mp4",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RPA2ENO.mp4",
+            "size": 580853714
+          },
+          {
+            "name": "Utsav_Singh_screenrecording.mp4",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RJTDIHU\\Utsav_Singh_screenrecording.mp4",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RJTDIHU\\Utsav_Singh_screenrecording.mp4",
+            "size": 580853714
+          },
+          {
+            "name": "$RXTEL5F.zip",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RXTEL5F.zip",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RXTEL5F.zip",
+            "size": 361484805
+          },
+          {
+            "name": "swapfile.sys",
+            "path": "C:\\swapfile.sys",
+            "readable_path": "C:\\swapfile.sys",
+            "size": 285212672
+          },
+          {
+            "name": "$RD4KH0U.zip",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RD4KH0U.zip",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RD4KH0U.zip",
+            "size": 264866008
+          },
+          {
+            "name": "$RIPV94A.zip",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RIPV94A.zip",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RIPV94A.zip",
+            "size": 264866008
+          }
+        ],
+        "sensitive_files": [
+          {
+            "type": "SensitiveName",
+            "name": "card.tsx",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\components\\ui\\card.tsx",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\components\\ui\\card.tsx",
+            "size": 1990
+          },
+          {
+            "type": "SensitiveName",
+            "name": "hover-card.tsx",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\components\\ui\\hover-card.tsx",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\components\\ui\\hover-card.tsx",
+            "size": 1533
+          },
+          {
+            "type": "SensitiveName",
+            "name": "_interop_require_wildcard.cjs",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\@swc\\helpers\\cjs\\_interop_require_wildcard.cjs",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\@swc\\helpers\\cjs\\_interop_require_wildcard.cjs",
+            "size": 1298
+          },
+          {
+            "type": "SensitiveName",
+            "name": "_interop_require_wildcard.js",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\@swc\\helpers\\esm\\_interop_require_wildcard.js",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\@swc\\helpers\\esm\\_interop_require_wildcard.js",
+            "size": 1287
+          },
+          {
+            "type": "SensitiveName",
+            "name": "_interop_require_wildcard.mjs",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\@swc\\helpers\\src\\_interop_require_wildcard.mjs",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\@swc\\helpers\\src\\_interop_require_wildcard.mjs",
+            "size": 68
+          },
+          {
+            "type": "SensitiveName",
+            "name": "credential-management.js",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\caniuse-lite\\data\\features\\credential-management.js",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\caniuse-lite\\data\\features\\credential-management.js",
+            "size": 1994
+          },
+          {
+            "type": "SensitiveName",
+            "name": "passwordrules.js",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\caniuse-lite\\data\\features\\passwordrules.js",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\caniuse-lite\\data\\features\\passwordrules.js",
+            "size": 2009
+          },
+          {
+            "type": "SensitiveName",
+            "name": "cardinal.js",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\d3-shape\\src\\curve\\cardinal.js",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\d3-shape\\src\\curve\\cardinal.js",
+            "size": 1639
+          },
+          {
+            "type": "SensitiveName",
+            "name": "cardinalClosed.js",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\d3-shape\\src\\curve\\cardinalClosed.js",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\d3-shape\\src\\curve\\cardinalClosed.js",
+            "size": 1611
+          },
+          {
+            "type": "SensitiveName",
+            "name": "cardinalOpen.js",
+            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\d3-shape\\src\\curve\\cardinalOpen.js",
+            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\d3-shape\\src\\curve\\cardinalOpen.js",
+            "size": 1297
+          }
+        ]
+      }
+    },
     {
       "drive": "D:\\",
       "model": "SAMSUNG MZVLQ512HBLU-00B",
@@ -15,7 +180,7 @@
       "usage_percentage": 6.4,
       "scan_mode": "Filesystem",
       "count_accuracy": "Exact",
-      "scan_duration_seconds": 4.5,
+      "scan_duration_seconds": 6.8,
       "media_type": "HDD",
       "file_analysis": {
         "total_files": 61766,
@@ -158,5 +323,5 @@
   ],
   "user_remarks": {},
   "deletion_report": null,
-  "total_scan_seconds": 4.5
+  "total_scan_seconds": 70.6
 }
