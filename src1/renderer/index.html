@@ -105,6 +105,10 @@
                     <i data-lucide="cookie" class="nav-icon"></i>
                     <span class="nav-text">Browser Privacy</span>
                 </li>
+                <li class="nav-item" data-section="forensic" data-tooltip="Forensic Scan">
+                    <i data-lucide="search" class="nav-icon"></i>
+                    <span class="nav-text">Forensic Scan</span>
+                </li>
             </ul>
             <div class="sidebar-footer">
                 <div class="user-status">
@@ -396,6 +400,48 @@ await engine.boot();</code></pre>
                     </div>
                     
                     <div id="cookieResults" class="cookie-results"></div>
+                </div>
+            </section>
+
+            <!-- Forensic Scan Section -->
+            <section id="forensic" class="content-section" style="display:none;">
+                <div class="section-header">
+                    <h1>Forensic <span class="highlight">Visibility</span> Engine</h1>
+                    <p>Scan unallocated disk space for deleted files</p>
+                </div>
+                
+                <div class="forensic-container">
+                    <div class="alert-box warning">
+                        <i data-lucide="shield-alert"></i>
+                        <strong>Requires Admin:</strong> This feature needs administrator privileges to access raw disk sectors.
+                    </div>
+                    
+                    <div class="forensic-controls">
+                        <div class="control-group">
+                            <label>Drive:</label>
+                            <select id="forensicDrive">
+                                <option value="C">C:</option>
+                                <option value="D">D:</option>
+                                <option value="E">E:</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>Sectors to scan:</label>
+                            <input type="number" id="forensicSectors" value="10000" min="100" max="100000">
+                        </div>
+                        <button id="startForensicBtn" class="btn btn-primary">
+                            <i data-lucide="search"></i> Start Forensic Scan
+                        </button>
+                    </div>
+                    
+                    <div id="forensicProgress" class="forensic-progress" style="display:none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="forensicProgressBar"></div>
+                        </div>
+                        <div id="forensicProgressText">Scanning...</div>
+                    </div>
+                    
+                    <div id="forensicResults" class="forensic-results"></div>
                 </div>
             </section>
         </main>
@@ -788,6 +834,77 @@ await engine.boot();</code></pre>
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
+        }
+        
+        // Forensic Scanner
+        document.getElementById('startForensicBtn')?.addEventListener('click', async function() {
+            const drive = document.getElementById('forensicDrive').value;
+            const sectors = parseInt(document.getElementById('forensicSectors').value);
+            
+            this.disabled = true;
+            this.innerHTML = '<i data-lucide="loader-2"></i> Scanning...';
+            document.getElementById('forensicProgress').style.display = 'block';
+            lucide.createIcons();
+            
+            try {
+                const result = await window.electronAPI.forensicScan(drive, 1000, sectors);
+                
+                if (result.success) {
+                    displayForensicResults(result);
+                } else {
+                    alert('Forensic scan failed: ' + result.error + '\n\nMake sure app is running as Administrator.');
+                }
+            } catch (err) {
+                alert('Error: ' + err.message);
+            } finally {
+                this.disabled = false;
+                this.innerHTML = '<i data-lucide="search"></i> Start Forensic Scan';
+                document.getElementById('forensicProgress').style.display = 'none';
+                lucide.createIcons();
+            }
+        });
+        
+        function displayForensicResults(result) {
+            const resultsDiv = document.getElementById('forensicResults');
+            resultsDiv.innerHTML = `
+                <h3>Forensic Scan Results</h3>
+                <div class="forensic-stats">
+                    <div class="stat-item">
+                        <strong>${result.sectors_scanned}</strong>
+                        <span>Sectors Scanned</span>
+                    </div>
+                    <div class="stat-item">
+                        <strong>${result.files_found}</strong>
+                        <span>Files Found</span>
+                    </div>
+                </div>
+                <h4>File Types Discovered:</h4>
+            `;
+            
+            if (Object.keys(result.summary).length > 0) {
+                const summaryDiv = document.createElement('div');
+                summaryDiv.className = 'file-type-summary';
+                for (const [type, count] of Object.entries(result.summary)) {
+                    summaryDiv.innerHTML += `<div class="file-type-item"><strong>${type}:</strong> ${count} files</div>`;
+                }
+                resultsDiv.appendChild(summaryDiv);
+            } else {
+                resultsDiv.innerHTML += '<p>No deleted files found in scanned sectors.</p>';
+            }
+            
+            if (result.findings && result.findings.length > 0) {
+                resultsDiv.innerHTML += '<h4>Sample Findings:</h4>';
+                const findingsDiv = document.createElement('div');
+                findingsDiv.className = 'findings-list';
+                result.findings.slice(0, 20).forEach(finding => {
+                    findingsDiv.innerHTML += `
+                        <div class="finding-item">
+                            <strong>${finding.type}</strong> at sector ${finding.sector} (offset ${finding.offset})
+                        </div>
+                    `;
+                });
+                resultsDiv.appendChild(findingsDiv);
+            }
         }
     </script>
         // Initialize Lucide icons

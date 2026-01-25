@@ -204,6 +204,52 @@ ipcMain.handle('scan-browser-privacy', async () => {
   }
 });
 
+// IPC handler for forensic scan
+ipcMain.handle('forensic-scan', async (_evt, { drive, sectorStart, sectorCount }) => {
+  try {
+    console.log('[Main] forensic-scan called for drive', drive);
+    const pythonExe = getPythonExecutablePath();
+    const scriptPath = path.join(__dirname, '..', 'forensic_scanner.py');
+    const args = [scriptPath, '--drive', drive, '--start', String(sectorStart), '--count', String(sectorCount)];
+    const proc = spawn(pythonExe, args);
+    
+    let output = '';
+    let errorOutput = '';
+    
+    proc.stdout.on('data', d => output += d.toString());
+    proc.stderr.on('data', d => {
+      const msg = d.toString();
+      errorOutput += msg;
+      // Forward progress to renderer
+      if (msg.includes('Progress:')) {
+        mainWindow.webContents.send('forensic-progress', { message: msg.trim() });
+      }
+    });
+    
+    return await new Promise((resolve) => {
+      proc.on('close', (code) => {
+        if (code !== 0) {
+          console.error('[Main] forensic_scanner error:', errorOutput);
+          resolve({ success: false, error: errorOutput || 'Forensic scan failed' });
+          return;
+        }
+        
+        try {
+          const result = JSON.parse(output);
+          console.log('[Main] forensic_scanner success:', result.files_found, 'files found');
+          resolve(result);
+        } catch (e) {
+          console.error('[Main] forensic_scanner parse error:', e);
+          resolve({ success: false, error: 'Failed to parse results' });
+        }
+      });
+    });
+  } catch (err) {
+    console.error('[Main] forensic-scan error:', err);
+    return { success: false, error: err.message };
+  }
+});
+
 // IPC handler for file content analysis
 ipcMain.handle('analyze-file-content', async (_evt, { filePath, content, snippet }) => {
   try {
