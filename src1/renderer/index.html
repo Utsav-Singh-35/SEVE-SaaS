@@ -109,6 +109,10 @@
                     <i data-lucide="search" class="nav-icon"></i>
                     <span class="nav-text">Forensic Scan</span>
                 </li>
+                <li class="nav-item" data-section="malware" data-tooltip="Malware Detection">
+                    <i data-lucide="shield-alert" class="nav-icon"></i>
+                    <span class="nav-text">Malware Detection</span>
+                </li>
             </ul>
             <div class="sidebar-footer">
                 <div class="user-status">
@@ -442,6 +446,38 @@ await engine.boot();</code></pre>
                     </div>
                     
                     <div id="forensicResults" class="forensic-results"></div>
+                </div>
+            </section>
+
+            <!-- Malware Detection Section -->
+            <section id="malware" class="content-section" style="display:none;">
+                <div class="section-header">
+                    <h1>Malware <span class="highlight">Detection</span></h1>
+                    <p>Real-time monitoring for self-replicating malware</p>
+                </div>
+                
+                <div class="malware-container">
+                    <div class="malware-controls">
+                        <div class="control-group">
+                            <label>Monitor Path:</label>
+                            <input type="text" id="malwarePath" value="C:\Temp" style="width: 300px;">
+                        </div>
+                        <button id="startMalwareBtn" class="btn btn-primary">
+                            <i data-lucide="play"></i> Start Monitoring
+                        </button>
+                        <button id="stopMalwareBtn" class="btn btn-danger" style="display:none;">
+                            <i data-lucide="stop-circle"></i> Stop Monitoring
+                        </button>
+                    </div>
+                    
+                    <div id="malwareStatus" class="malware-status">
+                        <div class="status-indicator offline">
+                            <div class="status-dot"></div>
+                            <span>Monitoring Inactive</span>
+                        </div>
+                    </div>
+                    
+                    <div id="malwareAlerts" class="malware-alerts"></div>
                 </div>
             </section>
         </main>
@@ -905,6 +941,58 @@ await engine.boot();</code></pre>
                 });
                 resultsDiv.appendChild(findingsDiv);
             }
+        }
+        
+        // Malware Detection
+        let malwareMonitoring = false;
+        
+        document.getElementById('startMalwareBtn')?.addEventListener('click', async function() {
+            const path = document.getElementById('malwarePath').value;
+            
+            const result = await window.electronAPI.startMalwareMonitor(path);
+            
+            if (result.success) {
+                malwareMonitoring = true;
+                document.getElementById('startMalwareBtn').style.display = 'none';
+                document.getElementById('stopMalwareBtn').style.display = 'inline-flex';
+                document.querySelector('.status-indicator').className = 'status-indicator online';
+                document.querySelector('.status-indicator span').textContent = 'Monitoring Active: ' + path;
+                
+                // Listen for alerts
+                window.electronAPI.onMalwareAlert((alert) => {
+                    displayMalwareAlert(alert);
+                });
+            } else {
+                alert('Failed to start monitoring: ' + result.error);
+            }
+        });
+        
+        document.getElementById('stopMalwareBtn')?.addEventListener('click', async function() {
+            await window.electronAPI.stopMalwareMonitor();
+            malwareMonitoring = false;
+            document.getElementById('startMalwareBtn').style.display = 'inline-flex';
+            document.getElementById('stopMalwareBtn').style.display = 'none';
+            document.querySelector('.status-indicator').className = 'status-indicator offline';
+            document.querySelector('.status-indicator span').textContent = 'Monitoring Inactive';
+        });
+        
+        function displayMalwareAlert(alert) {
+            const alertsDiv = document.getElementById('malwareAlerts');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'malware-alert severity-' + alert.severity;
+            alertDiv.innerHTML = `
+                <div class="alert-header">
+                    <strong>⚠️ ${alert.type.replace(/_/g, ' ').toUpperCase()}</strong>
+                    <span class="severity-badge ${alert.severity}">${alert.severity}</span>
+                </div>
+                <div class="alert-details">
+                    <div><strong>Location:</strong> ${escapeHtml(alert.location)}</div>
+                    <div><strong>Files Created:</strong> ${alert.files_created} in ${alert.time_elapsed.toFixed(1)}s</div>
+                    <div><strong>Rate:</strong> ${alert.rate.toFixed(1)} files/second</div>
+                    <div><strong>Time:</strong> ${new Date(alert.timestamp * 1000).toLocaleTimeString()}</div>
+                </div>
+            `;
+            alertsDiv.insertBefore(alertDiv, alertsDiv.firstChild);
         }
     </script>
         // Initialize Lucide icons

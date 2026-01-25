@@ -250,6 +250,63 @@ ipcMain.handle('forensic-scan', async (_evt, { drive, sectorStart, sectorCount }
   }
 });
 
+// Malware monitor process
+let malwareMonitor = null;
+
+// IPC handler to start malware monitoring
+ipcMain.handle('start-malware-monitor', async (_evt, { path: monitorPath }) => {
+  try {
+    if (malwareMonitor) {
+      return { success: false, error: 'Monitor already running' };
+    }
+    
+    console.log('[Main] start-malware-monitor for path:', monitorPath);
+    const pythonExe = getPythonExecutablePath();
+    const scriptPath = path.join(__dirname, '..', 'malware_detector.py');
+    const args = [scriptPath, '--path', monitorPath];
+    
+    malwareMonitor = spawn(pythonExe, args);
+    
+    malwareMonitor.stdout.on('data', d => {
+      const lines = d.toString().split('\n');
+      lines.forEach(line => {
+        if (line.trim()) {
+          try {
+            const data = JSON.parse(line);
+            if (data.alert) {
+              mainWindow.webContents.send('malware-alert', data.alert);
+            } else if (data.status) {
+              console.log('[Main] Malware monitor:', data.status);
+            }
+          } catch (e) {
+            // Ignore non-JSON lines
+          }
+        }
+      });
+    });
+    
+    malwareMonitor.on('close', () => {
+      console.log('[Main] Malware monitor stopped');
+      malwareMonitor = null;
+    });
+    
+    return { success: true };
+  } catch (err) {
+    console.error('[Main] start-malware-monitor error:', err);
+    return { success: false, error: err.message };
+  }
+});
+
+// IPC handler to stop malware monitoring
+ipcMain.handle('stop-malware-monitor', async () => {
+  if (malwareMonitor) {
+    malwareMonitor.kill();
+    malwareMonitor = null;
+    return { success: true };
+  }
+  return { success: false, error: 'No monitor running' };
+});
+
 // IPC handler for file content analysis
 ipcMain.handle('analyze-file-content', async (_evt, { filePath, content, snippet }) => {
   try {

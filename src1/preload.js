@@ -37,6 +37,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('forensic-progress', listener);
     return () => ipcRenderer.removeListener('forensic-progress', listener);
   },
+  startMalwareMonitor: (path) => ipcRenderer.invoke('start-malware-monitor', { path }),
+  stopMalwareMonitor: () => ipcRenderer.invoke('stop-malware-monitor'),
+  onMalwareAlert: (callback) => {
+    const listener = (_event, payload) => callback(payload);
+    ipcRenderer.on('malware-alert', listener);
+    return () => ipcRenderer.removeListener('malware-alert', listener);
+  },
   onScanProgress: (callback) => {
     const listener = (_event, payload) => callback(payload);
     ipcRenderer.on('scan-progress', listener);

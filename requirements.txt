@@ -8,3 +8,4 @@
 reportlab==4.0.9
 Pillow==10.4.0
 pywin32==311
+watchdog==6.0.0
