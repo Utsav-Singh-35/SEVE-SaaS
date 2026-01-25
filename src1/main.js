@@ -204,6 +204,82 @@ ipcMain.handle('scan-browser-privacy', async () => {
   }
 });
 
+// IPC handler for clearing tracking cookies
+ipcMain.handle('clear-tracking-cookies', async () => {
+  try {
+    console.log('[Main] clear-tracking-cookies called');
+    const pythonExe = getPythonExecutablePath();
+    const scriptPath = path.join(__dirname, '..', 'browser_analyzer.py');
+    const proc = spawn(pythonExe, [scriptPath, '--clear']);
+    
+    let output = '';
+    let errorOutput = '';
+    
+    proc.stdout.on('data', d => output += d.toString());
+    proc.stderr.on('data', d => errorOutput += d.toString());
+    
+    return await new Promise((resolve) => {
+      proc.on('close', (code) => {
+        if (code !== 0) {
+          console.error('[Main] clear-tracking-cookies error:', errorOutput);
+          resolve({ success: false, error: errorOutput || 'Clear failed' });
+          return;
+        }
+        
+        try {
+          const result = JSON.parse(output);
+          console.log('[Main] clear-tracking-cookies success:', result.deleted, 'cookies deleted');
+          resolve(result);
+        } catch (e) {
+          console.error('[Main] clear-tracking-cookies parse error:', e);
+          resolve({ success: false, error: 'Failed to parse results' });
+        }
+      });
+    });
+  } catch (err) {
+    console.error('[Main] clear-tracking-cookies error:', err);
+    return { success: false, error: err.message };
+  }
+});
+
+// IPC handler for clearing ALL cookies
+ipcMain.handle('clear-all-cookies', async () => {
+  try {
+    console.log('[Main] clear-all-cookies called');
+    const pythonExe = getPythonExecutablePath();
+    const scriptPath = path.join(__dirname, '..', 'browser_analyzer.py');
+    const proc = spawn(pythonExe, [scriptPath, '--clear-all']);
+    
+    let output = '';
+    let errorOutput = '';
+    
+    proc.stdout.on('data', d => output += d.toString());
+    proc.stderr.on('data', d => errorOutput += d.toString());
+    
+    return await new Promise((resolve) => {
+      proc.on('close', (code) => {
+        if (code !== 0) {
+          console.error('[Main] clear-all-cookies error:', errorOutput);
+          resolve({ success: false, error: errorOutput || 'Clear failed' });
+          return;
+        }
+        
+        try {
+          const result = JSON.parse(output);
+          console.log('[Main] clear-all-cookies success:', result.deleted, 'cookies deleted');
+          resolve(result);
+        } catch (e) {
+          console.error('[Main] clear-all-cookies parse error:', e);
+          resolve({ success: false, error: 'Failed to parse results' });
+        }
+      });
+    });
+  } catch (err) {
+    console.error('[Main] clear-all-cookies error:', err);
+    return { success: false, error: err.message };
+  }
+});
+
 // IPC handler for forensic scan
 ipcMain.handle('forensic-scan', async (_evt, { drive, sectorStart, sectorCount }) => {
   try {
@@ -251,6 +327,130 @@ ipcMain.handle('forensic-scan', async (_evt, { drive, sectorStart, sectorCount }
   }
 });
 
+// IPC handler for viewing forensic file
+ipcMain.handle('forensic-view-file', async (_evt, { drive, sector, type }) => {
+  try {
+    console.log('[Main] forensic-view-file called:', { drive, sector, type });
+    const pythonExe = process.env.PYTHON || 'python';
+    const scriptPath = path.join(__dirname, '..', 'forensic_scanner.py');
+    const args = [scriptPath, '--view', '--drive', drive, '--sector', String(sector), '--type', type];
+    const proc = spawn(pythonExe, args);
+    
+    let output = '';
+    let errorOutput = '';
+    
+    proc.stdout.on('data', d => output += d.toString());
+    proc.stderr.on('data', d => errorOutput += d.toString());
+    
+    return await new Promise((resolve) => {
+      proc.on('close', (code) => {
+        if (code !== 0) {
+          console.error('[Main] forensic-view-file error:', errorOutput);
+          resolve({ success: false, error: errorOutput || 'View failed' });
+          return;
+        }
+        
+        try {
+          const result = JSON.parse(output);
+          console.log('[Main] forensic-view-file success');
+          resolve(result);
+        } catch (e) {
+          console.error('[Main] forensic-view-file parse error:', e);
+          resolve({ success: false, error: 'Failed to parse results' });
+        }
+      });
+    });
+  } catch (err) {
+    console.error('[Main] forensic-view-file error:', err);
+    return { success: false, error: err.message };
+  }
+});
+
+// IPC handler for exporting forensic file
+ipcMain.handle('forensic-export-file', async (_evt, { drive, sector, type, outputPath }) => {
+  try {
+    console.log('[Main] forensic-export-file called:', { drive, sector, type, outputPath });
+    const pythonExe = process.env.PYTHON || 'python';
+    const scriptPath = path.join(__dirname, '..', 'forensic_scanner.py');
+    const args = [scriptPath, '--export', outputPath, '--drive', drive, '--sector', String(sector), '--type', type];
+    const proc = spawn(pythonExe, args);
+    
+    let output = '';
+    let errorOutput = '';
+    
+    proc.stdout.on('data', d => output += d.toString());
+    proc.stderr.on('data', d => errorOutput += d.toString());
+    
+    return await new Promise((resolve) => {
+      proc.on('close', (code) => {
+        if (code !== 0) {
+          console.error('[Main] forensic-export-file error:', errorOutput);
+          resolve({ success: false, error: errorOutput || 'Export failed' });
+          return;
+        }
+        
+        try {
+          const result = JSON.parse(output);
+          console.log('[Main] forensic-export-file success:', result.size, 'bytes');
+          resolve(result);
+        } catch (e) {
+          console.error('[Main] forensic-export-file parse error:', e);
+          resolve({ success: false, error: 'Failed to parse results' });
+        }
+      });
+    });
+  } catch (err) {
+    console.error('[Main] forensic-export-file error:', err);
+    return { success: false, error: err.message };
+  }
+});
+
+// IPC handler for wiping forensic file sectors
+ipcMain.handle('forensic-wipe-sectors', async (_evt, { drive, sector, count, passes }) => {
+  try {
+    console.log('[Main] forensic-wipe-sectors called:', { drive, sector, count, passes });
+    const pythonExe = process.env.PYTHON || 'python';
+    const scriptPath = path.join(__dirname, '..', 'forensic_scanner.py');
+    const args = [scriptPath, '--wipe', '--drive', drive, '--sector', String(sector), '--count', String(count), '--passes', String(passes || 3)];
+    const proc = spawn(pythonExe, args);
+    
+    let output = '';
+    let errorOutput = '';
+    
+    proc.stdout.on('data', d => output += d.toString());
+    proc.stderr.on('data', d => {
+      const msg = d.toString();
+      errorOutput += msg;
+      // Forward progress to renderer
+      if (msg.includes('Progress:')) {
+        mainWindow.webContents.send('forensic-wipe-progress', { message: msg.trim() });
+      }
+    });
+    
+    return await new Promise((resolve) => {
+      proc.on('close', (code) => {
+        if (code !== 0) {
+          console.error('[Main] forensic-wipe-sectors error:', errorOutput);
+          resolve({ success: false, error: errorOutput || 'Wipe failed' });
+          return;
+        }
+        
+        try {
+          const result = JSON.parse(output);
+          console.log('[Main] forensic-wipe-sectors success:', result.sectors_wiped, 'sectors wiped');
+          resolve(result);
+        } catch (e) {
+          console.error('[Main] forensic-wipe-sectors parse error:', e);
+          resolve({ success: false, error: 'Failed to parse results' });
+        }
+      });
+    });
+  } catch (err) {
+    console.error('[Main] forensic-wipe-sectors error:', err);
+    return { success: false, error: err.message };
+  }
+});
+
 // Malware monitor process
 let malwareMonitor = null;
 
@@ -286,8 +486,12 @@ ipcMain.handle('start-malware-monitor', async (_evt, { path: monitorPath }) => {
       });
     });
     
-    malwareMonitor.on('close', () => {
-      console.log('[Main] Malware monitor stopped');
+    malwareMonitor.stderr.on('data', d => {
+      console.error('[Main] Malware monitor stderr:', d.toString());
+    });
+    
+    malwareMonitor.on('close', (code) => {
+      console.log('[Main] Malware monitor stopped with code:', code);
       malwareMonitor = null;
     });
     
@@ -341,6 +545,10 @@ ipcMain.handle('start-network-monitor', async (_evt, { duration }) => {
           }
         }
       });
+    });
+    
+    networkMonitor.stderr.on('data', d => {
+      console.error('[Main] Network monitor stderr:', d.toString());
     });
     
     networkMonitor.on('close', (code) => {
@@ -399,6 +607,10 @@ ipcMain.handle('start-exfiltration-detector', async (_evt, { duration }) => {
           }
         }
       });
+    });
+    
+    exfiltrationDetector.stderr.on('data', d => {
+      console.error('[Main] Exfiltration detector stderr:', d.toString());
     });
     
     exfiltrationDetector.on('close', (code) => {
@@ -465,6 +677,10 @@ ipcMain.handle('start-anomaly-detector', async (_evt, { baselineDuration, monito
           }
         }
       });
+    });
+    
+    anomalyDetector.stderr.on('data', d => {
+      console.error('[Main] Anomaly detector stderr:', d.toString());
     });
     
     anomalyDetector.on('close', (code) => {

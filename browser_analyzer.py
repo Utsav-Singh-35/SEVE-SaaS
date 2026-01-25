@@ -211,6 +211,130 @@ def scan_and_classify():
             'stats': {'total': 0, 'critical': 0, 'high': 0, 'medium': 0, 'low': 0, 'tracking': 0, 'authentication': 0}
         }
 
+def clear_tracking_cookies():
+    """Delete tracking cookies from browser database"""
+    try:
+        # Find cookie database
+        possible_paths = [
+            Path.home() / 'AppData/Local/Google/Chrome/User Data/Default/Cookies',
+            Path.home() / 'AppData/Local/Google/Chrome/User Data/Default/Network/Cookies',
+            Path.home() / 'AppData/Local/Microsoft/Edge/User Data/Default/Cookies',
+            Path.home() / 'AppData/Local/Microsoft/Edge/User Data/Default/Network/Cookies',
+        ]
+        
+        cookie_path = None
+        for p in possible_paths:
+            if p.exists():
+                cookie_path = p
+                break
+        
+        if not cookie_path:
+            raise FileNotFoundError("No browser cookie database found.")
+        
+        # Direct database modification (browser MUST be closed)
+        try:
+            conn = sqlite3.connect(str(cookie_path))
+        except sqlite3.OperationalError:
+            raise PermissionError("Cannot access cookie database. Close Chrome/Edge and try again.")
+        
+        cursor = conn.cursor()
+        
+        # Count tracking cookies before deletion
+        tracking_conditions = []
+        for pattern in TRACKING_PATTERNS:
+            tracking_conditions.append(f"name LIKE '%{pattern}%'")
+        for domain in TRACKING_DOMAINS:
+            tracking_conditions.append(f"host_key LIKE '%{domain}%'")
+        
+        where_clause = ' OR '.join(tracking_conditions)
+        cursor.execute(f"SELECT COUNT(*) FROM cookies WHERE {where_clause}")
+        count_before = cursor.fetchone()[0]
+        
+        # Delete tracking cookies
+        cursor.execute(f"DELETE FROM cookies WHERE {where_clause}")
+        deleted = cursor.rowcount
+        
+        conn.commit()
+        conn.close()
+        
+        return {
+            'success': True,
+            'deleted': deleted,
+            'message': f'Deleted {deleted} tracking cookies'
+        }
+    
+    except FileNotFoundError as e:
+        return {'success': False, 'error': str(e)}
+    except PermissionError as e:
+        return {'success': False, 'error': str(e)}
+    except Exception as e:
+        return {'success': False, 'error': f"Failed to clear cookies: {str(e)}"}
+
+def clear_all_cookies():
+    """Delete ALL cookies from browser database"""
+    try:
+        # Find cookie database
+        possible_paths = [
+            Path.home() / 'AppData/Local/Google/Chrome/User Data/Default/Cookies',
+            Path.home() / 'AppData/Local/Google/Chrome/User Data/Default/Network/Cookies',
+            Path.home() / 'AppData/Local/Microsoft/Edge/User Data/Default/Cookies',
+            Path.home() / 'AppData/Local/Microsoft/Edge/User Data/Default/Network/Cookies',
+        ]
+        
+        cookie_path = None
+        for p in possible_paths:
+            if p.exists():
+                cookie_path = p
+                break
+        
+        if not cookie_path:
+            raise FileNotFoundError("No browser cookie database found.")
+        
+        # Direct database modification (browser MUST be closed)
+        try:
+            conn = sqlite3.connect(str(cookie_path))
+        except sqlite3.OperationalError:
+            raise PermissionError("Cannot access cookie database. Close Chrome/Edge and try again.")
+        
+        cursor = conn.cursor()
+        
+        # Count all cookies
+        cursor.execute("SELECT COUNT(*) FROM cookies")
+        total = cursor.fetchone()[0]
+        
+        # Delete ALL cookies
+        cursor.execute("DELETE FROM cookies")
+        deleted = cursor.rowcount
+        
+        conn.commit()
+        conn.close()
+        
+        return {
+            'success': True,
+            'deleted': deleted,
+            'total': total,
+            'message': f'Deleted all {deleted} cookies'
+        }
+    
+    except FileNotFoundError as e:
+        return {'success': False, 'error': str(e)}
+    except PermissionError as e:
+        return {'success': False, 'error': str(e)}
+    except Exception as e:
+        return {'success': False, 'error': f"Failed to clear all cookies: {str(e)}"}
+
 if __name__ == '__main__':
-    result = scan_and_classify()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--clear', action='store_true', help='Clear tracking cookies')
+    parser.add_argument('--clear-all', action='store_true', help='Clear ALL cookies')
+    args = parser.parse_args()
+    
+    if args.clear_all:
+        result = clear_all_cookies()
+    elif args.clear:
+        result = clear_tracking_cookies()
+    else:
+        result = scan_and_classify()
+    
     print(json.dumps(result, indent=2))

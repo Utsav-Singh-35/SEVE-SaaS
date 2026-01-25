@@ -31,7 +31,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
   generateFileRemarks: (files) => ipcRenderer.invoke('generate-file-remarks', { files }),
   resetChat: () => ipcRenderer.invoke('reset-chat'),
   scanBrowserPrivacy: () => ipcRenderer.invoke('scan-browser-privacy'),
+  clearTrackingCookies: () => ipcRenderer.invoke('clear-tracking-cookies'),
+  clearAllCookies: () => ipcRenderer.invoke('clear-all-cookies'),
   forensicScan: (drive, sectorStart, sectorCount) => ipcRenderer.invoke('forensic-scan', { drive, sectorStart, sectorCount }),
+  forensicViewFile: (drive, sector, type) => ipcRenderer.invoke('forensic-view-file', { drive, sector, type }),
+  forensicExportFile: (drive, sector, type, outputPath) => ipcRenderer.invoke('forensic-export-file', { drive, sector, type, outputPath }),
+  forensicWipeSectors: (drive, sector, count, passes) => ipcRenderer.invoke('forensic-wipe-sectors', { drive, sector, count, passes }),
   onForensicProgress: (callback) => {
     const listener = (_event, payload) => callback(payload);
     ipcRenderer.on('forensic-progress', listener);

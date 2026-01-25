@@ -414,3 +414,123 @@
     border-color: #d32f2f;
     background: rgba(211, 47, 47, 0.2);
 }
+
+/* Forensic Results Styling */
+.findings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.finding-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 16px;
+    transition: all 0.2s ease;
+}
+
+.finding-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 68, 68, 0.3);
+}
+
+.finding-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.finding-header strong {
+    color: #ff4444;
+    font-size: 1.1rem;
+}
+
+.finding-location {
+    color: #888;
+    font-size: 0.9rem;
+}
+
+.finding-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.btn-small {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.btn-small i {
+    width: 14px;
+    height: 14px;
+}
+
+.btn-small.btn-primary {
+    background: #4a9eff;
+    color: white;
+}
+
+.btn-small.btn-primary:hover {
+    background: #3a8eef;
+}
+
+.btn-small.btn-secondary {
+    background: #666;
+    color: white;
+}
+
+.btn-small.btn-secondary:hover {
+    background: #777;
+}
+
+.btn-small.btn-danger {
+    background: #ff4444;
+    color: white;
+}
+
+.btn-small.btn-danger:hover {
+    background: #ee3333;
+}
+
+.forensic-modal {
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.file-type-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.file-type-item {
+    background: rgba(255, 68, 68, 0.1);
+    border: 1px solid rgba(255, 68, 68, 0.3);
+    border-radius: 8px;
+    padding: 12px;
+    color: #fff;
+}
+
+.file-type-item strong {
+    color: #ff4444;
+}

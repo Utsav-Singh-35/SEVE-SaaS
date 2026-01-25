@@ -394,6 +394,9 @@ await engine.boot();</code></pre>
                         <button id="clearTrackingBtn" class="btn btn-danger" style="display:none;">
                             <i data-lucide="trash-2"></i> Clear Tracking Cookies
                         </button>
+                        <button id="clearAllCookiesBtn" class="btn btn-danger">
+                            <i data-lucide="trash"></i> Clear ALL Cookies
+                        </button>
                     </div>
                     
                     <div id="privacyStats" class="privacy-stats" style="display:none;">
@@ -973,9 +976,12 @@ await engine.boot();</code></pre>
             document.getElementById('mediumCount').textContent = result.stats.medium;
             document.getElementById('lowCount').textContent = result.stats.low;
             
-            // Show clear button if tracking cookies found
+            // Show/hide clear button based on tracking cookies
+            const clearBtn = document.getElementById('clearTrackingBtn');
             if (result.stats.tracking > 0) {
-                document.getElementById('clearTrackingBtn').style.display = 'inline-flex';
+                clearBtn.style.display = 'inline-flex';
+            } else {
+                clearBtn.style.display = 'none';
             }
             
             // Display cookies
@@ -1005,6 +1011,63 @@ await engine.boot();</code></pre>
             div.textContent = text;
             return div.innerHTML;
         }
+        
+        // Clear Tracking Cookies
+        document.getElementById('clearTrackingBtn')?.addEventListener('click', async function() {
+            if (!confirm('Delete all tracking cookies? Browser must be closed.')) return;
+            
+            this.disabled = true;
+            const originalHtml = this.innerHTML;
+            this.innerHTML = '<i data-lucide="loader-2"></i> Clearing...';
+            lucide.createIcons();
+            
+            try {
+                const result = await window.electronAPI.clearTrackingCookies();
+                
+                if (result.success) {
+                    alert(`Successfully deleted ${result.deleted} tracking cookies!`);
+                    // Hide clear button and rescan
+                    this.style.display = 'none';
+                    document.getElementById('scanBrowserBtn').click();
+                } else {
+                    alert('Failed to clear cookies: ' + result.error);
+                }
+            } catch (err) {
+                alert('Error: ' + err.message);
+            } finally {
+                this.disabled = false;
+                this.innerHTML = originalHtml;
+                lucide.createIcons();
+            }
+        });
+        
+        // Clear ALL Cookies
+        document.getElementById('clearAllCookiesBtn')?.addEventListener('click', async function() {
+            if (!confirm('⚠️ DELETE ALL COOKIES?\n\nThis will:\n- Log you out of all websites\n- Clear all browser data\n- Remove all saved preferences\n\nBrowser MUST be closed.\n\nAre you sure?')) return;
+            
+            this.disabled = true;
+            const originalHtml = this.innerHTML;
+            this.innerHTML = '<i data-lucide="loader-2"></i> Clearing...';
+            lucide.createIcons();
+            
+            try {
+                const result = await window.electronAPI.clearAllCookies();
+                
+                if (result.success) {
+                    alert(`✅ Successfully deleted ALL ${result.deleted} cookies!\n\nYour browser is now completely clean.`);
+                    // Rescan to show empty state
+                    document.getElementById('scanBrowserBtn').click();
+                } else {
+                    alert('Failed to clear all cookies: ' + result.error);
+                }
+            } catch (err) {
+                alert('Error: ' + err.message);
+            } finally {
+                this.disabled = false;
+                this.innerHTML = originalHtml;
+                lucide.createIcons();
+            }
+        });
         
         // Forensic Scanner
         document.getElementById('startForensicBtn')?.addEventListener('click', async function() {
@@ -1063,17 +1126,126 @@ await engine.boot();</code></pre>
             }
             
             if (result.findings && result.findings.length > 0) {
-                resultsDiv.innerHTML += '<h4>Sample Findings:</h4>';
+                resultsDiv.innerHTML += '<h4>Deleted Files Found:</h4>';
                 const findingsDiv = document.createElement('div');
                 findingsDiv.className = 'findings-list';
-                result.findings.slice(0, 20).forEach(finding => {
-                    findingsDiv.innerHTML += `
-                        <div class="finding-item">
-                            <strong>${finding.type}</strong> at sector ${finding.sector} (offset ${finding.offset})
+                result.findings.slice(0, 50).forEach((finding, index) => {
+                    const findingItem = document.createElement('div');
+                    findingItem.className = 'finding-item';
+                    findingItem.innerHTML = `
+                        <div class="finding-header">
+                            <strong>${finding.type}</strong>
+                            <span class="finding-location">Sector ${finding.sector} (offset ${finding.offset})</span>
+                        </div>
+                        <div class="finding-actions">
+                            <button class="btn-small btn-primary" onclick="viewForensicFile('${result.drive}', ${finding.sector}, '${finding.type}')">
+                                <i data-lucide="eye"></i> View
+                            </button>
+                            <button class="btn-small btn-secondary" onclick="exportForensicFile('${result.drive}', ${finding.sector}, '${finding.type}')">
+                                <i data-lucide="download"></i> Export
+                            </button>
+                            <button class="btn-small btn-danger" onclick="wipeForensicFile('${result.drive}', ${finding.sector}, '${finding.type}')">
+                                <i data-lucide="trash-2"></i> Wipe
+                            </button>
                         </div>
                     `;
+                    findingsDiv.appendChild(findingItem);
                 });
                 resultsDiv.appendChild(findingsDiv);
+                
+                // Reinitialize Lucide icons
+                if (typeof lucide !== 'undefined') {
+                    lucide.createIcons();
+                }
+            }
+        }
+        
+        // Forensic file actions
+        async function viewForensicFile(drive, sector, type) {
+            try {
+                const result = await window.electronAPI.forensicViewFile(drive, sector, type);
+                
+                if (!result.success) {
+                    alert('Failed to view file: ' + result.error);
+                    return;
+                }
+                
+                // Create modal to display file content
+                const modal = document.createElement('div');
+                modal.className = 'forensic-modal';
+                modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.9);display:flex;align-items:center;justify-content:center;z-index:10000;';
+                
+                const content = document.createElement('div');
+                content.style.cssText = 'background:#1a1a1a;padding:30px;border-radius:12px;max-width:90%;max-height:90%;overflow:auto;color:#fff;';
+                
+                if (result.type === 'image') {
+                    content.innerHTML = `
+                        <h3>${type} Image (${result.size} bytes)</h3>
+                        <img src="data:${result.mime};base64,${result.content}" style="max-width:100%;max-height:70vh;"/>
+                        <button onclick="this.closest('.forensic-modal').remove()" class="btn btn-secondary" style="margin-top:20px;">Close</button>
+                    `;
+                } else if (result.type === 'text') {
+                    content.innerHTML = `
+                        <h3>${type} File (${result.size} bytes)</h3>
+                        <pre style="background:#000;padding:20px;border-radius:8px;overflow:auto;max-height:60vh;white-space:pre-wrap;">${escapeHtml(result.content)}</pre>
+                        <button onclick="this.closest('.forensic-modal').remove()" class="btn btn-secondary" style="margin-top:20px;">Close</button>
+                    `;
+                } else {
+                    content.innerHTML = `
+                        <h3>${type} File (${result.size} bytes) - Hex Dump</h3>
+                        <pre style="background:#000;padding:20px;border-radius:8px;overflow:auto;max-height:60vh;font-family:monospace;">${result.content}</pre>
+                        <button onclick="this.closest('.forensic-modal').remove()" class="btn btn-secondary" style="margin-top:20px;">Close</button>
+                    `;
+                }
+                
+                modal.appendChild(content);
+                document.body.appendChild(modal);
+                
+                if (typeof lucide !== 'undefined') {
+                    lucide.createIcons();
+                }
+            } catch (err) {
+                alert('Error viewing file: ' + err.message);
+            }
+        }
+        
+        async function exportForensicFile(drive, sector, type) {
+            try {
+                const result = await window.electronAPI.showSaveDialog();
+                if (result.canceled || !result.filePath) return;
+                
+                const outputPath = result.filePath;
+                const exportResult = await window.electronAPI.forensicExportFile(drive, sector, type, outputPath);
+                
+                if (exportResult.success) {
+                    alert(`✅ File exported successfully!\n\nPath: ${exportResult.path}\nSize: ${exportResult.size} bytes`);
+                } else {
+                    alert('Export failed: ' + exportResult.error);
+                }
+            } catch (err) {
+                alert('Error exporting file: ' + err.message);
+            }
+        }
+        
+        async function wipeForensicFile(drive, sector, type) {
+            if (!confirm(`⚠️ PERMANENTLY WIPE THIS FILE?\n\nThis will overwrite the sectors containing this ${type} file with zeros.\nThis action CANNOT be undone!\n\nContinue?`)) {
+                return;
+            }
+            
+            try {
+                // Estimate sector count (use 100 sectors as default)
+                const sectorCount = 100;
+                const passes = 3;
+                
+                const result = await window.electronAPI.forensicWipeSectors(drive, sector, sectorCount, passes);
+                
+                if (result.success) {
+                    alert(`✅ File wiped successfully!\n\nSectors wiped: ${result.sectors_wiped}\nPasses: ${result.passes}`);
+                } else {
+                    alert('Wipe failed: ' + result.error);
+                }
+            } catch (err) {
+                alert('Error wiping file: ' + err.message);
             }
         }
         
