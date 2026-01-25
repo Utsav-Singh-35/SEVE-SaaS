@@ -113,6 +113,18 @@
                     <i data-lucide="shield-alert" class="nav-icon"></i>
                     <span class="nav-text">Malware Detection</span>
                 </li>
+                <li class="nav-item" data-section="network" data-tooltip="Network Monitor">
+                    <i data-lucide="network" class="nav-icon"></i>
+                    <span class="nav-text">Network Monitor</span>
+                </li>
+                <li class="nav-item" data-section="exfiltration" data-tooltip="Exfiltration Detection">
+                    <i data-lucide="file-warning" class="nav-icon"></i>
+                    <span class="nav-text">Exfiltration</span>
+                </li>
+                <li class="nav-item" data-section="anomaly" data-tooltip="Anomaly Detection">
+                    <i data-lucide="activity" class="nav-icon"></i>
+                    <span class="nav-text">Anomaly Detection</span>
+                </li>
             </ul>
             <div class="sidebar-footer">
                 <div class="user-status">
@@ -478,6 +490,128 @@ await engine.boot();</code></pre>
                     </div>
                     
                     <div id="malwareAlerts" class="malware-alerts"></div>
+                </div>
+            </section>
+
+            <!-- Network Monitor Section -->
+            <section id="network" class="content-section" style="display:none;">
+                <div class="section-header">
+                    <h1>Network <span class="highlight">Monitor</span></h1>
+                    <p>Detect data leaks via outgoing network traffic</p>
+                </div>
+                
+                <div class="malware-container">
+                    <div class="alert-box warning">
+                        <i data-lucide="alert-triangle"></i>
+                        <strong>Note:</strong> Monitors network connections for suspicious high-frequency activity.
+                    </div>
+                    
+                    <div class="malware-controls">
+                        <div class="control-group">
+                            <label>Monitor Duration (seconds):</label>
+                            <input type="number" id="networkDuration" value="60" min="10" max="600" style="width: 150px;">
+                        </div>
+                        <button id="startNetworkBtn" class="btn btn-primary">
+                            <i data-lucide="play"></i> Start Monitoring
+                        </button>
+                        <button id="stopNetworkBtn" class="btn btn-danger" style="display:none;">
+                            <i data-lucide="stop-circle"></i> Stop Monitoring
+                        </button>
+                    </div>
+                    
+                    <div id="networkStatus" class="malware-status">
+                        <div class="status-indicator offline">
+                            <div class="status-dot"></div>
+                            <span>Monitoring Inactive</span>
+                        </div>
+                    </div>
+                    
+                    <div id="networkAlerts" class="malware-alerts"></div>
+                </div>
+            </section>
+
+            <!-- Exfiltration Detection Section -->
+            <section id="exfiltration" class="content-section" style="display:none;">
+                <div class="section-header">
+                    <h1>Exfiltration <span class="highlight">Detection</span></h1>
+                    <p>Correlate file access with network transmission</p>
+                </div>
+                
+                <div class="malware-container">
+                    <div class="alert-box warning">
+                        <i data-lucide="shield-alert"></i>
+                        <strong>Critical:</strong> Detects processes reading large amounts of data while maintaining network connections.
+                    </div>
+                    
+                    <div class="malware-controls">
+                        <div class="control-group">
+                            <label>Monitor Duration (seconds):</label>
+                            <input type="number" id="exfiltrationDuration" value="60" min="10" max="600" style="width: 150px;">
+                        </div>
+                        <button id="startExfiltrationBtn" class="btn btn-primary">
+                            <i data-lucide="play"></i> Start Detection
+                        </button>
+                        <button id="stopExfiltrationBtn" class="btn btn-danger" style="display:none;">
+                            <i data-lucide="stop-circle"></i> Stop Detection
+                        </button>
+                    </div>
+                    
+                    <div id="exfiltrationStatus" class="malware-status">
+                        <div class="status-indicator offline">
+                            <div class="status-dot"></div>
+                            <span>Detection Inactive</span>
+                        </div>
+                    </div>
+                    
+                    <div id="exfiltrationAlerts" class="malware-alerts"></div>
+                </div>
+            </section>
+
+            <!-- Anomaly Detection Section -->
+            <section id="anomaly" class="content-section" style="display:none;">
+                <div class="section-header">
+                    <h1>Traffic <span class="highlight">Anomaly</span> Detection</h1>
+                    <p>Baseline behavior and detect unusual patterns</p>
+                </div>
+                
+                <div class="malware-container">
+                    <div class="alert-box warning">
+                        <i data-lucide="activity"></i>
+                        <strong>Process:</strong> First establishes baseline, then monitors for anomalies (3σ threshold).
+                    </div>
+                    
+                    <div class="malware-controls">
+                        <div class="control-group">
+                            <label>Baseline Duration (seconds):</label>
+                            <input type="number" id="anomalyBaseline" value="30" min="10" max="300" style="width: 150px;">
+                        </div>
+                        <div class="control-group">
+                            <label>Monitor Duration (seconds):</label>
+                            <input type="number" id="anomalyMonitor" value="60" min="10" max="600" style="width: 150px;">
+                        </div>
+                        <button id="startAnomalyBtn" class="btn btn-primary">
+                            <i data-lucide="play"></i> Start Analysis
+                        </button>
+                        <button id="stopAnomalyBtn" class="btn btn-danger" style="display:none;">
+                            <i data-lucide="stop-circle"></i> Stop Analysis
+                        </button>
+                    </div>
+                    
+                    <div id="anomalyStatus" class="malware-status">
+                        <div class="status-indicator offline">
+                            <div class="status-dot"></div>
+                            <span>Analysis Inactive</span>
+                        </div>
+                    </div>
+                    
+                    <div id="anomalyProgress" class="forensic-progress" style="display:none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="anomalyProgressBar"></div>
+                        </div>
+                        <div id="anomalyProgressText">Establishing baseline...</div>
+                    </div>
+                    
+                    <div id="anomalyAlerts" class="malware-alerts"></div>
                 </div>
             </section>
         </main>
@@ -989,6 +1123,204 @@ await engine.boot();</code></pre>
                     <div><strong>Location:</strong> ${escapeHtml(alert.location)}</div>
                     <div><strong>Files Created:</strong> ${alert.files_created} in ${alert.time_elapsed.toFixed(1)}s</div>
                     <div><strong>Rate:</strong> ${alert.rate.toFixed(1)} files/second</div>
+                    <div><strong>Time:</strong> ${new Date(alert.timestamp * 1000).toLocaleTimeString()}</div>
+                </div>
+            `;
+            alertsDiv.insertBefore(alertDiv, alertsDiv.firstChild);
+        }
+        
+        // Network Monitor
+        let networkMonitoring = false;
+        
+        document.getElementById('startNetworkBtn')?.addEventListener('click', async function() {
+            const duration = parseInt(document.getElementById('networkDuration').value);
+            
+            const result = await window.electronAPI.startNetworkMonitor(duration);
+            
+            if (result.success) {
+                networkMonitoring = true;
+                document.getElementById('startNetworkBtn').style.display = 'none';
+                document.getElementById('stopNetworkBtn').style.display = 'inline-flex';
+                document.querySelector('#networkStatus .status-indicator').className = 'status-indicator online';
+                document.querySelector('#networkStatus .status-indicator span').textContent = 'Monitoring Active (' + duration + 's)';
+                
+                window.electronAPI.onNetworkAlert((alert) => {
+                    displayNetworkAlert(alert);
+                });
+                
+                window.electronAPI.onNetworkMonitorStopped(() => {
+                    networkMonitoring = false;
+                    document.getElementById('startNetworkBtn').style.display = 'inline-flex';
+                    document.getElementById('stopNetworkBtn').style.display = 'none';
+                    document.querySelector('#networkStatus .status-indicator').className = 'status-indicator offline';
+                    document.querySelector('#networkStatus .status-indicator span').textContent = 'Monitoring Complete';
+                });
+            } else {
+                alert('Failed to start monitoring: ' + result.error);
+            }
+        });
+        
+        document.getElementById('stopNetworkBtn')?.addEventListener('click', async function() {
+            await window.electronAPI.stopNetworkMonitor();
+            networkMonitoring = false;
+            document.getElementById('startNetworkBtn').style.display = 'inline-flex';
+            document.getElementById('stopNetworkBtn').style.display = 'none';
+            document.querySelector('#networkStatus .status-indicator').className = 'status-indicator offline';
+            document.querySelector('#networkStatus .status-indicator span').textContent = 'Monitoring Stopped';
+        });
+        
+        function displayNetworkAlert(alert) {
+            const alertsDiv = document.getElementById('networkAlerts');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'malware-alert severity-' + alert.severity;
+            alertDiv.innerHTML = `
+                <div class="alert-header">
+                    <strong>🌐 ${alert.type.replace(/_/g, ' ').toUpperCase()}</strong>
+                    <span class="severity-badge ${alert.severity}">${alert.severity}</span>
+                </div>
+                <div class="alert-details">
+                    <div><strong>Process:</strong> ${escapeHtml(alert.process)} (PID: ${alert.pid})</div>
+                    <div><strong>Destination:</strong> ${escapeHtml(alert.destination)}</div>
+                    <div><strong>Connections:</strong> ${alert.connections}</div>
+                    <div><strong>Rate:</strong> ${alert.rate.toFixed(1)} conn/second</div>
+                    <div><strong>Time:</strong> ${new Date(alert.timestamp * 1000).toLocaleTimeString()}</div>
+                </div>
+            `;
+            alertsDiv.insertBefore(alertDiv, alertsDiv.firstChild);
+        }
+        
+        // Exfiltration Detection
+        let exfiltrationMonitoring = false;
+        
+        document.getElementById('startExfiltrationBtn')?.addEventListener('click', async function() {
+            const duration = parseInt(document.getElementById('exfiltrationDuration').value);
+            
+            const result = await window.electronAPI.startExfiltrationDetector(duration);
+            
+            if (result.success) {
+                exfiltrationMonitoring = true;
+                document.getElementById('startExfiltrationBtn').style.display = 'none';
+                document.getElementById('stopExfiltrationBtn').style.display = 'inline-flex';
+                document.querySelector('#exfiltrationStatus .status-indicator').className = 'status-indicator online';
+                document.querySelector('#exfiltrationStatus .status-indicator span').textContent = 'Detection Active (' + duration + 's)';
+                
+                window.electronAPI.onExfiltrationAlert((alert) => {
+                    displayExfiltrationAlert(alert);
+                });
+                
+                window.electronAPI.onExfiltrationDetectorStopped(() => {
+                    exfiltrationMonitoring = false;
+                    document.getElementById('startExfiltrationBtn').style.display = 'inline-flex';
+                    document.getElementById('stopExfiltrationBtn').style.display = 'none';
+                    document.querySelector('#exfiltrationStatus .status-indicator').className = 'status-indicator offline';
+                    document.querySelector('#exfiltrationStatus .status-indicator span').textContent = 'Detection Complete';
+                });
+            } else {
+                alert('Failed to start detection: ' + result.error);
+            }
+        });
+        
+        document.getElementById('stopExfiltrationBtn')?.addEventListener('click', async function() {
+            await window.electronAPI.stopExfiltrationDetector();
+            exfiltrationMonitoring = false;
+            document.getElementById('startExfiltrationBtn').style.display = 'inline-flex';
+            document.getElementById('stopExfiltrationBtn').style.display = 'none';
+            document.querySelector('#exfiltrationStatus .status-indicator').className = 'status-indicator offline';
+            document.querySelector('#exfiltrationStatus .status-indicator span').textContent = 'Detection Stopped';
+        });
+        
+        function displayExfiltrationAlert(alert) {
+            const alertsDiv = document.getElementById('exfiltrationAlerts');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'malware-alert severity-' + alert.severity;
+            alertDiv.innerHTML = `
+                <div class="alert-header">
+                    <strong>🚨 ${alert.type.replace(/_/g, ' ').toUpperCase()}</strong>
+                    <span class="severity-badge ${alert.severity}">${alert.severity}</span>
+                </div>
+                <div class="alert-details">
+                    <div><strong>Process:</strong> ${escapeHtml(alert.process)} (PID: ${alert.pid})</div>
+                    <div><strong>Data Read:</strong> ${alert.read_mb} MB</div>
+                    <div><strong>Active Connections:</strong> ${alert.connections}</div>
+                    <div><strong>Remote IPs:</strong> ${alert.remote_ips.join(', ')}</div>
+                    <div><strong>Duration:</strong> ${alert.duration}s</div>
+                    <div><strong>Time:</strong> ${new Date(alert.timestamp * 1000).toLocaleTimeString()}</div>
+                </div>
+            `;
+            alertsDiv.insertBefore(alertDiv, alertsDiv.firstChild);
+        }
+        
+        // Anomaly Detection
+        let anomalyMonitoring = false;
+        
+        document.getElementById('startAnomalyBtn')?.addEventListener('click', async function() {
+            const baseline = parseInt(document.getElementById('anomalyBaseline').value);
+            const monitor = parseInt(document.getElementById('anomalyMonitor').value);
+            
+            const result = await window.electronAPI.startAnomalyDetector(baseline, monitor);
+            
+            if (result.success) {
+                anomalyMonitoring = true;
+                document.getElementById('startAnomalyBtn').style.display = 'none';
+                document.getElementById('stopAnomalyBtn').style.display = 'inline-flex';
+                document.querySelector('#anomalyStatus .status-indicator').className = 'status-indicator online';
+                document.querySelector('#anomalyStatus .status-indicator span').textContent = 'Establishing Baseline...';
+                document.getElementById('anomalyProgress').style.display = 'block';
+                
+                window.electronAPI.onAnomalyBaselineProgress((data) => {
+                    document.getElementById('anomalyProgressBar').style.width = data.progress + '%';
+                    document.getElementById('anomalyProgressText').textContent = 'Establishing baseline... ' + data.progress + '%';
+                });
+                
+                window.electronAPI.onAnomalyBaselineEstablished(() => {
+                    document.querySelector('#anomalyStatus .status-indicator span').textContent = 'Monitoring for Anomalies...';
+                    document.getElementById('anomalyProgressText').textContent = 'Baseline established, monitoring...';
+                });
+                
+                window.electronAPI.onAnomalyAlert((alert) => {
+                    displayAnomalyAlert(alert);
+                });
+                
+                window.electronAPI.onAnomalyDetectorStopped(() => {
+                    anomalyMonitoring = false;
+                    document.getElementById('startAnomalyBtn').style.display = 'inline-flex';
+                    document.getElementById('stopAnomalyBtn').style.display = 'none';
+                    document.querySelector('#anomalyStatus .status-indicator').className = 'status-indicator offline';
+                    document.querySelector('#anomalyStatus .status-indicator span').textContent = 'Analysis Complete';
+                    document.getElementById('anomalyProgress').style.display = 'none';
+                });
+            } else {
+                alert('Failed to start analysis: ' + result.error);
+            }
+        });
+        
+        document.getElementById('stopAnomalyBtn')?.addEventListener('click', async function() {
+            await window.electronAPI.stopAnomalyDetector();
+            anomalyMonitoring = false;
+            document.getElementById('startAnomalyBtn').style.display = 'inline-flex';
+            document.getElementById('stopAnomalyBtn').style.display = 'none';
+            document.querySelector('#anomalyStatus .status-indicator').className = 'status-indicator offline';
+            document.querySelector('#anomalyStatus .status-indicator span').textContent = 'Analysis Stopped';
+            document.getElementById('anomalyProgress').style.display = 'none';
+        });
+        
+        function displayAnomalyAlert(alert) {
+            const alertsDiv = document.getElementById('anomalyAlerts');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'malware-alert severity-' + alert.severity;
+            
+            let anomalyDetails = '';
+            alert.anomalies.forEach(a => {
+                anomalyDetails += `<div><strong>${a.type.replace(/_/g, ' ')}:</strong> ${typeof a.value === 'number' ? a.value.toFixed(2) : a.value} (baseline: ${typeof a.baseline === 'number' ? a.baseline.toFixed(2) : a.baseline})</div>`;
+            });
+            
+            alertDiv.innerHTML = `
+                <div class="alert-header">
+                    <strong>📊 ANOMALY DETECTED</strong>
+                    <span class="severity-badge ${alert.severity}">${alert.severity}</span>
+                </div>
+                <div class="alert-details">
+                    ${anomalyDetails}
                     <div><strong>Time:</strong> ${new Date(alert.timestamp * 1000).toLocaleTimeString()}</div>
                 </div>
             `;

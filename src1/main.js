@@ -307,6 +307,188 @@ ipcMain.handle('stop-malware-monitor', async () => {
   return { success: false, error: 'No monitor running' };
 });
 
+// Network monitor process
+let networkMonitor = null;
+
+// IPC handler to start network monitoring
+ipcMain.handle('start-network-monitor', async (_evt, { duration }) => {
+  try {
+    if (networkMonitor) {
+      return { success: false, error: 'Monitor already running' };
+    }
+    
+    console.log('[Main] start-network-monitor for duration:', duration);
+    const pythonExe = getPythonExecutablePath();
+    const scriptPath = path.join(__dirname, '..', 'network_monitor.py');
+    const args = [scriptPath, '--duration', String(duration || 60)];
+    
+    networkMonitor = spawn(pythonExe, args);
+    
+    networkMonitor.stdout.on('data', d => {
+      const lines = d.toString().split('\n');
+      lines.forEach(line => {
+        if (line.trim()) {
+          try {
+            const data = JSON.parse(line);
+            if (data.alert) {
+              mainWindow.webContents.send('network-alert', data.alert);
+            } else if (data.status) {
+              console.log('[Main] Network monitor:', data.status);
+            }
+          } catch (e) {
+            // Ignore non-JSON lines
+          }
+        }
+      });
+    });
+    
+    networkMonitor.on('close', (code) => {
+      console.log('[Main] Network monitor stopped with code:', code);
+      mainWindow.webContents.send('network-monitor-stopped', { code });
+      networkMonitor = null;
+    });
+    
+    return { success: true };
+  } catch (err) {
+    console.error('[Main] start-network-monitor error:', err);
+    return { success: false, error: err.message };
+  }
+});
+
+// IPC handler to stop network monitoring
+ipcMain.handle('stop-network-monitor', async () => {
+  if (networkMonitor) {
+    networkMonitor.kill();
+    networkMonitor = null;
+    return { success: true };
+  }
+  return { success: false, error: 'No monitor running' };
+});
+
+// Exfiltration detector process
+let exfiltrationDetector = null;
+
+// IPC handler to start exfiltration detection
+ipcMain.handle('start-exfiltration-detector', async (_evt, { duration }) => {
+  try {
+    if (exfiltrationDetector) {
+      return { success: false, error: 'Detector already running' };
+    }
+    
+    console.log('[Main] start-exfiltration-detector for duration:', duration);
+    const pythonExe = getPythonExecutablePath();
+    const scriptPath = path.join(__dirname, '..', 'exfiltration_detector.py');
+    const args = [scriptPath, '--duration', String(duration || 60)];
+    
+    exfiltrationDetector = spawn(pythonExe, args);
+    
+    exfiltrationDetector.stdout.on('data', d => {
+      const lines = d.toString().split('\n');
+      lines.forEach(line => {
+        if (line.trim()) {
+          try {
+            const data = JSON.parse(line);
+            if (data.alert) {
+              mainWindow.webContents.send('exfiltration-alert', data.alert);
+            } else if (data.status) {
+              console.log('[Main] Exfiltration detector:', data.status);
+            }
+          } catch (e) {
+            // Ignore non-JSON lines
+          }
+        }
+      });
+    });
+    
+    exfiltrationDetector.on('close', (code) => {
+      console.log('[Main] Exfiltration detector stopped with code:', code);
+      mainWindow.webContents.send('exfiltration-detector-stopped', { code });
+      exfiltrationDetector = null;
+    });
+    
+    return { success: true };
+  } catch (err) {
+    console.error('[Main] start-exfiltration-detector error:', err);
+    return { success: false, error: err.message };
+  }
+});
+
+// IPC handler to stop exfiltration detection
+ipcMain.handle('stop-exfiltration-detector', async () => {
+  if (exfiltrationDetector) {
+    exfiltrationDetector.kill();
+    exfiltrationDetector = null;
+    return { success: true };
+  }
+  return { success: false, error: 'No detector running' };
+});
+
+// Anomaly detector process
+let anomalyDetector = null;
+
+// IPC handler to start anomaly detection
+ipcMain.handle('start-anomaly-detector', async (_evt, { baselineDuration, monitorDuration }) => {
+  try {
+    if (anomalyDetector) {
+      return { success: false, error: 'Detector already running' };
+    }
+    
+    console.log('[Main] start-anomaly-detector');
+    const pythonExe = getPythonExecutablePath();
+    const scriptPath = path.join(__dirname, '..', 'anomaly_detector.py');
+    const args = [
+      scriptPath,
+      '--baseline', String(baselineDuration || 30),
+      '--monitor', String(monitorDuration || 60)
+    ];
+    
+    anomalyDetector = spawn(pythonExe, args);
+    
+    anomalyDetector.stdout.on('data', d => {
+      const lines = d.toString().split('\n');
+      lines.forEach(line => {
+        if (line.trim()) {
+          try {
+            const data = JSON.parse(line);
+            if (data.alert) {
+              mainWindow.webContents.send('anomaly-alert', data.alert);
+            } else if (data.baseline_progress) {
+              mainWindow.webContents.send('anomaly-baseline-progress', { progress: data.baseline_progress });
+            } else if (data.baseline_established) {
+              mainWindow.webContents.send('anomaly-baseline-established', {});
+            } else if (data.status) {
+              console.log('[Main] Anomaly detector:', data.status);
+            }
+          } catch (e) {
+            // Ignore non-JSON lines
+          }
+        }
+      });
+    });
+    
+    anomalyDetector.on('close', (code) => {
+      console.log('[Main] Anomaly detector stopped with code:', code);
+      mainWindow.webContents.send('anomaly-detector-stopped', { code });
+      anomalyDetector = null;
+    });
+    
+    return { success: true };
+  } catch (err) {
+    console.error('[Main] start-anomaly-detector error:', err);
+    return { success: false, error: err.message };
+  }
+});
+
+// IPC handler to stop anomaly detection
+ipcMain.handle('stop-anomaly-detector', async () => {
+  if (anomalyDetector) {
+    anomalyDetector.kill();
+    anomalyDetector = null;
+    return { success: true };
+  }
+  return { success: false, error: 'No detector running' };
+});
+
 // IPC handler for file content analysis
 ipcMain.handle('analyze-file-content', async (_evt, { filePath, content, snippet }) => {
   try {
