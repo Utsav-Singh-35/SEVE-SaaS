@@ -122,3 +122,23 @@ dist
 .yarn/install-state.gz
 .pnp.*
 .kiro/
+
+# AI Models (large files, download separately)
+models/*.gguf
+models/.cache/
+
+# Electron logs
+electron.log
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Test outputs
+drive_info.json
+results.json
+search.log
+wipe_stdout.log
+wipe_stderr.log
+seve_report_input.json
