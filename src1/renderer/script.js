@@ -2008,7 +2008,7 @@ async function refreshSystemHealth() {
             lucide.createIcons(); // Re-render icons
         }
 
-        // Fetch system health data
+        // Fetch system health data (includes CPU lookup)
         const result = await window.electronAPI.getSystemHealth();
         
         if (!result.success) {
@@ -2016,19 +2016,34 @@ async function refreshSystemHealth() {
             return;
         }
 
-        const { metrics, analysis } = result;
+        const { metrics, analysis, cpuInfo } = result;
         
         // Update health score
         updateHealthScore(analysis.score, analysis.status);
         
-        // Update metrics cards
-        updateMetricsCards(metrics);
+        // Update metrics cards (now includes CPU specs if available)
+        updateMetricsCards(metrics, cpuInfo);
         
         // Update disk space cards
         updateDiskSpaceCards(metrics.disk.drives);
         
-        // Update health insights
+        // Update health insights (basic issues)
         updateHealthInsights(analysis.issues);
+        
+        // Generate AI summary if API key is configured
+        if (refreshBtn) {
+            refreshBtn.innerHTML = '<i data-lucide="loader"></i> Generating AI Insights...';
+            lucide.createIcons();
+        }
+        
+        const aiResult = await window.electronAPI.generateAISummary({
+            metrics,
+            cpuInfo,
+            analysis
+        });
+        
+        // Update AI insights section
+        updateAIInsights(aiResult, cpuInfo);
         
         // Mark as loaded
         healthDataLoaded = true;
@@ -2100,12 +2115,29 @@ function animateValue(element, start, end, duration) {
 /**
  * Update metrics cards with current values
  */
-function updateMetricsCards(metrics) {
-    // CPU
+function updateMetricsCards(metrics, cpuInfo) {
+    // CPU - Enhanced with database specs
     const cpuUsage = document.getElementById('cpuUsage');
     const cpuDetail = document.getElementById('cpuDetail');
     if (cpuUsage) cpuUsage.textContent = `${metrics.cpu.usage}%`;
-    if (cpuDetail) cpuDetail.textContent = `${metrics.cpu.cores} cores`;
+    if (cpuDetail) {
+        let detailText = `${metrics.cpu.cores} cores`;
+        
+        // Add CPU specs from database if available
+        if (cpuInfo && cpuInfo.success && cpuInfo.cpu) {
+            const specs = [];
+            if (cpuInfo.cpu.threads) specs.push(`${cpuInfo.cpu.threads} threads`);
+            if (cpuInfo.cpu.base_frequency) specs.push(`${cpuInfo.cpu.base_frequency}MHz`);
+            if (cpuInfo.cpu.tdp) specs.push(`${cpuInfo.cpu.tdp}W TDP`);
+            if (cpuInfo.benchmark && cpuInfo.benchmark.rating) specs.push(`Score: ${cpuInfo.benchmark.rating}`);
+            
+            if (specs.length > 0) {
+                detailText = specs.join(' • ');
+            }
+        }
+        
+        cpuDetail.textContent = detailText;
+    }
     
     // Memory
     const memoryUsage = document.getElementById('memoryUsage');
@@ -2165,7 +2197,7 @@ function updateDiskSpaceCards(drives) {
 }
 
 /**
- * Update health insights section
+ * Update health insights section (basic system issues)
  */
 function updateHealthInsights(issues) {
     const container = document.getElementById('healthInsights');
@@ -2175,7 +2207,7 @@ function updateHealthInsights(issues) {
         container.innerHTML = `
             <div class="insight-placeholder">
                 <i data-lucide="check-circle"></i>
-                <p>No issues detected. Your system is running smoothly!</p>
+                <p>No critical issues detected. Waiting for AI analysis...</p>
             </div>
         `;
         lucide.createIcons();
@@ -2201,6 +2233,90 @@ function updateHealthInsights(issues) {
         </div>
     `).join('');
     
+    lucide.createIcons();
+}
+
+/**
+ * Update AI insights section with OpenRouter analysis
+ */
+function updateAIInsights(aiResult, cpuInfo) {
+    const container = document.getElementById('healthInsights');
+    if (!container) return;
+    
+    // Build CPU info card if available
+    let cpuCard = '';
+    if (cpuInfo && cpuInfo.success && cpuInfo.cpu) {
+        const cpu = cpuInfo.cpu;
+        cpuCard = `
+            <div class="insight-card cpu-info" style="background: rgba(100, 180, 255, 0.08); border-left: 3px solid #64b4ff;">
+                <div class="insight-header">
+                    <span class="insight-severity" style="background: rgba(100, 180, 255, 0.2); color: #64b4ff;">CPU INFO</span>
+                    <div class="insight-title">${cpu.name || 'CPU Specifications'}</div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px;">
+                    ${cpu.cores ? `<div><strong>Cores:</strong> ${cpu.cores}</div>` : ''}
+                    ${cpu.threads ? `<div><strong>Threads:</strong> ${cpu.threads}</div>` : ''}
+                    ${cpu.base_frequency ? `<div><strong>Base Freq:</strong> ${cpu.base_frequency} MHz</div>` : ''}
+                    ${cpu.turbo_frequency ? `<div><strong>Turbo:</strong> ${cpu.turbo_frequency} MHz</div>` : ''}
+                    ${cpu.tdp ? `<div><strong>TDP:</strong> ${cpu.tdp}W</div>` : ''}
+                    ${cpu.max_temp ? `<div><strong>Max Temp:</strong> ${cpu.max_temp}°C</div>` : ''}
+                    ${cpu.cache_size ? `<div><strong>Cache:</strong> ${cpu.cache_size} MB</div>` : ''}
+                    ${cpu.lithography ? `<div><strong>Process:</strong> ${cpu.lithography}nm</div>` : ''}
+                    ${cpu.launch_date ? `<div><strong>Launch:</strong> ${cpu.launch_date}</div>` : ''}
+                    ${cpuInfo.benchmark && cpuInfo.benchmark.rating ? `<div><strong>Benchmark:</strong> ${cpuInfo.benchmark.rating}</div>` : ''}
+                </div>
+            </div>
+        `;
+    }
+    
+    // Handle AI summary result
+    let aiCard = '';
+    if (!aiResult || !aiResult.success) {
+        const errorMsg = aiResult?.error || 'Unknown error';
+        if (errorMsg.includes('API key not configured') || errorMsg.includes('xxxx')) {
+            aiCard = `
+                <div class="insight-card" style="background: rgba(255, 180, 80, 0.08); border-left: 3px solid #ffb450;">
+                    <div class="insight-header">
+                        <span class="insight-severity" style="background: rgba(255, 180, 80, 0.2); color: #ffb450;">CONFIG</span>
+                        <div class="insight-title">AI Analysis Unavailable</div>
+                    </div>
+                    <div class="insight-description">
+                        OpenRouter API key not configured. Update the <code>OPENROUTER_API_KEY</code> in your <code>.env</code> file to enable AI-powered insights.
+                    </div>
+                    <div style="margin-top: 12px; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 6px; font-family: monospace; font-size: 0.9em;">
+                        OPENROUTER_API_KEY=sk-or-v1-your-actual-key-here
+                    </div>
+                </div>
+            `;
+        } else {
+            aiCard = `
+                <div class="insight-card" style="background: rgba(255, 100, 100, 0.08); border-left: 3px solid #ff6464;">
+                    <div class="insight-header">
+                        <span class="insight-severity" style="background: rgba(255, 100, 100, 0.2); color: #ff6464;">ERROR</span>
+                        <div class="insight-title">AI Analysis Failed</div>
+                    </div>
+                    <div class="insight-description">${errorMsg}</div>
+                </div>
+            `;
+        }
+    } else {
+        // Success - display AI summary
+        aiCard = `
+            <div class="insight-card ai-summary" style="background: rgba(0, 255, 136, 0.08); border-left: 3px solid #00ff88;">
+                <div class="insight-header">
+                    <span class="insight-severity" style="background: rgba(0, 255, 136, 0.2); color: #00ff88;">AI ANALYSIS</span>
+                    <div class="insight-title">System Health Summary</div>
+                </div>
+                <div class="insight-description" style="white-space: pre-wrap; line-height: 1.6;">${aiResult.summary}</div>
+                <div style="margin-top: 12px; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 6px; font-size: 0.85em; opacity: 0.7;">
+                    Powered by OpenRouter (Llama 3.1 8B)
+                </div>
+            </div>
+        `;
+    }
+    
+    // Combine CPU info + AI summary
+    container.innerHTML = cpuCard + aiCard;
     lucide.createIcons();
 }
 

@@ -11,12 +11,41 @@ function getPythonExecutablePath() {
   // Fallback to system python in PATH
   return process.env.PYTHON || 'python';
 }
+
+// Load environment variables from .env file
+require('dotenv').config();
+
 const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('path');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const { getSystemHealth } = require('./system_health');
+const { generateAISummary } = require('./ai_summary');
+const { sendMessage, analyzeFileContent, generateFileRemarks, resetChat } = require('./local_ai_chat');
+
+// Set up file logging
+const logFile = path.join(__dirname, '..', 'electron.log');
+const logStream = fs.createWriteStream(logFile, { flags: 'a' });
+const originalConsoleLog = console.log;
+const originalConsoleError = console.error;
+
+console.log = function(...args) {
+  const timestamp = new Date().toISOString();
+  const message = `[${timestamp}] ${args.join(' ')}\n`;
+  logStream.write(message);
+  originalConsoleLog.apply(console, args);
+};
+
+console.error = function(...args) {
+  const timestamp = new Date().toISOString();
+  const message = `[${timestamp}] ERROR: ${args.join(' ')}\n`;
+  logStream.write(message);
+  originalConsoleError.apply(console, args);
+};
+
+console.log('[SEVE] Electron starting...');
+console.log('[SEVE] Log file:', logFile);
 
 let mainWindow;
 
@@ -41,7 +70,10 @@ function hasArg(name) {
 }
 
 async function ensureElevated() {
-  if (process.env.SEVE_SKIP_ELEVATION === '1') return true; // developer override
+  if (process.env.SEVE_SKIP_ELEVATION === '1') {
+    console.log('[SEVE] Skipping elevation (SEVE_SKIP_ELEVATION=1)');
+    return true; // developer override
+  }
   if (process.env.SEVE_ELEVATED === '1' || hasArg('--seve-elevated')) return true;
   const elevated = await checkIsElevated();
   if (elevated) return true;
@@ -76,6 +108,12 @@ async function ensureElevated() {
 function createWindow() {
   const isDev = !app.isPackaged;
   
+  // Log environment for debugging
+  console.log('[SEVE] Environment check:');
+  console.log('[SEVE] SEVE_OFFLINE:', process.env.SEVE_OFFLINE);
+  console.log('[SEVE] NODE_ENV:', process.env.NODE_ENV);
+  console.log('[SEVE] isDev:', isDev);
+  
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
@@ -101,6 +139,55 @@ function createWindow() {
 ipcMain.handle('get-system-health', async () => {
   try {
     return await getSystemHealth();
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
+
+// IPC handler for AI summary generation
+ipcMain.handle('generate-ai-summary', async (_evt, { metrics, cpuInfo, analysis }) => {
+  try {
+    return await generateAISummary(metrics, cpuInfo, analysis);
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
+
+// IPC handler for chat messages
+ipcMain.handle('ai-chat', async (_evt, { message, options }) => {
+  try {
+    console.log('[Main] ai-chat called with message:', message);
+    const result = await sendMessage(message, options);
+    console.log('[Main] ai-chat result:', result);
+    return result;
+  } catch (err) {
+    console.error('[Main] ai-chat error:', err);
+    return { success: false, error: err.message };
+  }
+});
+
+// IPC handler for file content analysis
+ipcMain.handle('analyze-file-content', async (_evt, { filePath, content, snippet }) => {
+  try {
+    return await analyzeFileContent(filePath, content, snippet);
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
+
+// IPC handler for file remarks generation
+ipcMain.handle('generate-file-remarks', async (_evt, { files }) => {
+  try {
+    return await generateFileRemarks(files);
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
+
+// IPC handler to reset chat
+ipcMain.handle('reset-chat', async () => {
+  try {
+    return resetChat();
   } catch (err) {
     return { success: false, error: err.message };
   }

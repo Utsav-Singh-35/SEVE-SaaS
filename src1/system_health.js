@@ -1,6 +1,7 @@
 // system_health.js - System health monitoring for Windows
 const os = require('os');
 const { execSync } = require('child_process');
+const { getCPUInfo } = require('./cpu_lookup');
 
 /**
  * Get CPU usage percentage (averaged over 1 second)
@@ -296,12 +297,30 @@ async function getSystemHealth() {
       }
     };
 
+    // Lookup CPU specs from MongoDB
+    let cpuInfo = null;
+    try {
+      const cpuModel = metrics.cpu.model;
+      console.log('[System Health] Looking up CPU:', cpuModel);
+      cpuInfo = await getCPUInfo(cpuModel);
+      if (cpuInfo.success) {
+        console.log('[System Health] CPU found in database:', cpuInfo.cpu.name);
+        metrics.cpu.specs = cpuInfo.cpu;
+        metrics.cpu.benchmark = cpuInfo.benchmark;
+      } else {
+        console.log('[System Health] CPU not found in database');
+      }
+    } catch (err) {
+      console.warn('[System Health] CPU lookup failed:', err.message);
+    }
+
     const analysis = analyzeHealth(metrics);
 
     return {
       success: true,
       metrics,
-      analysis
+      analysis,
+      cpuInfo // Include CPU info for AI summary
     };
   } catch (err) {
     return {
