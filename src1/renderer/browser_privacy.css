@@ -76,92 +76,368 @@
     opacity: 0.8;
 }
 
-.cookie-results {
+/* Cookies Table Styles */
+.cookies-table-container {
     margin-top: 30px;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.6));
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
 }
 
-.cookie-results h3 {
-    margin-bottom: 20px;
-    font-size: 20px;
+.cookies-table-header {
+    padding: 24px;
+    background: linear-gradient(135deg, rgba(255, 68, 68, 0.15), rgba(255, 68, 68, 0.08));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
-.cookie-item {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+.cookies-table-header h3 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.cookies-table-header .cookies-count {
+    background: linear-gradient(135deg, #ff4444, #ff6666);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(255, 68, 68, 0.4);
+}
+
+.cookies-table-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.cookies-search {
+    padding: 10px 16px;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
     border-radius: 8px;
-    padding: 15px;
-    margin-bottom: 15px;
+    color: #ffffff;
+    font-size: 0.9rem;
+    width: 200px;
     transition: all 0.3s ease;
 }
 
-.cookie-item:hover {
-    background: rgba(255, 255, 255, 0.08);
-    transform: translateX(5px);
+.cookies-search:focus {
+    outline: none;
+    border-color: rgba(255, 68, 68, 0.6);
+    background: rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0 0 2px rgba(255, 68, 68, 0.2);
 }
 
-.cookie-item.risk-critical {
-    border-left: 4px solid #ff4444;
+.cookies-search::placeholder {
+    color: rgba(255, 255, 255, 0.6);
 }
 
-.cookie-item.risk-high {
-    border-left: 4px solid #ff9800;
+.cookies-table-wrapper {
+    max-height: 600px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 68, 68, 0.5) rgba(0, 0, 0, 0.3);
 }
 
-.cookie-item.risk-medium {
-    border-left: 4px solid #ffeb3b;
+.cookies-table-wrapper::-webkit-scrollbar {
+    width: 8px;
 }
 
-.cookie-item.risk-low {
-    border-left: 4px solid #4caf50;
+.cookies-table-wrapper::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.3);
 }
 
-.cookie-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
+.cookies-table-wrapper::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(255, 68, 68, 0.5), rgba(255, 68, 68, 0.3));
+    border-radius: 4px;
 }
 
-.cookie-header strong {
-    font-size: 16px;
+.cookies-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    table-layout: fixed;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.cookies-table thead {
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.6));
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.cookies-table th {
+    padding: 16px 12px;
+    text-align: left;
+    font-weight: 700;
+    color: #ffffff;
+    border-bottom: 2px solid rgba(255, 68, 68, 0.3);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.cookies-table th:last-child {
+    border-right: none;
+}
+
+/* Column widths */
+.cookies-table th:nth-child(1) { width: 20%; } /* Domain */
+.cookies-table th:nth-child(2) { width: 25%; } /* Cookie Name */
+.cookies-table th:nth-child(3) { width: 12%; } /* Category */
+.cookies-table th:nth-child(4) { width: 33%; } /* Issues */
+.cookies-table th:nth-child(5) { width: 10%; } /* Risk Level */
+
+.cookies-table td {
+    padding: 12px 8px;
+    vertical-align: top;
+    color: rgba(255, 255, 255, 0.95);
+    line-height: 1.4;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(0, 0, 0, 0.2);
+    max-width: 0;
+    overflow: hidden;
+}
+
+.cookies-table td:last-child {
+    border-right: none;
+}
+
+.cookies-table td:nth-child(1) { width: 20%; }
+.cookies-table td:nth-child(2) { width: 25%; }
+.cookies-table td:nth-child(3) { width: 12%; }
+.cookies-table td:nth-child(4) { width: 33%; }
+.cookies-table td:nth-child(5) { width: 10%; }
+
+.cookies-table tbody tr {
+    transition: all 0.3s ease;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cookies-table tbody tr:hover {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.06));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+.cookies-table tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.cookies-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.cookie-domain {
+    font-weight: 700;
+    color: #ffffff;
+    font-size: 0.85rem;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    word-break: break-all;
+    line-height: 1.3;
+}
+
+.cookie-name {
+    font-family: var(--font-mono);
+    color: #ffffff;
+    font-size: 0.75rem;
+    background: rgba(255, 68, 68, 0.15);
+    border: 1px solid rgba(255, 68, 68, 0.3);
+    padding: 3px 6px;
+    border-radius: 4px;
+    display: inline-block;
+    font-weight: 500;
+    word-break: break-all;
+    line-height: 1.2;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cookie-category {
+    color: #ffffff;
+    font-size: 0.8rem;
+    text-transform: capitalize;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: inline-block;
+    line-height: 1.2;
+}
+
+.cookie-issues {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.3;
+    font-weight: 400;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 .risk-badge {
-    padding: 4px 12px;
+    padding: 6px 12px;
     border-radius: 12px;
-    font-size: 11px;
+    font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-block;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .risk-badge.critical {
-    background: #ff4444;
+    background: linear-gradient(135deg, #ff4444, #ff6666);
     color: white;
+    box-shadow: 0 2px 8px rgba(255, 68, 68, 0.4);
 }
 
 .risk-badge.high {
-    background: #ff9800;
+    background: linear-gradient(135deg, #ff9800, #ffb74d);
     color: white;
+    box-shadow: 0 2px 8px rgba(255, 152, 0, 0.4);
 }
 
 .risk-badge.medium {
-    background: #ffeb3b;
+    background: linear-gradient(135deg, #ffeb3b, #fff176);
     color: #000;
+    box-shadow: 0 2px 8px rgba(255, 235, 59, 0.4);
 }
 
 .risk-badge.low {
-    background: #4caf50;
+    background: linear-gradient(135deg, #4caf50, #66bb6a);
     color: white;
+    box-shadow: 0 2px 8px rgba(76, 175, 80, 0.4);
 }
 
-.cookie-details {
-    font-size: 14px;
-    opacity: 0.9;
-    line-height: 1.6;
+/* Risk level row styling */
+.cookies-table tbody tr.risk-critical {
+    border-left: 4px solid #ff4444;
 }
 
-.cookie-details div {
-    margin-bottom: 5px;
+.cookies-table tbody tr.risk-high {
+    border-left: 4px solid #ff9800;
+}
+
+.cookies-table tbody tr.risk-medium {
+    border-left: 4px solid #ffeb3b;
+}
+
+.cookies-table tbody tr.risk-low {
+    border-left: 4px solid #4caf50;
+}
+
+/* Empty state */
+.cookies-empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.cookies-empty-state i {
+    font-size: 3rem;
+    margin-bottom: 16px;
+    color: rgba(255, 68, 68, 0.3);
+}
+
+.cookies-empty-state h4 {
+    margin-bottom: 8px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .cookies-table-header {
+        flex-direction: column;
+        gap: 16px;
+        align-items: stretch;
+    }
+    
+    .cookies-table-controls {
+        justify-content: center;
+    }
+    
+    .cookies-search {
+        width: 100%;
+        max-width: 300px;
+    }
+    
+    .cookies-table-wrapper {
+        overflow-x: auto;
+    }
+    
+    .cookies-table {
+        min-width: 800px;
+    }
+    
+    .cookies-table th,
+    .cookies-table td {
+        padding: 12px 8px;
+        font-size: 0.8rem;
+    }
+    
+    .cookies-table th {
+        font-size: 0.75rem;
+    }
+    
+    .cookie-issues {
+        font-size: 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .cookies-table-wrapper {
+        max-height: 400px;
+    }
+    
+    .cookies-table {
+        min-width: 700px;
+    }
+    
+    .cookies-table th,
+    .cookies-table td {
+        padding: 10px 6px;
+        font-size: 0.75rem;
+    }
+    
+    .cookie-issues {
+        font-size: 0.7rem;
+    }
+    
+    .risk-badge {
+        font-size: 0.65rem;
+        padding: 4px 8px;
+    }
 }
 
 /* Forensic Scanner Styles */

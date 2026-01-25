@@ -984,26 +984,103 @@ await engine.boot();</code></pre>
                 clearBtn.style.display = 'none';
             }
             
-            // Display cookies
+            // Display cookies in table format
             const resultsDiv = document.getElementById('cookieResults');
-            resultsDiv.innerHTML = '<h3>Cookies Found (' + result.cookies.length + ')</h3>';
             
-            result.cookies.forEach(cookie => {
-                const cookieDiv = document.createElement('div');
-                cookieDiv.className = 'cookie-item risk-' + cookie.risk;
-                cookieDiv.innerHTML = `
-                    <div class="cookie-header">
-                        <strong>${escapeHtml(cookie.domain)}</strong>
-                        <span class="risk-badge ${cookie.risk}">${cookie.risk.toUpperCase()}</span>
-                    </div>
-                    <div class="cookie-details">
-                        <div><strong>Name:</strong> ${escapeHtml(cookie.name)}</div>
-                        <div><strong>Category:</strong> ${cookie.category}</div>
-                        ${cookie.reasons.length > 0 ? '<div><strong>Issues:</strong> ' + cookie.reasons.join(', ') + '</div>' : ''}
+            if (result.cookies.length === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="cookies-table-container">
+                        <div class="cookies-empty-state">
+                            <i data-lucide="cookie"></i>
+                            <h4>No Cookies Found</h4>
+                            <p>Your browser appears to be clean of tracking cookies.</p>
+                        </div>
                     </div>
                 `;
-                resultsDiv.appendChild(cookieDiv);
-            });
+            } else {
+                resultsDiv.innerHTML = `
+                    <div class="cookies-table-container">
+                        <div class="cookies-table-header">
+                            <h3>
+                                <i data-lucide="cookie"></i>
+                                Cookies Found
+                                <span class="cookies-count">${result.cookies.length}</span>
+                            </h3>
+                            <div class="cookies-table-controls">
+                                <input type="text" class="cookies-search" placeholder="Search cookies..." id="cookiesSearch">
+                            </div>
+                        </div>
+                        <div class="cookies-table-wrapper">
+                            <table class="cookies-table">
+                                <thead>
+                                    <tr>
+                                        <th>Domain</th>
+                                        <th>Cookie Name</th>
+                                        <th>Category</th>
+                                        <th>Issues</th>
+                                        <th>Risk Level</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cookiesTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+                
+                const tableBody = document.getElementById('cookiesTableBody');
+                
+                result.cookies.forEach(cookie => {
+                    const row = document.createElement('tr');
+                    row.className = `risk-${cookie.risk}`;
+                    row.innerHTML = `
+                        <td>
+                            <div class="cookie-domain">${escapeHtml(cookie.domain)}</div>
+                        </td>
+                        <td>
+                            <div class="cookie-name">${escapeHtml(cookie.name)}</div>
+                        </td>
+                        <td>
+                            <div class="cookie-category">${cookie.category}</div>
+                        </td>
+                        <td>
+                            <div class="cookie-issues">${cookie.reasons.length > 0 ? cookie.reasons.join(', ') : 'None'}</div>
+                        </td>
+                        <td>
+                            <span class="risk-badge ${cookie.risk}">${cookie.risk.toUpperCase()}</span>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+                
+                // Add search functionality
+                const searchInput = document.getElementById('cookiesSearch');
+                if (searchInput) {
+                    searchInput.addEventListener('input', function() {
+                        const searchTerm = this.value.toLowerCase();
+                        const rows = tableBody.querySelectorAll('tr');
+                        
+                        rows.forEach(row => {
+                            const domain = row.querySelector('.cookie-domain').textContent.toLowerCase();
+                            const name = row.querySelector('.cookie-name').textContent.toLowerCase();
+                            const category = row.querySelector('.cookie-category').textContent.toLowerCase();
+                            const issues = row.querySelector('.cookie-issues').textContent.toLowerCase();
+                            
+                            const matches = domain.includes(searchTerm) || 
+                                          name.includes(searchTerm) || 
+                                          category.includes(searchTerm) || 
+                                          issues.includes(searchTerm);
+                            
+                            row.style.display = matches ? '' : 'none';
+                        });
+                    });
+                }
+            }
+            
+            // Initialize Lucide icons
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
         }
         
         function escapeHtml(text) {
