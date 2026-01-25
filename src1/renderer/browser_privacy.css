@@ -1,5 +1,25 @@
 /* Browser Privacy Analyzer Styles */
 
+.alert-box {
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+}
+
+.alert-box.warning {
+    background: rgba(255, 152, 0, 0.1);
+    border: 1px solid #ff9800;
+    color: #ffb74d;
+}
+
+.alert-box i {
+    flex-shrink: 0;
+}
+
 .browser-privacy-container {
     padding: 20px;
 }

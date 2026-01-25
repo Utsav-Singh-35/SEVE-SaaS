@@ -172,7 +172,7 @@ ipcMain.handle('scan-browser-privacy', async () => {
     console.log('[Main] scan-browser-privacy called');
     const pythonExe = getPythonExecutablePath();
     const scriptPath = path.join(__dirname, '..', 'browser_analyzer.py');
-    const proc = spawn(pythonExe, [scriptPath, '--mock']);
+    const proc = spawn(pythonExe, [scriptPath]);  // Removed --mock flag
     
     let output = '';
     let errorOutput = '';

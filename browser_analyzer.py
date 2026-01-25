@@ -191,24 +191,5 @@ def generate_mock_cookies():
 
 if __name__ == '__main__':
     import sys
-    
-    # Check if --mock flag is provided
-    use_mock = '--mock' in sys.argv or len(sys.argv) == 1
-    
-    if use_mock:
-        cookies = generate_mock_cookies()
-        classified = [classify_cookie(c) for c in cookies]
-        stats = {
-            'total': len(classified),
-            'critical': len([c for c in classified if c['risk'] == 'critical']),
-            'high': len([c for c in classified if c['risk'] == 'high']),
-            'medium': len([c for c in classified if c['risk'] == 'medium']),
-            'low': len([c for c in classified if c['risk'] == 'low']),
-            'tracking': len([c for c in classified if c['category'] == 'tracking']),
-            'authentication': len([c for c in classified if c['category'] == 'authentication'])
-        }
-        result = {'success': True, 'cookies': classified, 'stats': stats, 'source': 'mock'}
-    else:
-        result = scan_and_classify()
-    
+    result = scan_and_classify()
     print(json.dumps(result, indent=2))
