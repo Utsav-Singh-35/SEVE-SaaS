@@ -7,15 +7,17 @@ from pathlib import Path
 import json
 import sys
 import os
+import shutil
 
 def get_chrome_cookies():
     """Extract cookies from Chrome database"""
     try:
-        # Try multiple Chrome paths
+        # Try multiple Chrome/Edge paths
         possible_paths = [
             Path.home() / 'AppData/Local/Google/Chrome/User Data/Default/Cookies',
             Path.home() / 'AppData/Local/Google/Chrome/User Data/Default/Network/Cookies',
             Path.home() / 'AppData/Local/Microsoft/Edge/User Data/Default/Cookies',
+            Path.home() / 'AppData/Local/Microsoft/Edge/User Data/Default/Network/Cookies',
         ]
         
         cookie_path = None
@@ -25,15 +27,22 @@ def get_chrome_cookies():
                 break
         
         if not cookie_path:
-            return []
+            raise FileNotFoundError("No browser cookie database found. Make sure Chrome or Edge is installed.")
         
         # Copy database to avoid lock issues
-        import shutil
         temp_path = 'temp_cookies.db'
-        shutil.copy2(cookie_path, temp_path)
+        try:
+            shutil.copy2(cookie_path, temp_path)
+        except PermissionError:
+            raise PermissionError("Cannot access cookie database. Please close Chrome/Edge and try again.")
         
         conn = sqlite3.connect(temp_path)
         cursor = conn.cursor()
+        
+        # Check if cookies table exists
+        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='cookies'")
+        if not cursor.fetchone():
+            raise ValueError("Invalid cookie database format")
         
         cursor.execute("""
             SELECT host_key, name, value, path, expires_utc, is_secure, is_httponly
@@ -44,11 +53,11 @@ def get_chrome_cookies():
         cookies = []
         for row in cursor.fetchall():
             cookies.append({
-                'domain': row[0],
-                'name': row[1],
-                'value': row[2][:100] if row[2] else '',  # Truncate value
-                'path': row[3],
-                'expires': row[4],
+                'domain': row[0] or '',
+                'name': row[1] or '',
+                'value': (row[2][:100] if row[2] else ''),  # Truncate value
+                'path': row[3] or '/',
+                'expires': row[4] or 0,
                 'secure': bool(row[5]),
                 'httponly': bool(row[6])
             })
@@ -63,9 +72,12 @@ def get_chrome_cookies():
         
         return cookies
     
+    except FileNotFoundError as e:
+        raise e
+    except PermissionError as e:
+        raise e
     except Exception as e:
-        print(f"Error reading cookies: {e}", file=sys.stderr)
-        return []
+        raise Exception(f"Error reading cookies: {str(e)}")
 
 TRACKING_PATTERNS = [
     '_ga', '_gid', '_gat', 'fbp', 'fr', '_fbp',
@@ -139,57 +151,66 @@ def classify_cookie(cookie):
 
 def scan_and_classify():
     """Scan browser and classify all cookies"""
-    cookies = get_chrome_cookies()
-    classified = [classify_cookie(c) for c in cookies]
-    
-    # Generate summary statistics
-    stats = {
-        'total': len(classified),
-        'critical': len([c for c in classified if c['risk'] == 'critical']),
-        'high': len([c for c in classified if c['risk'] == 'high']),
-        'medium': len([c for c in classified if c['risk'] == 'medium']),
-        'low': len([c for c in classified if c['risk'] == 'low']),
-        'tracking': len([c for c in classified if c['category'] == 'tracking']),
-        'authentication': len([c for c in classified if c['category'] == 'authentication'])
-    }
-    
-    return {
-        'success': True,
-        'cookies': classified,
-        'stats': stats
-    }
-
-def generate_mock_cookies():
-    """Generate realistic mock cookies for demo"""
-    import time
-    now = int(time.time() * 1000000)
-    year = 365 * 24 * 60 * 60 * 1000000
-    
-    mock_cookies = [
-        # Tracking cookies
-        {'domain': '.google-analytics.com', 'name': '_ga', 'value': 'GA1.2.123456789.1234567890', 'path': '/', 'expires': now + 2*year, 'secure': True, 'httponly': False},
-        {'domain': '.doubleclick.net', 'name': 'IDE', 'value': 'AHWqTUmXXXXXXXXXXXXXXXXXXXXXXXXX', 'path': '/', 'expires': now + 2*year, 'secure': True, 'httponly': False},
-        {'domain': '.facebook.com', 'name': 'fr', 'value': '0abcdefghijklmnop.ABCDEFG.Ts.Ifq', 'path': '/', 'expires': now + year, 'secure': True, 'httponly': True},
-        {'domain': '.facebook.com', 'name': '_fbp', 'value': 'fb.1.1234567890123.1234567890', 'path': '/', 'expires': now + year, 'secure': True, 'httponly': False},
+    try:
+        cookies = get_chrome_cookies()
         
-        # Authentication cookies
-        {'domain': 'github.com', 'name': 'user_session', 'value': 'abcdef1234567890abcdef1234567890', 'path': '/', 'expires': now + 30*24*60*60*1000000, 'secure': True, 'httponly': True},
-        {'domain': 'mail.google.com', 'name': 'SID', 'value': 'DQAAAMgAAABbbbbbbbbbbbbbbbbbbbb', 'path': '/', 'expires': now + 2*year, 'secure': True, 'httponly': False},
-        {'domain': '.amazon.com', 'name': 'session-token', 'value': 'abcdefghijklmnopqrstuvwxyz123456', 'path': '/', 'expires': now + year, 'secure': True, 'httponly': True},
+        if not cookies:
+            return {
+                'success': True,
+                'cookies': [],
+                'stats': {
+                    'total': 0,
+                    'critical': 0,
+                    'high': 0,
+                    'medium': 0,
+                    'low': 0,
+                    'tracking': 0,
+                    'authentication': 0
+                },
+                'message': 'No cookies found'
+            }
         
-        # Functional cookies
-        {'domain': 'stackoverflow.com', 'name': 'prov', 'value': '12345678-1234-1234-1234-123456789012', 'path': '/', 'expires': now + 10*year, 'secure': True, 'httponly': False},
-        {'domain': '.youtube.com', 'name': 'PREF', 'value': 'f1=50000000&f6=40000000', 'path': '/', 'expires': now + 2*year, 'secure': True, 'httponly': False},
-        {'domain': 'reddit.com', 'name': 'reddit_session', 'value': '1234567890abcdefghijklmnopqrstuv', 'path': '/', 'expires': now + 2*year, 'secure': True, 'httponly': True},
+        classified = [classify_cookie(c) for c in cookies]
         
-        # More tracking
-        {'domain': '.googletagmanager.com', 'name': '_gid', 'value': 'GA1.2.987654321.1234567890', 'path': '/', 'expires': now + 24*60*60*1000000, 'secure': True, 'httponly': False},
-        {'domain': '.ads.linkedin.com', 'name': 'lang', 'value': 'v=2&lang=en-us', 'path': '/', 'expires': now + year, 'secure': True, 'httponly': False},
-    ]
+        # Generate summary statistics
+        stats = {
+            'total': len(classified),
+            'critical': len([c for c in classified if c['risk'] == 'critical']),
+            'high': len([c for c in classified if c['risk'] == 'high']),
+            'medium': len([c for c in classified if c['risk'] == 'medium']),
+            'low': len([c for c in classified if c['risk'] == 'low']),
+            'tracking': len([c for c in classified if c['category'] == 'tracking']),
+            'authentication': len([c for c in classified if c['category'] == 'authentication'])
+        }
+        
+        return {
+            'success': True,
+            'cookies': classified,
+            'stats': stats
+        }
     
-    return mock_cookies
+    except FileNotFoundError as e:
+        return {
+            'success': False,
+            'error': str(e),
+            'cookies': [],
+            'stats': {'total': 0, 'critical': 0, 'high': 0, 'medium': 0, 'low': 0, 'tracking': 0, 'authentication': 0}
+        }
+    except PermissionError as e:
+        return {
+            'success': False,
+            'error': str(e),
+            'cookies': [],
+            'stats': {'total': 0, 'critical': 0, 'high': 0, 'medium': 0, 'low': 0, 'tracking': 0, 'authentication': 0}
+        }
+    except Exception as e:
+        return {
+            'success': False,
+            'error': f"Unexpected error: {str(e)}",
+            'cookies': [],
+            'stats': {'total': 0, 'critical': 0, 'high': 0, 'medium': 0, 'low': 0, 'tracking': 0, 'authentication': 0}
+        }
 
 if __name__ == '__main__':
-    import sys
     result = scan_and_classify()
     print(json.dumps(result, indent=2))

@@ -5,18 +5,16 @@ Network Monitor - Detects data leaks by monitoring outgoing network traffic
 import sys
 import json
 import time
-import psutil
-import re
 from collections import defaultdict
 
-# Sensitive data patterns (simplified for demo)
-SENSITIVE_PATTERNS = {
-    'email': r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b',
-    'ssn': r'\b\d{3}-\d{2}-\d{4}\b',
-    'credit_card': r'\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b',
-    'api_key': r'\b[A-Za-z0-9]{32,}\b',
-    'token': r'(bearer|token|jwt)[\s:=]+[A-Za-z0-9\-._~+/]+=*',
-}
+try:
+    import psutil
+except ImportError:
+    print(json.dumps({
+        'success': False,
+        'error': 'psutil not installed. Run: pip install psutil'
+    }))
+    sys.exit(1)
 
 class NetworkMonitor:
     def __init__(self):
@@ -45,27 +43,36 @@ class NetworkMonitor:
         
         while time.time() - start_time < duration:
             try:
-                connections = psutil.net_connections(kind='inet')
+                try:
+                    connections = psutil.net_connections(kind='inet')
+                except psutil.AccessDenied:
+                    print(json.dumps({
+                        'error': 'Access denied. Run as Administrator to monitor network connections.'
+                    }), flush=True)
+                    break
                 
                 for conn in connections:
-                    if conn.status == 'ESTABLISHED' and conn.raddr:
-                        key = f"{conn.pid}_{conn.raddr.ip}_{conn.raddr.port}"
-                        
-                        if key not in self.baseline:
-                            self.baseline[key] = {
-                                'pid': conn.pid,
-                                'process': self.get_process_name(conn.pid),
-                                'remote_ip': conn.raddr.ip,
-                                'remote_port': conn.raddr.port,
-                                'first_seen': time.time(),
-                                'bytes_sent': 0,
-                                'connections': 0
-                            }
-                        
-                        self.baseline[key]['connections'] += 1
-                        
-                        # Check for suspicious patterns
-                        self.check_suspicious_connection(self.baseline[key])
+                    try:
+                        if conn.status == 'ESTABLISHED' and conn.raddr:
+                            key = f"{conn.pid}_{conn.raddr.ip}_{conn.raddr.port}"
+                            
+                            if key not in self.baseline:
+                                self.baseline[key] = {
+                                    'pid': conn.pid,
+                                    'process': self.get_process_name(conn.pid),
+                                    'remote_ip': conn.raddr.ip,
+                                    'remote_port': conn.raddr.port,
+                                    'first_seen': time.time(),
+                                    'bytes_sent': 0,
+                                    'connections': 0
+                                }
+                            
+                            self.baseline[key]['connections'] += 1
+                            
+                            # Check for suspicious patterns
+                            self.check_suspicious_connection(self.baseline[key])
+                    except (psutil.NoSuchProcess, psutil.AccessDenied):
+                        continue
                 
                 time.sleep(check_interval)
                 
@@ -106,8 +113,14 @@ class NetworkMonitor:
 
 def monitor_network_traffic(duration=60):
     """Main monitoring function"""
-    monitor = NetworkMonitor()
-    return monitor.monitor_connections(duration)
+    try:
+        monitor = NetworkMonitor()
+        return monitor.monitor_connections(duration)
+    except Exception as e:
+        return {
+            'success': False,
+            'error': f"Monitoring failed: {str(e)}"
+        }
 
 if __name__ == '__main__':
     import argparse

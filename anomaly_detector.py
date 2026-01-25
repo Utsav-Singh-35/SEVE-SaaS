@@ -5,8 +5,16 @@ Anomaly Detector - Establishes baseline and detects traffic anomalies
 import sys
 import json
 import time
-import psutil
-import statistics
+
+try:
+    import psutil
+    import statistics
+except ImportError:
+    print(json.dumps({
+        'success': False,
+        'error': 'psutil not installed. Run: pip install psutil'
+    }))
+    sys.exit(1)
 
 class AnomalyDetector:
     def __init__(self):
@@ -19,23 +27,37 @@ class AnomalyDetector:
         
         samples = []
         sample_interval = 2
-        num_samples = duration_seconds // sample_interval
+        num_samples = max(1, duration_seconds // sample_interval)
         
         for i in range(num_samples):
             try:
                 # Collect metrics
                 cpu_percent = psutil.cpu_percent(interval=1)
                 mem = psutil.virtual_memory()
-                disk_io = psutil.disk_io_counters()
-                net_io = psutil.net_io_counters()
+                
+                try:
+                    disk_io = psutil.disk_io_counters()
+                    disk_read = disk_io.read_bytes if disk_io else 0
+                    disk_write = disk_io.write_bytes if disk_io else 0
+                except:
+                    disk_read = 0
+                    disk_write = 0
+                
+                try:
+                    net_io = psutil.net_io_counters()
+                    net_sent = net_io.bytes_sent if net_io else 0
+                    net_recv = net_io.bytes_recv if net_io else 0
+                except:
+                    net_sent = 0
+                    net_recv = 0
                 
                 sample = {
                     'cpu': cpu_percent,
                     'memory': mem.percent,
-                    'disk_read': disk_io.read_bytes,
-                    'disk_write': disk_io.write_bytes,
-                    'net_sent': net_io.bytes_sent,
-                    'net_recv': net_io.bytes_recv,
+                    'disk_read': disk_read,
+                    'disk_write': disk_write,
+                    'net_sent': net_sent,
+                    'net_recv': net_recv,
                     'timestamp': time.time()
                 }
                 
@@ -54,17 +76,17 @@ class AnomalyDetector:
         
         self.baseline = {
             'cpu_mean': statistics.mean([s['cpu'] for s in samples]),
-            'cpu_std': statistics.stdev([s['cpu'] for s in samples]) if len(samples) > 1 else 0,
+            'cpu_std': statistics.stdev([s['cpu'] for s in samples]) if len(samples) > 1 else 1,
             'memory_mean': statistics.mean([s['memory'] for s in samples]),
-            'memory_std': statistics.stdev([s['memory'] for s in samples]) if len(samples) > 1 else 0,
+            'memory_std': statistics.stdev([s['memory'] for s in samples]) if len(samples) > 1 else 1,
             'disk_read_mean': statistics.mean([s['disk_read'] for s in samples]),
-            'disk_read_std': statistics.stdev([s['disk_read'] for s in samples]) if len(samples) > 1 else 0,
+            'disk_read_std': statistics.stdev([s['disk_read'] for s in samples]) if len(samples) > 1 else 1,
             'disk_write_mean': statistics.mean([s['disk_write'] for s in samples]),
-            'disk_write_std': statistics.stdev([s['disk_write'] for s in samples]) if len(samples) > 1 else 0,
+            'disk_write_std': statistics.stdev([s['disk_write'] for s in samples]) if len(samples) > 1 else 1,
             'net_sent_mean': statistics.mean([s['net_sent'] for s in samples]),
-            'net_sent_std': statistics.stdev([s['net_sent'] for s in samples]) if len(samples) > 1 else 0,
+            'net_sent_std': statistics.stdev([s['net_sent'] for s in samples]) if len(samples) > 1 else 1,
             'net_recv_mean': statistics.mean([s['net_recv'] for s in samples]),
-            'net_recv_std': statistics.stdev([s['net_recv'] for s in samples]) if len(samples) > 1 else 0,
+            'net_recv_std': statistics.stdev([s['net_recv'] for s in samples]) if len(samples) > 1 else 1,
             'samples': len(samples)
         }
         
@@ -86,8 +108,22 @@ class AnomalyDetector:
                 # Collect current metrics
                 cpu_percent = psutil.cpu_percent(interval=1)
                 mem = psutil.virtual_memory()
-                disk_io = psutil.disk_io_counters()
-                net_io = psutil.net_io_counters()
+                
+                try:
+                    disk_io = psutil.disk_io_counters()
+                    disk_read = disk_io.read_bytes if disk_io else 0
+                    disk_write = disk_io.write_bytes if disk_io else 0
+                except:
+                    disk_read = 0
+                    disk_write = 0
+                
+                try:
+                    net_io = psutil.net_io_counters()
+                    net_sent = net_io.bytes_sent if net_io else 0
+                    net_recv = net_io.bytes_recv if net_io else 0
+                except:
+                    net_sent = 0
+                    net_recv = 0
                 
                 # Check for anomalies (3 standard deviations)
                 anomalies = []
@@ -108,18 +144,18 @@ class AnomalyDetector:
                         'threshold': self.baseline['memory_mean'] + 3 * self.baseline['memory_std']
                     })
                 
-                if disk_io.read_bytes > self.baseline['disk_read_mean'] + 3 * self.baseline['disk_read_std']:
+                if disk_read > self.baseline['disk_read_mean'] + 3 * self.baseline['disk_read_std']:
                     anomalies.append({
                         'type': 'disk_read_spike',
-                        'value': disk_io.read_bytes,
+                        'value': disk_read,
                         'baseline': self.baseline['disk_read_mean'],
                         'threshold': self.baseline['disk_read_mean'] + 3 * self.baseline['disk_read_std']
                     })
                 
-                if net_io.bytes_sent > self.baseline['net_sent_mean'] + 3 * self.baseline['net_sent_std']:
+                if net_sent > self.baseline['net_sent_mean'] + 3 * self.baseline['net_sent_std']:
                     anomalies.append({
                         'type': 'network_send_spike',
-                        'value': net_io.bytes_sent,
+                        'value': net_sent,
                         'baseline': self.baseline['net_sent_mean'],
                         'threshold': self.baseline['net_sent_mean'] + 3 * self.baseline['net_sent_std']
                     })
@@ -149,13 +185,19 @@ class AnomalyDetector:
     
     def run_full_analysis(self, baseline_duration=30, monitor_duration=60):
         """Run complete baseline + monitoring cycle"""
-        # Establish baseline
-        baseline = self.establish_baseline(baseline_duration)
-        if not baseline:
-            return {'success': False, 'error': 'Failed to establish baseline'}
-        
-        # Monitor for anomalies
-        return self.detect_anomalies(monitor_duration)
+        try:
+            # Establish baseline
+            baseline = self.establish_baseline(baseline_duration)
+            if not baseline:
+                return {'success': False, 'error': 'Failed to establish baseline'}
+            
+            # Monitor for anomalies
+            return self.detect_anomalies(monitor_duration)
+        except Exception as e:
+            return {
+                'success': False,
+                'error': f"Analysis failed: {str(e)}"
+            }
 
 if __name__ == '__main__':
     import argparse

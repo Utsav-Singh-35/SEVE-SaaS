@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 """
-Forensic Scanner - Scans unallocated disk space for deleted files
+Forensic Scanner - Scans raw disk sectors for deleted files
 """
 import sys
 import json
-import os
+import argparse
 
 try:
     import win32file
     import win32con
-    HAS_WIN32 = True
 except ImportError:
-    HAS_WIN32 = False
     print(json.dumps({
         'success': False,
         'error': 'pywin32 not installed. Run: pip install pywin32'
@@ -24,85 +22,103 @@ FILE_SIGNATURES = {
     'PNG': b'\x89\x50\x4E\x47\x0D\x0A\x1A\x0A',
     'PDF': b'\x25\x50\x44\x46',
     'ZIP': b'\x50\x4B\x03\x04',
-    'DOCX': b'\x50\x4B\x03\x04',  # DOCX is ZIP-based
-    'MP4': b'\x00\x00\x00\x18\x66\x74\x79\x70',
+    'GIF': b'\x47\x49\x46\x38',
+    'BMP': b'\x42\x4D',
     'MP3': b'\xFF\xFB',
-    'EXE': b'\x4D\x5A',  # MZ header
+    'MP4': b'\x00\x00\x00\x18\x66\x74\x79\x70',
+    'DOC': b'\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1',
+    'DOCX': b'\x50\x4B\x03\x04\x14\x00\x06\x00',
+    'XLS': b'\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1',
+    'EXE': b'\x4D\x5A',
 }
 
 def read_raw_sectors(drive_letter, start_sector, count):
-    """Read raw sectors from drive"""
+    """Read raw disk sectors"""
     try:
-        handle = win32file.CreateFile(
-            f'\\\\.\\{drive_letter}:',
-            win32con.GENERIC_READ,
-            win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE,
-            None,
-            win32con.OPEN_EXISTING,
-            0,
-            None
-        )
+        # Validate drive letter
+        if not drive_letter or len(drive_letter) != 1 or not drive_letter.isalpha():
+            raise ValueError(f"Invalid drive letter: {drive_letter}")
         
-        # Seek to sector
-        win32file.SetFilePointer(handle, start_sector * 512, win32file.FILE_BEGIN)
+        drive_path = f'\\\\.\\{drive_letter.upper()}:'
         
-        # Read sectors
-        result, data = win32file.ReadFile(handle, count * 512)
-        win32file.CloseHandle(handle)
+        try:
+            handle = win32file.CreateFile(
+                drive_path,
+                win32con.GENERIC_READ,
+                win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE,
+                None,
+                win32con.OPEN_EXISTING,
+                0,
+                None
+            )
+        except Exception as e:
+            if 'Access is denied' in str(e):
+                raise PermissionError(f"Access denied to drive {drive_letter}:. Run as Administrator.")
+            elif 'The system cannot find the file specified' in str(e):
+                raise FileNotFoundError(f"Drive {drive_letter}: not found or not accessible.")
+            else:
+                raise Exception(f"Failed to open drive {drive_letter}:: {str(e)}")
         
-        return data
+        try:
+            # Seek to start sector
+            win32file.SetFilePointer(handle, start_sector * 512, win32file.FILE_BEGIN)
+            
+            # Read sectors
+            data = win32file.ReadFile(handle, count * 512)[1]
+            
+            return data
+        finally:
+            win32file.CloseHandle(handle)
+    
+    except PermissionError as e:
+        raise e
+    except FileNotFoundError as e:
+        raise e
     except Exception as e:
-        raise Exception(f"Failed to read sectors: {e}")
+        raise Exception(f"Error reading sectors: {str(e)}")
 
-def find_file_signatures(data, offset_base=0):
-    """Find file signatures in data"""
+def find_signatures(data, start_sector):
+    """Find file signatures in raw data"""
     found = []
     
-    for file_type, signature in FILE_SIGNATURES.items():
+    for ftype, sig in FILE_SIGNATURES.items():
         offset = 0
         while True:
-            offset = data.find(signature, offset)
+            offset = data.find(sig, offset)
             if offset == -1:
                 break
             
+            # Calculate actual sector and offset
+            sector = start_sector + (offset // 512)
+            sector_offset = offset % 512
+            
             found.append({
-                'type': file_type,
-                'offset': offset_base + offset,
-                'sector': (offset_base + offset) // 512,
-                'signature': signature.hex()
+                'type': ftype,
+                'sector': sector,
+                'offset': sector_offset,
+                'absolute_offset': offset
             })
+            
             offset += 1
     
     return found
 
-def scan_unallocated_space(drive, sector_start=1000, sector_count=10000):
+def scan_unallocated(drive, sector_start, sector_count):
     """Scan unallocated space for deleted files"""
     try:
-        print(f"Scanning {drive}: sectors {sector_start} to {sector_start + sector_count}...", file=sys.stderr)
+        print(f"Progress: 0% - Starting scan of drive {drive}:", file=sys.stderr, flush=True)
         
-        # Read data in chunks
-        chunk_size = 1000  # sectors per chunk
-        all_findings = []
+        data = read_raw_sectors(drive, sector_start, sector_count)
         
-        for chunk_start in range(sector_start, sector_start + sector_count, chunk_size):
-            remaining = min(chunk_size, sector_start + sector_count - chunk_start)
-            
-            try:
-                data = read_raw_sectors(drive, chunk_start, remaining)
-                findings = find_file_signatures(data, chunk_start * 512)
-                all_findings.extend(findings)
-                
-                # Progress
-                progress = ((chunk_start - sector_start) / sector_count) * 100
-                print(f"Progress: {progress:.1f}%", file=sys.stderr)
-                
-            except Exception as e:
-                print(f"Error reading chunk at sector {chunk_start}: {e}", file=sys.stderr)
-                continue
+        print(f"Progress: 50% - Analyzing {len(data)} bytes", file=sys.stderr, flush=True)
         
-        # Deduplicate and summarize
+        findings = find_signatures(data, sector_start)
+        
+        print(f"Progress: 100% - Scan complete", file=sys.stderr, flush=True)
+        
+        # Generate summary
         summary = {}
-        for finding in all_findings:
+        for finding in findings:
             ftype = finding['type']
             summary[ftype] = summary.get(ftype, 0) + 1
         
@@ -110,26 +126,35 @@ def scan_unallocated_space(drive, sector_start=1000, sector_count=10000):
             'success': True,
             'drive': drive,
             'sectors_scanned': sector_count,
-            'files_found': len(all_findings),
-            'summary': summary,
-            'findings': all_findings[:100]  # Limit to first 100 for performance
+            'bytes_scanned': len(data),
+            'files_found': len(findings),
+            'findings': findings,
+            'summary': summary
         }
-        
-    except Exception as e:
+    
+    except PermissionError as e:
         return {
             'success': False,
             'error': str(e)
         }
+    except FileNotFoundError as e:
+        return {
+            'success': False,
+            'error': str(e)
+        }
+    except Exception as e:
+        return {
+            'success': False,
+            'error': f"Scan failed: {str(e)}"
+        }
 
 if __name__ == '__main__':
-    import argparse
-    
     parser = argparse.ArgumentParser(description='Forensic disk scanner')
-    parser.add_argument('--drive', default='C', help='Drive letter (default: C)')
-    parser.add_argument('--start', type=int, default=1000, help='Start sector')
+    parser.add_argument('--drive', required=True, help='Drive letter (e.g., C)')
+    parser.add_argument('--start', type=int, default=1000, help='Starting sector')
     parser.add_argument('--count', type=int, default=10000, help='Number of sectors to scan')
     
     args = parser.parse_args()
     
-    result = scan_unallocated_space(args.drive, args.start, args.count)
+    result = scan_unallocated(args.drive, args.start, args.count)
     print(json.dumps(result, indent=2))

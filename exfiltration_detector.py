@@ -5,8 +5,16 @@ Exfiltration Detector - Detects data exfiltration by correlating file access wit
 import sys
 import json
 import time
-import psutil
 from collections import defaultdict
+
+try:
+    import psutil
+except ImportError:
+    print(json.dumps({
+        'success': False,
+        'error': 'psutil not installed. Run: pip install psutil'
+    }))
+    sys.exit(1)
 
 class ExfiltrationDetector:
     def __init__(self):
@@ -34,10 +42,16 @@ class ExfiltrationDetector:
                         name = proc.info['name']
                         
                         # Get IO counters
-                        io = proc.io_counters()
+                        try:
+                            io = proc.io_counters()
+                        except (psutil.AccessDenied, AttributeError):
+                            continue
                         
                         # Get network connections
-                        conns = proc.connections(kind='inet')
+                        try:
+                            conns = proc.connections(kind='inet')
+                        except (psutil.AccessDenied, psutil.NoSuchProcess):
+                            conns = []
                         
                         # Update activity tracking
                         activity = self.process_activity[pid]
@@ -98,8 +112,14 @@ class ExfiltrationDetector:
 
 def detect_exfiltration(duration=60):
     """Main detection function"""
-    detector = ExfiltrationDetector()
-    return detector.monitor_processes(duration)
+    try:
+        detector = ExfiltrationDetector()
+        return detector.monitor_processes(duration)
+    except Exception as e:
+        return {
+            'success': False,
+            'error': f"Detection failed: {str(e)}"
+        }
 
 if __name__ == '__main__':
     import argparse
