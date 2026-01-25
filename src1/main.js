@@ -208,7 +208,8 @@ ipcMain.handle('scan-browser-privacy', async () => {
 ipcMain.handle('forensic-scan', async (_evt, { drive, sectorStart, sectorCount }) => {
   try {
     console.log('[Main] forensic-scan called for drive', drive);
-    const pythonExe = getPythonExecutablePath();
+    // Use system Python for pywin32 scripts (embedded Python can't load pywin32 DLLs)
+    const pythonExe = process.env.PYTHON || 'python';
     const scriptPath = path.join(__dirname, '..', 'forensic_scanner.py');
     const args = [scriptPath, '--drive', drive, '--start', String(sectorStart), '--count', String(sectorCount)];
     const proc = spawn(pythonExe, args);
