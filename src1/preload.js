@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   analyzeFileContent: (filePath, content, snippet) => ipcRenderer.invoke('analyze-file-content', { filePath, content, snippet }),
   generateFileRemarks: (files) => ipcRenderer.invoke('generate-file-remarks', { files }),
   resetChat: () => ipcRenderer.invoke('reset-chat'),
+  scanBrowserPrivacy: () => ipcRenderer.invoke('scan-browser-privacy'),
   onScanProgress: (callback) => {
     const listener = (_event, payload) => callback(payload);
     ipcRenderer.on('scan-progress', listener);

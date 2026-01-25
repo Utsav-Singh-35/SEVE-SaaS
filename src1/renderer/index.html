@@ -8,6 +8,7 @@
     <title>SEVE.AI</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="ai_styles.css">
+    <link rel="stylesheet" href="browser_privacy.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -99,6 +100,10 @@
                 <li class="nav-item" data-section="chat" data-tooltip="Chat">
                     <i data-lucide="bot" class="nav-icon"></i>
                     <span class="nav-text">Chat</span>
+                </li>
+                <li class="nav-item" data-section="browser-privacy" data-tooltip="Browser Privacy">
+                    <i data-lucide="cookie" class="nav-icon"></i>
+                    <span class="nav-text">Browser Privacy</span>
                 </li>
             </ul>
             <div class="sidebar-footer">
@@ -346,6 +351,46 @@ await engine.boot();</code></pre>
                 </div>
                 <div class="placeholder-content">
                     <p>Integrated GPT-4 support for erasure protocols coming soon.</p>
+                </div>
+            </section>
+
+            <!-- Browser Privacy Section -->
+            <section id="browser-privacy" class="content-section" style="display:none;">
+                <div class="section-header">
+                    <h1>Browser <span class="highlight">Privacy</span> Analyzer</h1>
+                    <p>Scan cookies and storage for tracking and sensitive data</p>
+                </div>
+                
+                <div class="browser-privacy-container">
+                    <div class="privacy-actions">
+                        <button id="scanBrowserBtn" class="btn btn-primary">
+                            <i data-lucide="scan"></i> Scan Browser Data
+                        </button>
+                        <button id="clearTrackingBtn" class="btn btn-danger" style="display:none;">
+                            <i data-lucide="trash-2"></i> Clear Tracking Cookies
+                        </button>
+                    </div>
+                    
+                    <div id="privacyStats" class="privacy-stats" style="display:none;">
+                        <div class="stat-card critical">
+                            <div class="stat-value" id="criticalCount">0</div>
+                            <div class="stat-label">Critical Risk</div>
+                        </div>
+                        <div class="stat-card high">
+                            <div class="stat-value" id="highCount">0</div>
+                            <div class="stat-label">High Risk</div>
+                        </div>
+                        <div class="stat-card medium">
+                            <div class="stat-value" id="mediumCount">0</div>
+                            <div class="stat-label">Medium Risk</div>
+                        </div>
+                        <div class="stat-card low">
+                            <div class="stat-value" id="lowCount">0</div>
+                            <div class="stat-label">Low Risk</div>
+                        </div>
+                    </div>
+                    
+                    <div id="cookieResults" class="cookie-results"></div>
                 </div>
             </section>
         </main>
@@ -676,6 +721,70 @@ await engine.boot();</code></pre>
     <script src="script.js"></script>
     <script src="ai_features.js"></script>
     <script>
+        // Browser Privacy Analyzer
+        document.getElementById('scanBrowserBtn')?.addEventListener('click', async function() {
+            this.disabled = true;
+            this.innerHTML = '<i data-lucide="loader-2"></i> Scanning...';
+            lucide.createIcons();
+            
+            try {
+                const result = await window.electronAPI.scanBrowserPrivacy();
+                
+                if (result.success) {
+                    displayPrivacyResults(result);
+                } else {
+                    alert('Scan failed: ' + result.error);
+                }
+            } catch (err) {
+                alert('Error: ' + err.message);
+            } finally {
+                this.disabled = false;
+                this.innerHTML = '<i data-lucide="scan"></i> Scan Browser Data';
+                lucide.createIcons();
+            }
+        });
+        
+        function displayPrivacyResults(result) {
+            // Show stats
+            document.getElementById('privacyStats').style.display = 'grid';
+            document.getElementById('criticalCount').textContent = result.stats.critical;
+            document.getElementById('highCount').textContent = result.stats.high;
+            document.getElementById('mediumCount').textContent = result.stats.medium;
+            document.getElementById('lowCount').textContent = result.stats.low;
+            
+            // Show clear button if tracking cookies found
+            if (result.stats.tracking > 0) {
+                document.getElementById('clearTrackingBtn').style.display = 'inline-flex';
+            }
+            
+            // Display cookies
+            const resultsDiv = document.getElementById('cookieResults');
+            resultsDiv.innerHTML = '<h3>Cookies Found (' + result.cookies.length + ')</h3>';
+            
+            result.cookies.forEach(cookie => {
+                const cookieDiv = document.createElement('div');
+                cookieDiv.className = 'cookie-item risk-' + cookie.risk;
+                cookieDiv.innerHTML = `
+                    <div class="cookie-header">
+                        <strong>${escapeHtml(cookie.domain)}</strong>
+                        <span class="risk-badge ${cookie.risk}">${cookie.risk.toUpperCase()}</span>
+                    </div>
+                    <div class="cookie-details">
+                        <div><strong>Name:</strong> ${escapeHtml(cookie.name)}</div>
+                        <div><strong>Category:</strong> ${cookie.category}</div>
+                        ${cookie.reasons.length > 0 ? '<div><strong>Issues:</strong> ' + cookie.reasons.join(', ') + '</div>' : ''}
+                    </div>
+                `;
+                resultsDiv.appendChild(cookieDiv);
+            });
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
         // Initialize Lucide icons
         if (typeof lucide !== 'undefined' && lucide.createIcons) {
             lucide.createIcons();

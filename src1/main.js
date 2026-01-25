@@ -166,6 +166,44 @@ ipcMain.handle('ai-chat', async (_evt, { message, options }) => {
   }
 });
 
+// IPC handler for browser privacy scan
+ipcMain.handle('scan-browser-privacy', async () => {
+  try {
+    console.log('[Main] scan-browser-privacy called');
+    const pythonExe = getPythonExecutablePath();
+    const scriptPath = path.join(__dirname, '..', 'browser_analyzer.py');
+    const proc = spawn(pythonExe, [scriptPath, '--mock']);
+    
+    let output = '';
+    let errorOutput = '';
+    
+    proc.stdout.on('data', d => output += d.toString());
+    proc.stderr.on('data', d => errorOutput += d.toString());
+    
+    return await new Promise((resolve) => {
+      proc.on('close', (code) => {
+        if (code !== 0) {
+          console.error('[Main] browser_analyzer error:', errorOutput);
+          resolve({ success: false, error: errorOutput || 'Scanner failed' });
+          return;
+        }
+        
+        try {
+          const result = JSON.parse(output);
+          console.log('[Main] browser_analyzer success:', result.stats);
+          resolve(result);
+        } catch (e) {
+          console.error('[Main] browser_analyzer parse error:', e);
+          resolve({ success: false, error: 'Failed to parse results' });
+        }
+      });
+    });
+  } catch (err) {
+    console.error('[Main] scan-browser-privacy error:', err);
+    return { success: false, error: err.message };
+  }
+});
+
 // IPC handler for file content analysis
 ipcMain.handle('analyze-file-content', async (_evt, { filePath, content, snippet }) => {
   try {
