@@ -468,31 +468,73 @@ await engine.boot();</code></pre>
             <section id="malware" class="content-section">
                 <div class="section-header">
                     <h1>Malware <span class="highlight">Detection</span></h1>
-                    <p>Real-time monitoring for self-replicating malware</p>
+                    <p>Real-time monitoring for self-replicating malware and suspicious file activities</p>
                 </div>
                 
                 <div class="malware-container">
-                    <div class="malware-controls">
-                        <div class="control-group">
-                            <label>Monitor Path:</label>
-                            <input type="text" id="malwarePath" value="C:\Temp" style="width: 300px;">
+                    <!-- Configuration Card -->
+                    <div class="malware-config-card">
+                        <div class="malware-config-header">
+                            <i data-lucide="settings"></i>
+                            <h3>Monitor Configuration</h3>
                         </div>
-                        <button id="startMalwareBtn" class="btn btn-primary">
-                            <i data-lucide="play"></i> Start Monitoring
-                        </button>
-                        <button id="stopMalwareBtn" class="btn btn-danger" style="display:none;">
-                            <i data-lucide="stop-circle"></i> Stop Monitoring
-                        </button>
+                        
+                        <div class="malware-controls">
+                            <div class="control-group">
+                                <label>
+                                    <i data-lucide="folder"></i>
+                                    Monitor Path:
+                                </label>
+                                <input type="text" id="malwarePath" class="malware-path-input" value="C:\Temp" placeholder="Enter path to monitor...">
+                            </div>
+                            
+                            <div class="malware-action-buttons">
+                                <button id="startMalwareBtn" class="btn btn-primary">
+                                    <i data-lucide="play"></i> Start Monitoring
+                                </button>
+                                <button id="stopMalwareBtn" class="btn btn-danger" style="display:none;">
+                                    <i data-lucide="stop-circle"></i> Stop Monitoring
+                                </button>
+                            </div>
+                        </div>
                     </div>
                     
-                    <div id="malwareStatus" class="malware-status">
-                        <div class="status-indicator offline">
-                            <div class="status-dot"></div>
-                            <span>Monitoring Inactive</span>
+                    <!-- Status Card -->
+                    <div class="malware-status-card">
+                        <div id="malwareStatus" class="malware-status">
+                            <div class="status-indicator offline">
+                                <div class="status-dot"></div>
+                                <span>Monitoring Inactive</span>
+                            </div>
+                            
+                            <div class="status-details" style="display: none;">
+                                <h4>
+                                    <i data-lucide="info"></i>
+                                    Monitoring Details
+                                </h4>
+                                <p>Real-time monitoring active - detecting suspicious file activities and malware behavior.</p>
+                            </div>
                         </div>
                     </div>
                     
-                    <div id="malwareAlerts" class="malware-alerts"></div>
+                    <!-- Alerts Card -->
+                    <div class="malware-alerts-card">
+                        <div class="malware-alerts-header">
+                            <h4>
+                                <i data-lucide="shield-alert"></i>
+                                Security Alerts
+                            </h4>
+                            <span class="alerts-count" id="alertsCount" style="display: none;">0</span>
+                        </div>
+                        
+                        <div id="malwareAlerts" class="malware-alerts">
+                            <div class="malware-alerts-empty">
+                                <i data-lucide="shield-check"></i>
+                                <h5>No Threats Detected</h5>
+                                <p>Start monitoring to begin real-time malware detection</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -1338,8 +1380,21 @@ await engine.boot();</code></pre>
                 malwareMonitoring = true;
                 document.getElementById('startMalwareBtn').style.display = 'none';
                 document.getElementById('stopMalwareBtn').style.display = 'inline-flex';
-                document.querySelector('.status-indicator').className = 'status-indicator online';
-                document.querySelector('.status-indicator span').textContent = 'Monitoring Active: ' + path;
+                
+                // Target the specific malware status indicator
+                const malwareStatusIndicator = document.querySelector('#malwareStatus .status-indicator');
+                const malwareStatusText = document.querySelector('#malwareStatus .status-indicator span');
+                const statusDetails = document.querySelector('#malwareStatus .status-details');
+                
+                if (malwareStatusIndicator) {
+                    malwareStatusIndicator.className = 'status-indicator online';
+                }
+                if (malwareStatusText) {
+                    malwareStatusText.textContent = 'Monitoring Active: ' + path;
+                }
+                if (statusDetails) {
+                    statusDetails.style.display = 'block';
+                }
                 
                 // Listen for alerts
                 window.electronAPI.onMalwareAlert((alert) => {
@@ -1355,9 +1410,108 @@ await engine.boot();</code></pre>
             malwareMonitoring = false;
             document.getElementById('startMalwareBtn').style.display = 'inline-flex';
             document.getElementById('stopMalwareBtn').style.display = 'none';
-            document.querySelector('.status-indicator').className = 'status-indicator offline';
-            document.querySelector('.status-indicator span').textContent = 'Monitoring Inactive';
+            
+            // Target the specific malware status indicator
+            const malwareStatusIndicator = document.querySelector('#malwareStatus .status-indicator');
+            const malwareStatusText = document.querySelector('#malwareStatus .status-indicator span');
+            const statusDetails = document.querySelector('#malwareStatus .status-details');
+            
+            if (malwareStatusIndicator) {
+                malwareStatusIndicator.className = 'status-indicator offline';
+            }
+            if (malwareStatusText) {
+                malwareStatusText.textContent = 'Monitoring Inactive';
+            }
+            if (statusDetails) {
+                statusDetails.style.display = 'none';
+            }
         });
+        
+        function displayMalwareAlert(alert) {
+            const alertsContainer = document.getElementById('malwareAlerts');
+            const alertsCount = document.getElementById('alertsCount');
+            const emptyState = alertsContainer.querySelector('.malware-alerts-empty');
+            
+            // Remove empty state if it exists
+            if (emptyState) {
+                emptyState.remove();
+            }
+            
+            // Show alerts count
+            if (alertsCount) {
+                const currentCount = parseInt(alertsCount.textContent) || 0;
+                alertsCount.textContent = currentCount + 1;
+                alertsCount.style.display = 'inline-block';
+            }
+            
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `malware-alert severity-${alert.severity || 'high'}`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            
+            alertDiv.innerHTML = `
+                <div class="alert-header">
+                    <h5 class="alert-title">${alert.type || 'Malware Detection'}</h5>
+                    <div class="alert-timestamp">${timestamp}</div>
+                    <span class="severity-badge ${alert.severity || 'high'}">${(alert.severity || 'high').toUpperCase()}</span>
+                </div>
+                <div class="alert-details">
+                    <div><strong>File:</strong> <span class="alert-path">${alert.file || 'Unknown'}</span></div>
+                    <div><strong>Action:</strong> ${alert.action || 'File modification detected'}</div>
+                    <div><strong>Risk:</strong> ${alert.description || 'Suspicious file activity detected'}</div>
+                </div>
+                <div class="alert-actions">
+                    <button class="alert-action-btn primary">
+                        <i data-lucide="eye"></i> Investigate
+                    </button>
+                    <button class="alert-action-btn secondary">
+                        <i data-lucide="x"></i> Dismiss
+                    </button>
+                    <button class="alert-action-btn danger">
+                        <i data-lucide="shield"></i> Quarantine
+                    </button>
+                </div>
+            `;
+            
+            // Add to top of alerts container
+            alertsContainer.insertBefore(alertDiv, alertsContainer.firstChild);
+            
+            // Initialize Lucide icons
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+            
+            // Add dismiss functionality
+            const dismissBtn = alertDiv.querySelector('.alert-action-btn.secondary');
+            if (dismissBtn) {
+                dismissBtn.addEventListener('click', function() {
+                    alertDiv.remove();
+                    
+                    // Update count
+                    if (alertsCount) {
+                        const currentCount = parseInt(alertsCount.textContent) || 0;
+                        const newCount = Math.max(0, currentCount - 1);
+                        alertsCount.textContent = newCount;
+                        if (newCount === 0) {
+                            alertsCount.style.display = 'none';
+                            // Show empty state if no alerts left
+                            if (alertsContainer.children.length === 0) {
+                                alertsContainer.innerHTML = `
+                                    <div class="malware-alerts-empty">
+                                        <i data-lucide="shield-check"></i>
+                                        <h5>No Active Threats</h5>
+                                        <p>All alerts have been addressed</p>
+                                    </div>
+                                `;
+                                if (typeof lucide !== 'undefined') {
+                                    lucide.createIcons();
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
         
         function displayMalwareAlert(alert) {
             const alertsDiv = document.getElementById('malwareAlerts');

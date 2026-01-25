@@ -561,67 +561,322 @@
 
 /* Malware Detection Styles */
 .malware-container {
-    padding: 20px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Monitor Configuration Card */
+.malware-config-card {
+    background: linear-gradient(135deg, rgba(255, 68, 68, 0.08), rgba(255, 68, 68, 0.04));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 68, 68, 0.2);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.malware-config-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.malware-config-header h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.malware-config-header i {
+    width: 24px;
+    height: 24px;
+    color: #ff6666;
 }
 
 .malware-controls {
     display: flex;
-    gap: 15px;
+    gap: 20px;
     align-items: flex-end;
-    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 200px;
+}
+
+.control-group label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.control-group label i {
+    width: 16px;
+    height: 16px;
+    color: #ff6666;
+}
+
+.malware-path-input {
+    padding: 12px 16px;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.2));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-family: var(--font-mono);
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+.malware-path-input:focus {
+    outline: none;
+    border-color: rgba(255, 68, 68, 0.5);
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.3));
+    box-shadow: 0 0 0 3px rgba(255, 68, 68, 0.1);
+}
+
+.malware-path-input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.malware-action-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+/* Status Display */
+.malware-status-card {
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.4));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 }
 
 .malware-status {
-    margin-bottom: 30px;
+    margin: 0;
 }
 
 .status-indicator {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 15px 20px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.05);
+    gap: 16px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
     border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+}
+
+.status-indicator.online {
+    background: linear-gradient(135deg, rgba(76, 175, 80, 0.15), rgba(76, 175, 80, 0.08));
+    border-color: rgba(76, 175, 80, 0.3);
+    box-shadow: 0 4px 20px rgba(76, 175, 80, 0.1);
+}
+
+.status-indicator.offline {
+    background: linear-gradient(135deg, rgba(158, 158, 158, 0.15), rgba(158, 158, 158, 0.08));
+    border-color: rgba(158, 158, 158, 0.3);
 }
 
 .status-dot {
-    width: 12px;
-    height: 12px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
     background: #666;
+    position: relative;
+    flex-shrink: 0;
 }
 
 .status-indicator.online .status-dot {
-    background: #4caf50;
-    animation: pulse 2s infinite;
+    background: linear-gradient(135deg, #4caf50, #66bb6a);
+    box-shadow: 0 0 20px rgba(76, 175, 80, 0.4);
+    animation: statusPulse 2s infinite;
 }
 
 .status-indicator.offline .status-dot {
-    background: #666;
+    background: linear-gradient(135deg, #666, #888);
 }
 
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
+@keyframes statusPulse {
+    0%, 100% { 
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% { 
+        opacity: 0.7;
+        transform: scale(1.1);
+    }
+}
+
+.status-indicator span {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #ffffff;
+    flex: 1;
+    min-width: 0;
+}
+
+.status-indicator.online span {
+    color: #ffffff;
+}
+
+.status-indicator.offline span {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.status-details {
+    margin-top: 16px;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+    border-left: 4px solid #ff6666;
+}
+
+.status-details h4 {
+    margin: 0 0 8px 0;
+    font-size: 0.9rem;
+    color: #ff6666;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-details p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.4;
+}
+
+/* Alerts Section */
+.malware-alerts-card {
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.4));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.malware-alerts-header {
+    padding: 20px 24px;
+    background: linear-gradient(135deg, rgba(255, 68, 68, 0.1), rgba(255, 68, 68, 0.05));
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.malware-alerts-header h4 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.malware-alerts-header i {
+    width: 20px;
+    height: 20px;
+    color: #ff6666;
+}
+
+.alerts-count {
+    background: linear-gradient(135deg, #ff4444, #ff6666);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
 }
 
 .malware-alerts {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    max-height: 400px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 68, 68, 0.3) transparent;
 }
 
-.malware-alert {
-    background: rgba(255, 68, 68, 0.1);
-    border: 1px solid #ff4444;
+.malware-alerts::-webkit-scrollbar {
+    width: 6px;
+}
+
+.malware-alerts::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.malware-alerts::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(255, 68, 68, 0.3), rgba(255, 68, 68, 0.1));
+    border-radius: 3px;
+}
+
+.malware-alerts-empty {
+    padding: 40px 24px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.malware-alerts-empty i {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+    color: rgba(255, 68, 68, 0.3);
+}
+
+.malware-alerts-empty h5 {
+    margin: 0 0 8px 0;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.malware-alerts-empty p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+..malware-alert {
+    background: linear-gradient(135deg, rgba(255, 68, 68, 0.12), rgba(255, 68, 68, 0.06));
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 68, 68, 0.3);
     border-left: 4px solid #ff4444;
-    border-radius: 8px;
-    padding: 15px;
-    animation: slideIn 0.3s ease;
+    border-radius: 0;
+    padding: 20px 24px;
+    animation: alertSlideIn 0.4s ease;
+    transition: all 0.3s ease;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-@keyframes slideIn {
+.malware-alert:last-child {
+    border-bottom: none;
+}
+
+.malware-alert:hover {
+    background: linear-gradient(135deg, rgba(255, 68, 68, 0.18), rgba(255, 68, 68, 0.08));
+    border-color: rgba(255, 68, 68, 0.4);
+}
+
+@keyframes alertSlideIn {
     from {
         transform: translateX(-20px);
         opacity: 0;
@@ -632,63 +887,230 @@
     }
 }
 
+.malware-alert.severity-critical {
+    border-left-color: #d32f2f;
+    background: linear-gradient(135deg, rgba(211, 47, 47, 0.2), rgba(211, 47, 47, 0.1));
+    border-color: rgba(211, 47, 47, 0.4);
+}
+
 .malware-alert.severity-high {
-    border-color: #ff4444;
-    background: rgba(255, 68, 68, 0.15);
+    border-left-color: #ff4444;
+    background: linear-gradient(135deg, rgba(255, 68, 68, 0.15), rgba(255, 68, 68, 0.08));
+    border-color: rgba(255, 68, 68, 0.3);
 }
 
 .malware-alert.severity-medium {
-    border-color: #ff9800;
-    background: rgba(255, 152, 0, 0.1);
+    border-left-color: #ff9800;
+    background: linear-gradient(135deg, rgba(255, 152, 0, 0.12), rgba(255, 152, 0, 0.06));
+    border-color: rgba(255, 152, 0, 0.3);
 }
 
 .alert-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     margin-bottom: 12px;
+    gap: 16px;
+}
+
+.alert-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+    flex: 1;
+}
+
+.alert-timestamp {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.6);
+    font-family: var(--font-mono);
+    white-space: nowrap;
 }
 
 .severity-badge {
-    padding: 4px 12px;
+    padding: 6px 12px;
     border-radius: 12px;
-    font-size: 11px;
+    font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .severity-badge.critical {
-    background: #d32f2f;
+    background: linear-gradient(135deg, #d32f2f, #f44336);
     color: white;
 }
 
 .severity-badge.high {
-    background: #ff4444;
+    background: linear-gradient(135deg, #ff4444, #ff6666);
     color: white;
 }
 
 .severity-badge.medium {
-    background: #ff9800;
+    background: linear-gradient(135deg, #ff9800, #ffb74d);
     color: white;
 }
 
 .severity-badge.low {
-    background: #4caf50;
+    background: linear-gradient(135deg, #4caf50, #66bb6a);
     color: white;
 }
 
 .alert-details {
-    font-size: 14px;
+    font-size: 0.9rem;
     line-height: 1.6;
+    color: rgba(255, 255, 255, 0.9);
 }
 
 .alert-details div {
-    margin-bottom: 5px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
 }
 
-.malware-alert.severity-critical {
-    border-color: #d32f2f;
-    background: rgba(211, 47, 47, 0.2);
+.alert-details div:last-child {
+    margin-bottom: 0;
+}
+
+.alert-details strong {
+    color: #ffffff;
+    font-weight: 600;
+    min-width: 80px;
+}
+
+.alert-details .alert-path {
+    font-family: var(--font-mono);
+    background: rgba(0, 0, 0, 0.3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    word-break: break-all;
+}
+
+.alert-actions {
+    margin-top: 16px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.alert-action-btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.3s ease;
+}
+
+.alert-action-btn i {
+    width: 14px;
+    height: 14px;
+}
+
+.alert-action-btn.primary {
+    background: linear-gradient(135deg, #4a9eff, #6bb6ff);
+    color: white;
+}
+
+.alert-action-btn.primary:hover {
+    background: linear-gradient(135deg, #3a8eef, #5ba6ef);
+    transform: translateY(-1px);
+}
+
+.alert-action-btn.secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.alert-action-btn.secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.alert-action-btn.danger {
+    background: linear-gradient(135deg, #ff4444, #ff6666);
+    color: white;
+}
+
+.alert-action-btn.danger:hover {
+    background: linear-gradient(135deg, #ee3333, #ff5555);
+    transform: translateY(-1px);
+}
+
+/* Responsive Design for Malware Detection */
+@media (max-width: 768px) {
+    .malware-controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+    }
+    
+    .control-group {
+        min-width: auto;
+    }
+    
+    .malware-action-buttons {
+        justify-content: center;
+    }
+    
+    .malware-config-card,
+    .malware-status-card,
+    .malware-alerts-card {
+        padding: 20px;
+    }
+    
+    .alert-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    
+    .alert-actions {
+        flex-direction: column;
+    }
+    
+    .alert-action-btn {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .malware-config-card,
+    .malware-status-card,
+    .malware-alerts-card {
+        padding: 16px;
+    }
+    
+    .malware-config-header h3 {
+        font-size: 1.1rem;
+    }
+    
+    .malware-alerts-header h4 {
+        font-size: 1rem;
+    }
+    
+    .malware-path-input {
+        font-size: 0.85rem;
+        padding: 10px 14px;
+    }
+    
+    .status-indicator {
+        padding: 14px 16px;
+    }
+    
+    .malware-alert {
+        padding: 16px 20px;
+    }
+}
 }
 
 /* Forensic Results Styling */
