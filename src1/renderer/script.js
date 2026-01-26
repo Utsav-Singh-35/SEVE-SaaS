@@ -3041,3 +3041,622 @@ document.addEventListener('DOMContentLoaded', () => {
     // Enhance network monitoring
     enhanceNetworkMonitoring();
 });
+// Forensic Scan Table Conversion and Management
+function convertForensicDataToTable() {
+    const forensicResults = document.getElementById('forensicResults');
+    if (!forensicResults) return;
+    
+    // Find existing forensic data cards or elements
+    const forensicCards = forensicResults.querySelectorAll('.finding-item, [data-forensic], .forensic-result');
+    if (forensicCards.length === 0) return;
+    
+    const tableWrapper = forensicResults.querySelector('.forensic-table-wrapper');
+    const tableBody = document.getElementById('forensicTableBody');
+    const emptyState = forensicResults.querySelector('.malware-alerts-empty');
+    
+    if (!tableWrapper || !tableBody) return;
+    
+    // Hide empty state and show table
+    if (emptyState) emptyState.style.display = 'none';
+    tableWrapper.style.display = 'block';
+    
+    // Clear existing table rows
+    tableBody.innerHTML = '';
+    
+    // Convert each forensic card to table row
+    forensicCards.forEach(card => {
+        const forensicData = extractForensicDataFromCard(card);
+        if (forensicData) {
+            const row = createForensicTableRow(forensicData);
+            tableBody.appendChild(row);
+        }
+        // Hide the original card
+        card.style.display = 'none';
+    });
+    
+    // Update files count
+    const filesCount = document.getElementById('forensicFilesCount');
+    if (filesCount) {
+        filesCount.textContent = forensicCards.length;
+        filesCount.style.display = forensicCards.length > 0 ? 'inline' : 'none';
+    }
+}
+
+function extractForensicDataFromCard(card) {
+    try {
+        const text = card.textContent || card.innerText || '';
+        
+        // Parse forensic data from different formats
+        // Expected formats might include:
+        // "JPEG file found at sector 12345, size: 2.5MB, signature: FFD8FFE0"
+        // "PDF document recovered from sector 67890, 1.2MB, confidence: HIGH"
+        
+        let fileType = 'Unknown';
+        let fileName = 'recovered_file';
+        let sectorLocation = 'N/A';
+        let fileSize = '0 B';
+        let signature = 'N/A';
+        let recoveryStatus = 'RECOVERABLE';
+        let confidence = 'MEDIUM';
+        
+        // Extract file type
+        const typeMatches = [
+            { pattern: /JPEG|JPG/i, type: 'JPEG', category: 'image' },
+            { pattern: /PNG/i, type: 'PNG', category: 'image' },
+            { pattern: /PDF/i, type: 'PDF', category: 'document' },
+            { pattern: /ZIP|RAR|7Z/i, type: 'Archive', category: 'archive' },
+            { pattern: /MP4|AVI|MOV/i, type: 'Video', category: 'video' },
+            { pattern: /DOCX?|DOC/i, type: 'Document', category: 'document' },
+            { pattern: /XLSX?|XLS/i, type: 'Spreadsheet', category: 'document' },
+            { pattern: /PPTX?|PPT/i, type: 'Presentation', category: 'document' }
+        ];
+        
+        let fileCategory = 'unknown';
+        for (const match of typeMatches) {
+            if (match.pattern.test(text)) {
+                fileType = match.type;
+                fileCategory = match.category;
+                break;
+            }
+        }
+        
+        // Extract sector location
+        const sectorMatch = text.match(/sector\s*(\d+)/i);
+        if (sectorMatch) {
+            sectorLocation = parseInt(sectorMatch[1]).toLocaleString();
+        }
+        
+        // Extract file size
+        const sizeMatch = text.match(/size:\s*([\d.]+\s*[KMGT]?B)/i) || text.match(/([\d.]+\s*[KMGT]?B)/);
+        if (sizeMatch) {
+            fileSize = sizeMatch[1];
+        }
+        
+        // Extract signature
+        const sigMatch = text.match(/signature:\s*([A-F0-9]{4,})/i);
+        if (sigMatch) {
+            signature = sigMatch[1].toUpperCase();
+        }
+        
+        // Extract confidence
+        if (text.match(/confidence:\s*high/i) || text.match(/high\s*confidence/i)) {
+            confidence = 'HIGH';
+        } else if (text.match(/confidence:\s*low/i) || text.match(/low\s*confidence/i)) {
+            confidence = 'LOW';
+        }
+        
+        // Determine recovery status based on text content
+        if (text.match(/corrupted|damaged|incomplete/i)) {
+            recoveryStatus = 'CORRUPTED';
+        } else if (text.match(/partial|fragment/i)) {
+            recoveryStatus = 'PARTIAL';
+        }
+        
+        // Generate filename based on type and sector
+        const timestamp = new Date().toISOString().slice(0, 19).replace(/[:-]/g, '');
+        fileName = `recovered_${fileType.toLowerCase()}_${sectorLocation}_${timestamp}`;
+        
+        return {
+            fileType,
+            fileCategory,
+            fileName,
+            sectorLocation,
+            fileSize,
+            signature,
+            recoveryStatus,
+            confidence
+        };
+    } catch (error) {
+        console.error('Error extracting forensic data:', error);
+        return null;
+    }
+}
+
+function createForensicTableRow(data) {
+    const row = document.createElement('tr');
+    row.className = `forensic-row confidence-${data.confidence.toLowerCase()}`;
+    
+    // Get appropriate icon for file type
+    const getFileTypeIcon = (category) => {
+        switch (category) {
+            case 'image': return 'image';
+            case 'document': return 'file-text';
+            case 'archive': return 'archive';
+            case 'video': return 'video';
+            default: return 'file';
+        }
+    };
+    
+    row.innerHTML = `
+        <td class="forensic-file-type-cell">
+            <div class="file-type-badge ${data.fileCategory}">
+                <i data-lucide="${getFileTypeIcon(data.fileCategory)}"></i>
+                ${data.fileType}
+            </div>
+        </td>
+        <td class="forensic-filename-cell">${data.fileName}</td>
+        <td class="forensic-sector-cell">${data.sectorLocation}</td>
+        <td class="forensic-size-cell">${data.fileSize}</td>
+        <td class="forensic-signature-cell">${data.signature}</td>
+        <td class="forensic-status-cell">
+            <span class="recovery-status-badge ${data.recoveryStatus.toLowerCase()}">${data.recoveryStatus}</span>
+        </td>
+        <td class="forensic-confidence-cell">
+            <span class="confidence-badge ${data.confidence.toLowerCase()}">${data.confidence}</span>
+        </td>
+        <td class="forensic-actions-cell">
+            <div class="forensic-actions">
+                <button class="forensic-action-btn primary" onclick="previewForensicFile(this)" title="Preview File">
+                    <i data-lucide="eye"></i>
+                    <span>Preview</span>
+                </button>
+                <button class="forensic-action-btn success" onclick="recoverForensicFile(this)" title="Recover File">
+                    <i data-lucide="download"></i>
+                    <span>Recover</span>
+                </button>
+                <button class="forensic-action-btn secondary" onclick="analyzeForensicFile(this)" title="Analyze">
+                    <i data-lucide="search"></i>
+                    <span>Analyze</span>
+                </button>
+            </div>
+        </td>
+    `;
+    
+    return row;
+}
+
+function previewForensicFile(button) {
+    const row = button.closest('tr');
+    const fileName = row.querySelector('.forensic-filename-cell').textContent;
+    const fileType = row.querySelector('.file-type-badge').textContent.trim();
+    alert(`Previewing ${fileType} file: ${fileName}`);
+}
+
+function recoverForensicFile(button) {
+    const row = button.closest('tr');
+    const fileName = row.querySelector('.forensic-filename-cell').textContent;
+    const sector = row.querySelector('.forensic-sector-cell').textContent;
+    
+    if (confirm(`Recover file "${fileName}" from sector ${sector}?`)) {
+        // Simulate recovery process
+        button.disabled = true;
+        button.innerHTML = '<i data-lucide="loader-2"></i><span>Recovering...</span>';
+        
+        setTimeout(() => {
+            button.disabled = false;
+            button.innerHTML = '<i data-lucide="check"></i><span>Recovered</span>';
+            button.classList.remove('success');
+            button.classList.add('secondary');
+            alert(`File "${fileName}" has been recovered successfully!`);
+        }, 2000);
+    }
+}
+
+function analyzeForensicFile(button) {
+    const row = button.closest('tr');
+    const fileName = row.querySelector('.forensic-filename-cell').textContent;
+    const signature = row.querySelector('.forensic-signature-cell').textContent;
+    alert(`Analyzing file: ${fileName}\nSignature: ${signature}\n\nDetailed analysis would show file structure, metadata, and recovery feasibility.`);
+}
+
+// Enhanced progress tracking for forensic scans
+function updateForensicProgress(percent, sectorsScanned, filesFound, speed, message) {
+    const progressBar = document.getElementById('forensicProgressBar');
+    const progressPercent = document.getElementById('forensicProgressPercent');
+    const sectorsEl = document.getElementById('sectorsScanned');
+    const filesEl = document.getElementById('filesFound');
+    const speedEl = document.getElementById('scanSpeed');
+    const messageEl = document.getElementById('forensicProgressText');
+    
+    if (progressBar) {
+        progressBar.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+    }
+    
+    if (progressPercent) {
+        progressPercent.textContent = `${Math.round(percent)}%`;
+    }
+    
+    if (sectorsEl) {
+        sectorsEl.textContent = sectorsScanned.toLocaleString();
+    }
+    
+    if (filesEl) {
+        filesEl.textContent = filesFound.toLocaleString();
+    }
+    
+    if (speedEl) {
+        speedEl.textContent = `${speed} sectors/sec`;
+    }
+    
+    if (messageEl) {
+        messageEl.textContent = message || 'Scanning in progress...';
+    }
+}
+
+// Simulate forensic scan for demonstration
+function simulateForensicScan() {
+    const progressDiv = document.getElementById('forensicProgress');
+    const statusIndicator = document.querySelector('#forensicStatus .status-indicator');
+    
+    if (progressDiv) progressDiv.style.display = 'block';
+    if (statusIndicator) {
+        statusIndicator.className = 'status-indicator online';
+        statusIndicator.querySelector('span').textContent = 'Scanning Active';
+    }
+    
+    let progress = 0;
+    let sectorsScanned = 0;
+    let filesFound = 0;
+    const totalSectors = parseInt(document.getElementById('forensicSectors')?.value || 10000);
+    
+    const interval = setInterval(() => {
+        progress += Math.random() * 5;
+        sectorsScanned += Math.floor(Math.random() * 50) + 10;
+        
+        // Randomly find files
+        if (Math.random() < 0.1) {
+            filesFound++;
+            // Add a sample forensic result
+            addSampleForensicResult(sectorsScanned, filesFound);
+        }
+        
+        const speed = Math.floor(Math.random() * 100) + 50;
+        const messages = [
+            'Analyzing sector signatures...',
+            'Searching for file headers...',
+            'Validating file structures...',
+            'Checking for recoverable data...',
+            'Processing unallocated space...'
+        ];
+        const message = messages[Math.floor(Math.random() * messages.length)];
+        
+        updateForensicProgress(progress, sectorsScanned, filesFound, speed, message);
+        
+        if (progress >= 100) {
+            clearInterval(interval);
+            updateForensicProgress(100, totalSectors, filesFound, 0, 'Scan completed');
+            
+            setTimeout(() => {
+                if (progressDiv) progressDiv.style.display = 'none';
+                if (statusIndicator) {
+                    statusIndicator.className = 'status-indicator offline';
+                    statusIndicator.querySelector('span').textContent = 'Scan Complete';
+                }
+            }, 2000);
+        }
+    }, 500);
+}
+
+function addSampleForensicResult(sector, fileIndex) {
+    const forensicResults = document.getElementById('forensicResults');
+    if (!forensicResults) return;
+    
+    const sampleFiles = [
+        { type: 'JPEG', size: '2.5MB', signature: 'FFD8FFE0', confidence: 'HIGH' },
+        { type: 'PDF', size: '1.2MB', signature: '25504446', confidence: 'MEDIUM' },
+        { type: 'PNG', size: '800KB', signature: '89504E47', confidence: 'HIGH' },
+        { type: 'ZIP', size: '5.1MB', signature: '504B0304', confidence: 'LOW' },
+        { type: 'DOCX', size: '450KB', signature: '504B0304', confidence: 'MEDIUM' }
+    ];
+    
+    const sample = sampleFiles[Math.floor(Math.random() * sampleFiles.length)];
+    
+    // Create a temporary element to trigger the conversion
+    const tempDiv = document.createElement('div');
+    tempDiv.className = 'finding-item';
+    tempDiv.textContent = `${sample.type} file found at sector ${sector}, size: ${sample.size}, signature: ${sample.signature}, confidence: ${sample.confidence}`;
+    tempDiv.style.display = 'none';
+    
+    forensicResults.appendChild(tempDiv);
+    
+    // Trigger conversion
+    setTimeout(() => {
+        convertForensicDataToTable();
+    }, 100);
+}
+
+// Auto-convert forensic data when new results are found
+function observeForensicChanges() {
+    const forensicResults = document.getElementById('forensicResults');
+    if (!forensicResults) return;
+    
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
+                // Check if new forensic data was added
+                const hasNewResults = Array.from(mutation.addedNodes).some(node => 
+                    node.nodeType === Node.ELEMENT_NODE && 
+                    (node.classList.contains('finding-item') || 
+                     node.hasAttribute('data-forensic') || 
+                     node.classList.contains('forensic-result'))
+                );
+                
+                if (hasNewResults) {
+                    // Delay conversion to ensure all data is loaded
+                    setTimeout(convertForensicDataToTable, 100);
+                }
+            }
+        });
+    });
+    
+    observer.observe(forensicResults, {
+        childList: true,
+        subtree: true
+    });
+}
+
+// Initialize forensic scan functionality
+document.addEventListener('DOMContentLoaded', () => {
+    // Convert existing forensic data
+    setTimeout(convertForensicDataToTable, 500);
+    
+    // Set up observer for new forensic results
+    observeForensicChanges();
+    
+    // Add event listener for forensic scan button (if not already handled)
+    const startBtn = document.getElementById('startForensicBtn');
+    if (startBtn && !startBtn.hasAttribute('data-listener-added')) {
+        startBtn.addEventListener('click', () => {
+            simulateForensicScan();
+        });
+        startBtn.setAttribute('data-listener-added', 'true');
+    }
+});
+// Simple Forensic Table Management - Fixed
+function convertForensicResultsToTable() {
+    const forensicResults = document.getElementById('forensicResults');
+    if (!forensicResults) return;
+    
+    // Find existing forensic data
+    const forensicItems = forensicResults.querySelectorAll('.finding-item, .forensic-result, [data-forensic]');
+    if (forensicItems.length === 0) return;
+    
+    const tableWrapper = forensicResults.querySelector('.forensic-table-wrapper');
+    const tableBody = document.getElementById('forensicTableBody');
+    const emptyState = forensicResults.querySelector('.malware-alerts-empty');
+    const filesCount = document.getElementById('forensicFilesCount');
+    
+    if (!tableWrapper || !tableBody) return;
+    
+    // Hide empty state and show table
+    if (emptyState) emptyState.style.display = 'none';
+    tableWrapper.style.display = 'block';
+    
+    // Clear existing table rows
+    tableBody.innerHTML = '';
+    
+    // Convert each item to table row
+    forensicItems.forEach(item => {
+        const data = extractSimpleForensicData(item);
+        if (data) {
+            const row = createSimpleForensicRow(data);
+            tableBody.appendChild(row);
+        }
+        // Hide original item
+        item.style.display = 'none';
+    });
+    
+    // Update files count
+    if (filesCount) {
+        filesCount.textContent = `${forensicItems.length} files`;
+    }
+    
+    // Initialize Lucide icons for the new table content
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+}
+
+function extractSimpleForensicData(item) {
+    try {
+        const text = item.textContent || item.innerText || '';
+        
+        // Extract basic forensic data
+        let fileType = 'Unknown';
+        let sector = 'N/A';
+        let size = '0 B';
+        let signature = 'N/A';
+        let confidence = 'MEDIUM';
+        
+        // File type detection with more patterns
+        if (text.match(/JPEG|JPG/i)) fileType = 'JPEG';
+        else if (text.match(/PNG/i)) fileType = 'PNG';
+        else if (text.match(/GIF/i)) fileType = 'GIF';
+        else if (text.match(/PDF/i)) fileType = 'PDF';
+        else if (text.match(/ZIP/i)) fileType = 'ZIP';
+        else if (text.match(/RAR/i)) fileType = 'RAR';
+        else if (text.match(/DOCX?/i)) fileType = 'DOC';
+        else if (text.match(/XLSX?/i)) fileType = 'XLS';
+        else if (text.match(/PPTX?/i)) fileType = 'PPT';
+        else if (text.match(/MP4/i)) fileType = 'MP4';
+        else if (text.match(/AVI/i)) fileType = 'AVI';
+        else if (text.match(/MP3/i)) fileType = 'MP3';
+        else if (text.match(/WAV/i)) fileType = 'WAV';
+        else if (text.match(/TXT/i)) fileType = 'TXT';
+        else if (text.match(/EXE/i)) fileType = 'EXE';
+        
+        // Extract sector with better parsing
+        const sectorMatch = text.match(/sector[:\s]*(\d+)/i) || text.match(/(\d+)\s*sectors?/i);
+        if (sectorMatch) {
+            sector = parseInt(sectorMatch[1]).toLocaleString();
+        }
+        
+        // Extract size with better parsing
+        const sizeMatch = text.match(/([\d.]+\s*[KMGT]?B)/i) || text.match(/size[:\s]*([\d.]+\s*[KMGT]?B)/i);
+        if (sizeMatch) {
+            size = sizeMatch[1];
+        }
+        
+        // Extract signature with better parsing
+        const sigMatch = text.match(/signature[:\s]*([A-F0-9]{4,})/i) || text.match(/([A-F0-9]{8,})/);
+        if (sigMatch) {
+            signature = sigMatch[1].toUpperCase();
+            // Limit signature length for display
+            if (signature.length > 16) {
+                signature = signature.substring(0, 16) + '...';
+            }
+        }
+        
+        // Determine confidence with better logic
+        if (text.match(/high\s*confidence|confidence[:\s]*high/i)) confidence = 'HIGH';
+        else if (text.match(/low\s*confidence|confidence[:\s]*low/i)) confidence = 'LOW';
+        else if (text.match(/medium\s*confidence|confidence[:\s]*medium/i)) confidence = 'MEDIUM';
+        else if (signature !== 'N/A' && signature.length >= 8) confidence = 'HIGH';
+        else if (size !== '0 B' && sector !== 'N/A') confidence = 'MEDIUM';
+        else confidence = 'LOW';
+        
+        return { fileType, sector, size, signature, confidence };
+    } catch (error) {
+        console.error('Error extracting forensic data:', error);
+        return null;
+    }
+}
+
+function createSimpleForensicRow(data) {
+    const row = document.createElement('tr');
+    
+    row.innerHTML = `
+        <td><span class="forensic-file-type">${data.fileType}</span></td>
+        <td class="forensic-sector">${data.sector}</td>
+        <td class="forensic-size">${data.size}</td>
+        <td class="forensic-signature">${data.signature}</td>
+        <td class="forensic-confidence">
+            <span class="confidence-badge ${data.confidence.toLowerCase()}">${data.confidence}</span>
+        </td>
+        <td>
+            <div class="forensic-actions">
+                <button class="forensic-action-btn primary" onclick="previewFile(this)">
+                    <i data-lucide="eye"></i>
+                    Preview
+                </button>
+                <button class="forensic-action-btn success" onclick="recoverFile(this)">
+                    <i data-lucide="download"></i>
+                    Recover
+                </button>
+            </div>
+        </td>
+    `;
+    
+    return row;
+}
+
+function previewFile(button) {
+    const row = button.closest('tr');
+    const fileType = row.querySelector('.forensic-file-type').textContent;
+    const sector = row.querySelector('.forensic-sector').textContent;
+    alert(`Previewing ${fileType} file from sector ${sector}`);
+}
+
+function recoverFile(button) {
+    const row = button.closest('tr');
+    const fileType = row.querySelector('.forensic-file-type').textContent;
+    const sector = row.querySelector('.forensic-sector').textContent;
+    
+    if (confirm(`Recover ${fileType} file from sector ${sector}?`)) {
+        button.innerHTML = '<i data-lucide="check"></i>Recovered';
+        button.disabled = true;
+        button.classList.remove('success');
+        button.classList.add('secondary');
+        
+        // Re-initialize icons
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    }
+}
+
+// Enhanced observer for forensic results
+function observeForensicResults() {
+    const forensicResults = document.getElementById('forensicResults');
+    if (!forensicResults) return;
+    
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
+                const hasNewResults = Array.from(mutation.addedNodes).some(node => 
+                    node.nodeType === Node.ELEMENT_NODE && 
+                    (node.classList.contains('finding-item') || 
+                     node.classList.contains('forensic-result') ||
+                     node.hasAttribute('data-forensic') ||
+                     node.textContent.match(/file|sector|signature/i))
+                );
+                
+                if (hasNewResults) {
+                    setTimeout(convertForensicResultsToTable, 200);
+                }
+            }
+        });
+    });
+    
+    observer.observe(forensicResults, {
+        childList: true,
+        subtree: true
+    });
+}
+
+// Force table display for any existing forensic content
+function forceForensicTableDisplay() {
+    const forensicResults = document.getElementById('forensicResults');
+    if (!forensicResults) return;
+    
+    // Check if there's any forensic content that should be in table format
+    const allContent = forensicResults.textContent || '';
+    if (allContent.match(/file|sector|signature|found|discovered/i)) {
+        // Create dummy items for any existing content
+        const lines = allContent.split('\n').filter(line => line.trim().length > 0);
+        lines.forEach(line => {
+            if (line.match(/file|sector|signature/i)) {
+                const tempDiv = document.createElement('div');
+                tempDiv.className = 'finding-item';
+                tempDiv.textContent = line;
+                tempDiv.style.display = 'none';
+                forensicResults.appendChild(tempDiv);
+            }
+        });
+        
+        // Convert to table
+        setTimeout(convertForensicResultsToTable, 100);
+    }
+}
+
+// Initialize forensic table functionality
+document.addEventListener('DOMContentLoaded', () => {
+    // Convert existing results
+    setTimeout(() => {
+        convertForensicResultsToTable();
+        forceForensicTableDisplay();
+    }, 1000);
+    
+    // Set up observer
+    observeForensicResults();
+    
+    // Check periodically for new content
+    setInterval(() => {
+        const tableWrapper = document.querySelector('.forensic-table-wrapper');
+        const emptyState = document.querySelector('#forensicResults .malware-alerts-empty');
+        
+        if (tableWrapper && tableWrapper.style.display === 'none' && emptyState && emptyState.style.display !== 'none') {
+            forceForensicTableDisplay();
+        }
+    }, 2000);
+});

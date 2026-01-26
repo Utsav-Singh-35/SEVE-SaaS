@@ -2736,3 +2736,338 @@
         height: 28px;
     }
 }
+/* Simple Forensic Table Styles - Fixed */
+.forensic-table-wrapper {
+    max-height: 500px;
+    overflow-y: auto;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 68, 68, 0.3) transparent;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.4));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    margin-top: 20px;
+}
+
+.forensic-table-wrapper::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.forensic-table-wrapper::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.forensic-table-wrapper::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(255, 68, 68, 0.3), rgba(255, 68, 68, 0.1));
+    border-radius: 3px;
+}
+
+.forensic-table {
+    width: 100%;
+    min-width: 800px;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    table-layout: fixed;
+}
+
+.forensic-table thead {
+    background: linear-gradient(135deg, rgba(255, 68, 68, 0.15), rgba(255, 68, 68, 0.08));
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.forensic-table th {
+    padding: 16px 12px;
+    text-align: left;
+    font-weight: 700;
+    color: #ffffff;
+    border-bottom: 2px solid rgba(255, 68, 68, 0.4);
+    border-right: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    background: rgba(0, 0, 0, 0.3);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.forensic-table th:nth-child(1) { width: 15%; } /* File Type */
+.forensic-table th:nth-child(2) { width: 15%; } /* Sector */
+.forensic-table th:nth-child(3) { width: 12%; } /* Size */
+.forensic-table th:nth-child(4) { width: 20%; } /* Signature */
+.forensic-table th:nth-child(5) { width: 13%; } /* Confidence */
+.forensic-table th:nth-child(6) { width: 25%; } /* Actions */
+
+.forensic-table th:last-child {
+    border-right: none;
+}
+
+.forensic-table td {
+    padding: 16px 12px;
+    vertical-align: middle;
+    color: rgba(255, 255, 255, 0.95);
+    line-height: 1.4;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(0, 0, 0, 0.2);
+    word-wrap: break-word;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.forensic-table td:last-child {
+    border-right: none;
+}
+
+.forensic-table tbody tr {
+    transition: all 0.3s ease;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.forensic-table tbody tr:hover {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.06));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+.forensic-table tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.forensic-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.forensic-file-type {
+    font-weight: 700;
+    color: #ff6666;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    background: rgba(255, 68, 68, 0.15);
+    border: 1px solid rgba(255, 68, 68, 0.3);
+    padding: 4px 8px;
+    border-radius: 6px;
+    display: inline-block;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.forensic-sector {
+    font-family: var(--font-mono);
+    color: #ffffff;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.forensic-size {
+    text-align: center;
+    font-weight: 700;
+    color: #ffffff;
+    font-size: 0.85rem;
+}
+
+.forensic-signature {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(0, 0, 0, 0.3);
+    padding: 4px 8px;
+    border-radius: 4px;
+    word-break: break-all;
+    line-height: 1.2;
+}
+
+.forensic-confidence {
+    text-align: center;
+}
+
+.confidence-badge {
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    display: inline-block;
+}
+
+.confidence-badge.high {
+    background: linear-gradient(135deg, #4caf50, #66bb6a);
+    color: white;
+    box-shadow: 0 2px 8px rgba(76, 175, 80, 0.4);
+}
+
+.confidence-badge.medium {
+    background: linear-gradient(135deg, #ff9800, #ffb74d);
+    color: white;
+    box-shadow: 0 2px 8px rgba(255, 152, 0, 0.4);
+}
+
+.confidence-badge.low {
+    background: linear-gradient(135deg, #ff4444, #ff6666);
+    color: white;
+    box-shadow: 0 2px 8px rgba(255, 68, 68, 0.4);
+}
+
+.forensic-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.forensic-action-btn {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 80px;
+    justify-content: center;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.forensic-action-btn i {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+.forensic-action-btn.primary {
+    background: linear-gradient(135deg, #4a9eff, #6bb6ff);
+    color: white;
+    box-shadow: 0 2px 8px rgba(74, 158, 255, 0.3);
+}
+
+.forensic-action-btn.primary:hover {
+    background: linear-gradient(135deg, #3a8eef, #5ba6ef);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(74, 158, 255, 0.4);
+}
+
+.forensic-action-btn.success {
+    background: linear-gradient(135deg, #4caf50, #66bb6a);
+    color: white;
+    box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+}
+
+.forensic-action-btn.success:hover {
+    background: linear-gradient(135deg, #45a049, #5cb85c);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+}
+
+.forensic-action-btn.secondary {
+    background: rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.forensic-action-btn.secondary:hover {
+    background: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-1px);
+}
+
+/* Table Header with Icon and Count */
+.forensic-table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    background: linear-gradient(135deg, rgba(255, 68, 68, 0.15), rgba(255, 68, 68, 0.08));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px 12px 0 0;
+}
+
+.forensic-table-header h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.forensic-table-header i {
+    width: 24px;
+    height: 24px;
+    color: #ff6666;
+}
+
+.forensic-files-count {
+    background: linear-gradient(135deg, #ff4444, #ff6666);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(255, 68, 68, 0.4);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .forensic-table {
+        min-width: 700px;
+        font-size: 0.8rem;
+    }
+    
+    .forensic-table th,
+    .forensic-table td {
+        padding: 12px 8px;
+    }
+    
+    .forensic-table th {
+        font-size: 0.75rem;
+    }
+    
+    .forensic-action-btn {
+        padding: 6px 10px;
+        font-size: 0.7rem;
+        min-width: 70px;
+    }
+}
+
+@media (max-width: 480px) {
+    .forensic-table {
+        min-width: 600px;
+        font-size: 0.75rem;
+    }
+    
+    .forensic-table th,
+    .forensic-table td {
+        padding: 10px 6px;
+    }
+    
+    .forensic-action-btn {
+        padding: 4px 8px;
+        font-size: 0.65rem;
+        min-width: 60px;
+    }
+    
+    .forensic-table-header {
+        padding: 16px 20px;
+    }
+    
+    .forensic-table-header h3 {
+        font-size: 1.1rem;
+    }
+}

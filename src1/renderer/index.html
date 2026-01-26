@@ -734,17 +734,22 @@
                                 <p>Start a forensic scan to recover deleted files from unallocated disk space</p>
                             </div>
                             
-                            <!-- Table structure for forensic results -->
+                            <!-- Table structure for discovered files -->
                             <div class="forensic-table-wrapper" style="display: none;">
+                                <div class="forensic-table-header">
+                                    <h3>
+                                        <i data-lucide="file-search"></i>
+                                        Discovered Files
+                                    </h3>
+                                    <span class="forensic-files-count" id="forensicFilesCount">0 files</span>
+                                </div>
                                 <table class="forensic-table">
                                     <thead>
                                         <tr>
                                             <th>File Type</th>
-                                            <th>File Name</th>
-                                            <th>Sector Location</th>
-                                            <th>File Size</th>
+                                            <th>Sector</th>
+                                            <th>Size</th>
                                             <th>Signature</th>
-                                            <th>Recovery Status</th>
                                             <th>Confidence</th>
                                             <th>Actions</th>
                                         </tr>
