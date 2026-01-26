@@ -671,11 +671,39 @@
                                 <span>Scan Inactive</span>
                             </div>
                             
-                            <div id="forensicProgress" class="forensic-progress" style="display:none;">
-                                <div class="progress-bar">
-                                    <div class="progress-fill" id="forensicProgressBar"></div>
+                            <div id="forensicProgress" class="forensic-progress-enhanced" style="display:none;">
+                                <div class="progress-header">
+                                    <h4>
+                                        <i data-lucide="activity"></i>
+                                        Scanning Progress
+                                    </h4>
+                                    <span class="progress-percentage" id="forensicProgressPercent">0%</span>
                                 </div>
-                                <div id="forensicProgressText" style="margin-top: 8px; color: #888; font-size: 0.9rem;">Scanning sectors...</div>
+                                
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-enhanced">
+                                        <div class="progress-fill-enhanced" id="forensicProgressBar"></div>
+                                        <div class="progress-glow"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="progress-details">
+                                    <div class="progress-stats">
+                                        <div class="stat-item">
+                                            <span class="stat-label">Sectors Scanned:</span>
+                                            <span class="stat-value" id="sectorsScanned">0</span>
+                                        </div>
+                                        <div class="stat-item">
+                                            <span class="stat-label">Files Found:</span>
+                                            <span class="stat-value" id="filesFound">0</span>
+                                        </div>
+                                        <div class="stat-item">
+                                            <span class="stat-label">Speed:</span>
+                                            <span class="stat-value" id="scanSpeed">0 sectors/sec</span>
+                                        </div>
+                                    </div>
+                                    <div id="forensicProgressText" class="progress-message">Initializing scan...</div>
+                                </div>
                             </div>
                             
                             <div class="status-details" style="display: none;">
@@ -688,34 +716,37 @@
                         </div>
                     </div>
                     
-                    <!-- Results Section (No Card) -->
-                    <div id="forensicResults" style="margin-top: 24px;">
-                        <!-- Empty State -->
-                        <div id="forensicEmptyState" class="forensic-empty-state">
-                            <i data-lucide="search"></i>
-                            <h5>No Files Recovered Yet</h5>
-                            <p>Start a forensic scan to recover deleted files from unallocated disk space</p>
+                    <!-- Results Card -->
+                    <div class="malware-alerts-card">
+                        <div class="malware-alerts-header">
+                            <h4>
+                                <i data-lucide="file-search"></i>
+                                Recovered Files
+                            </h4>
+                            <span class="alerts-count" id="forensicFilesCount" style="display: none;">0</span>
                         </div>
                         
-                        <!-- Results Table (Hidden by default) -->
-                        <div id="forensicResultsTable" style="display: none;">
-                            <div class="forensic-results-header">
-                                <h3>
-                                    <i data-lucide="file-search"></i>
-                                    Recovered Files
-                                </h3>
-                                <span class="file-count-badge" id="forensicFilesCount">0 files</span>
+                        <div id="forensicResults" class="malware-alerts">
+                            <!-- Empty State -->
+                            <div class="malware-alerts-empty">
+                                <i data-lucide="search"></i>
+                                <h5>No Files Recovered Yet</h5>
+                                <p>Start a forensic scan to recover deleted files from unallocated disk space</p>
                             </div>
                             
-                            <div class="forensic-table-container">
+                            <!-- Table structure for forensic results -->
+                            <div class="forensic-table-wrapper" style="display: none;">
                                 <table class="forensic-table">
                                     <thead>
                                         <tr>
-                                            <th><i data-lucide="file"></i> File Type</th>
-                                            <th><i data-lucide="map-pin"></i> Sector</th>
-                                            <th><i data-lucide="hard-drive"></i> Size</th>
-                                            <th><i data-lucide="calendar"></i> Signature</th>
-                                            <th><i data-lucide="settings"></i> Actions</th>
+                                            <th>File Type</th>
+                                            <th>File Name</th>
+                                            <th>Sector Location</th>
+                                            <th>File Size</th>
+                                            <th>Signature</th>
+                                            <th>Recovery Status</th>
+                                            <th>Confidence</th>
+                                            <th>Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody id="forensicTableBody">
