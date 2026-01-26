@@ -883,7 +883,44 @@
                         <div id="anomalyProgressText">Establishing baseline...</div>
                     </div>
                     
-                    <div id="anomalyAlerts" class="malware-alerts"></div>
+                    <!-- Anomaly Alerts Card -->
+                    <div class="malware-alerts-card">
+                        <div class="malware-alerts-header">
+                            <h4>
+                                <i data-lucide="alert-triangle"></i>
+                                Anomaly Alerts
+                            </h4>
+                            <span class="alerts-count" id="anomalyAlertsCount" style="display: none;">0</span>
+                        </div>
+                        
+                        <div id="anomalyAlerts" class="malware-alerts">
+                            <div class="malware-alerts-empty">
+                                <i data-lucide="activity"></i>
+                                <h5>No Anomalies Detected</h5>
+                                <p>Start analysis to monitor for traffic anomalies</p>
+                            </div>
+                            
+                            <!-- Table structure for anomaly data -->
+                            <div class="anomaly-table-wrapper" style="display: none;">
+                                <table class="anomaly-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Time</th>
+                                            <th>Anomaly Type</th>
+                                            <th>Current Value</th>
+                                            <th>Baseline</th>
+                                            <th>Deviation</th>
+                                            <th>Risk Level</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="anomalyTableBody">
+                                        <!-- Populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
         </main>

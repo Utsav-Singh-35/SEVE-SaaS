@@ -1470,3 +1470,258 @@
 .file-type-item strong {
     color: #ff4444;
 }
+
+/* Anomaly Detection Table Styles */
+.anomaly-table-wrapper {
+    max-height: 500px;
+    overflow-y: auto;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 68, 68, 0.3) transparent;
+}
+
+.anomaly-table-wrapper::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.anomaly-table-wrapper::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.anomaly-table-wrapper::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(255, 68, 68, 0.3), rgba(255, 68, 68, 0.1));
+    border-radius: 3px;
+}
+
+.anomaly-table {
+    width: 100%;
+    min-width: 800px;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    table-layout: auto;
+}
+
+.anomaly-table thead {
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.6));
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.anomaly-table th {
+    padding: 14px 12px;
+    text-align: left;
+    font-weight: 700;
+    color: #ffffff;
+    border-bottom: 2px solid rgba(255, 68, 68, 0.4);
+    border-right: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    background: rgba(0, 0, 0, 0.5);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.anomaly-table th:last-child {
+    border-right: none;
+}
+
+.anomaly-table td {
+    padding: 14px 12px;
+    vertical-align: middle;
+    color: rgba(255, 255, 255, 0.95);
+    line-height: 1.3;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(0, 0, 0, 0.3);
+    word-wrap: break-word;
+}
+
+.anomaly-table td:last-child {
+    border-right: none;
+}
+
+.anomaly-row {
+    transition: all 0.3s ease;
+}
+
+.anomaly-row:hover {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+}
+
+.anomaly-row:hover td {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.anomaly-row.severity-critical {
+    border-left: 4px solid #d32f2f;
+}
+
+.anomaly-row.severity-high {
+    border-left: 4px solid #ff4444;
+}
+
+.anomaly-row.severity-medium {
+    border-left: 4px solid #ff9800;
+}
+
+.anomaly-time-cell {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.9);
+    min-width: 80px;
+    font-weight: 500;
+}
+
+.anomaly-type-cell {
+    min-width: 120px;
+}
+
+.anomaly-type {
+    font-weight: 600;
+    color: #ffffff;
+    font-size: 0.85rem;
+    margin-bottom: 2px;
+    word-break: break-word;
+}
+
+.anomaly-metric-cell {
+    font-weight: 600;
+    color: #ff6666;
+    min-width: 100px;
+    text-align: center;
+}
+
+.anomaly-baseline-cell {
+    text-align: center;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.8);
+    min-width: 80px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+}
+
+.anomaly-deviation-cell {
+    text-align: center;
+    font-weight: 600;
+    color: #ffffff;
+    min-width: 70px;
+}
+
+.anomaly-risk-cell {
+    text-align: center;
+    min-width: 90px;
+}
+
+.anomaly-actions-cell {
+    min-width: 150px;
+    text-align: center;
+}
+
+.anomaly-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.anomaly-action-btn {
+    min-width: 70px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.3s ease;
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0 10px;
+    flex-shrink: 0;
+}
+
+.anomaly-action-btn i {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+.anomaly-action-btn span {
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.anomaly-action-btn.primary {
+    background: linear-gradient(135deg, #4a9eff, #6bb6ff);
+    color: white;
+    box-shadow: 0 2px 8px rgba(74, 158, 255, 0.3);
+}
+
+.anomaly-action-btn.primary:hover {
+    background: linear-gradient(135deg, #3a8eef, #5ba6ef);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(74, 158, 255, 0.4);
+}
+
+.anomaly-action-btn.secondary {
+    background: rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.anomaly-action-btn.secondary:hover {
+    background: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-1px);
+}
+
+/* Responsive Design for Anomaly Table */
+@media (max-width: 768px) {
+    .anomaly-table-wrapper {
+        overflow-x: auto;
+    }
+    
+    .anomaly-table {
+        min-width: 700px;
+    }
+    
+    .anomaly-table th,
+    .anomaly-table td {
+        padding: 12px 8px;
+        font-size: 0.8rem;
+    }
+    
+    .anomaly-table th {
+        font-size: 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .anomaly-table-wrapper {
+        max-height: 400px;
+    }
+    
+    .anomaly-table {
+        min-width: 600px;
+    }
+    
+    .anomaly-table th,
+    .anomaly-table td {
+        padding: 10px 6px;
+        font-size: 0.75rem;
+    }
+    
+    .anomaly-action-btn {
+        font-size: 0.65rem;
+        padding: 0 8px;
+        min-width: 60px;
+        height: 28px;
+    }
+}

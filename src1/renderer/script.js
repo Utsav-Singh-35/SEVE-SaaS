@@ -2505,3 +2505,215 @@ function initSidebarToggle() {
 document.addEventListener('DOMContentLoaded', function() {
     initSidebarToggle();
 });
+
+// Anomaly Detection Table Conversion
+function convertAnomalyDataToTable() {
+    const anomalyAlerts = document.getElementById('anomalyAlerts');
+    if (!anomalyAlerts) return;
+    
+    // Find existing anomaly cards
+    const anomalyCards = anomalyAlerts.querySelectorAll('.malware-alert, [data-anomaly]');
+    if (anomalyCards.length === 0) return;
+    
+    const tableWrapper = anomalyAlerts.querySelector('.anomaly-table-wrapper');
+    const tableBody = document.getElementById('anomalyTableBody');
+    const emptyState = anomalyAlerts.querySelector('.malware-alerts-empty');
+    
+    if (!tableWrapper || !tableBody) return;
+    
+    // Hide empty state and show table
+    if (emptyState) emptyState.style.display = 'none';
+    tableWrapper.style.display = 'block';
+    
+    // Clear existing table rows
+    tableBody.innerHTML = '';
+    
+    // Convert each anomaly card to table row
+    anomalyCards.forEach(card => {
+        const anomalyData = extractAnomalyDataFromCard(card);
+        if (anomalyData) {
+            const row = createAnomalyTableRow(anomalyData);
+            tableBody.appendChild(row);
+        }
+        // Hide the original card
+        card.style.display = 'none';
+    });
+    
+    // Update alerts count
+    const alertsCount = document.getElementById('anomalyAlertsCount');
+    if (alertsCount) {
+        alertsCount.textContent = anomalyCards.length;
+        alertsCount.style.display = anomalyCards.length > 0 ? 'inline' : 'none';
+    }
+}
+
+function extractAnomalyDataFromCard(card) {
+    try {
+        const text = card.textContent || card.innerText || '';
+        
+        // Parse different anomaly formats
+        // Format 1: "cpu spike: 25.40 (baseline: 16.94)"
+        // Format 2: "disk read spike: 127758531040.00 (baseline: 127767052932.27)"
+        // Format 3: "network send spike: 145770775.00 (baseline: 145760773.40)"
+        
+        const timeMatch = text.match(/Time:\s*(\d+:\d+:\d+\s*[AP]M)/i);
+        const time = timeMatch ? timeMatch[1] : new Date().toLocaleTimeString();
+        
+        // Extract anomaly type and values
+        let anomalyType = 'Unknown';
+        let currentValue = 'N/A';
+        let baseline = 'N/A';
+        let riskLevel = 'MEDIUM';
+        
+        if (text.includes('cpu spike')) {
+            anomalyType = 'CPU Spike';
+            const match = text.match(/cpu spike:\s*([\d.]+)\s*\(baseline:\s*([\d.]+)\)/i);
+            if (match) {
+                currentValue = parseFloat(match[1]).toFixed(2) + '%';
+                baseline = parseFloat(match[2]).toFixed(2) + '%';
+            }
+        } else if (text.includes('disk read spike')) {
+            anomalyType = 'Disk Read Spike';
+            const match = text.match(/disk read spike:\s*([\d.]+)\s*\(baseline:\s*([\d.]+)\)/i);
+            if (match) {
+                currentValue = formatBytes(parseFloat(match[1]));
+                baseline = formatBytes(parseFloat(match[2]));
+            }
+        } else if (text.includes('network send spike')) {
+            anomalyType = 'Network Send Spike';
+            const match = text.match(/network send spike:\s*([\d.]+)\s*\(baseline:\s*([\d.]+)\)/i);
+            if (match) {
+                currentValue = formatBytes(parseFloat(match[1]));
+                baseline = formatBytes(parseFloat(match[2]));
+            }
+        }
+        
+        // Calculate deviation percentage
+        let deviation = 'N/A';
+        if (currentValue !== 'N/A' && baseline !== 'N/A') {
+            const current = parseFloat(currentValue.replace(/[^\d.]/g, ''));
+            const base = parseFloat(baseline.replace(/[^\d.]/g, ''));
+            if (base > 0) {
+                const devPercent = ((current - base) / base * 100).toFixed(1);
+                deviation = devPercent + '%';
+                
+                // Determine risk level based on deviation
+                const devValue = Math.abs(parseFloat(devPercent));
+                if (devValue > 200) riskLevel = 'CRITICAL';
+                else if (devValue > 100) riskLevel = 'HIGH';
+                else riskLevel = 'MEDIUM';
+            }
+        }
+        
+        return {
+            time,
+            anomalyType,
+            currentValue,
+            baseline,
+            deviation,
+            riskLevel
+        };
+    } catch (error) {
+        console.error('Error extracting anomaly data:', error);
+        return null;
+    }
+}
+
+function createAnomalyTableRow(data) {
+    const row = document.createElement('tr');
+    row.className = `anomaly-row severity-${data.riskLevel.toLowerCase()}`;
+    
+    row.innerHTML = `
+        <td class="anomaly-time-cell">${data.time}</td>
+        <td class="anomaly-type-cell">
+            <div class="anomaly-type">${data.anomalyType}</div>
+        </td>
+        <td class="anomaly-metric-cell">${data.currentValue}</td>
+        <td class="anomaly-baseline-cell">${data.baseline}</td>
+        <td class="anomaly-deviation-cell">${data.deviation}</td>
+        <td class="anomaly-risk-cell">
+            <span class="risk-badge ${data.riskLevel.toLowerCase()}">${data.riskLevel}</span>
+        </td>
+        <td class="anomaly-actions-cell">
+            <div class="anomaly-actions">
+                <button class="anomaly-action-btn primary" onclick="investigateAnomaly(this)">
+                    <i data-lucide="search"></i>
+                    <span>Investigate</span>
+                </button>
+                <button class="anomaly-action-btn secondary" onclick="dismissAnomaly(this)">
+                    <i data-lucide="x"></i>
+                    <span>Dismiss</span>
+                </button>
+            </div>
+        </td>
+    `;
+    
+    return row;
+}
+
+function investigateAnomaly(button) {
+    const row = button.closest('tr');
+    const anomalyType = row.querySelector('.anomaly-type').textContent;
+    alert(`Investigating ${anomalyType} anomaly...`);
+}
+
+function dismissAnomaly(button) {
+    const row = button.closest('tr');
+    if (confirm('Are you sure you want to dismiss this anomaly?')) {
+        row.remove();
+        
+        // Update count
+        const tableBody = document.getElementById('anomalyTableBody');
+        const alertsCount = document.getElementById('anomalyAlertsCount');
+        if (alertsCount && tableBody) {
+            const remainingRows = tableBody.querySelectorAll('tr').length;
+            alertsCount.textContent = remainingRows;
+            
+            // Show empty state if no rows left
+            if (remainingRows === 0) {
+                const tableWrapper = document.querySelector('.anomaly-table-wrapper');
+                const emptyState = document.querySelector('#anomalyAlerts .malware-alerts-empty');
+                if (tableWrapper) tableWrapper.style.display = 'none';
+                if (emptyState) emptyState.style.display = 'block';
+                alertsCount.style.display = 'none';
+            }
+        }
+    }
+}
+
+// Auto-convert anomaly data when new anomalies are detected
+function observeAnomalyChanges() {
+    const anomalyAlerts = document.getElementById('anomalyAlerts');
+    if (!anomalyAlerts) return;
+    
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
+                // Check if new anomaly cards were added
+                const hasNewAnomalies = Array.from(mutation.addedNodes).some(node => 
+                    node.nodeType === Node.ELEMENT_NODE && 
+                    (node.classList.contains('malware-alert') || node.hasAttribute('data-anomaly'))
+                );
+                
+                if (hasNewAnomalies) {
+                    // Delay conversion to ensure all data is loaded
+                    setTimeout(convertAnomalyDataToTable, 100);
+                }
+            }
+        });
+    });
+    
+    observer.observe(anomalyAlerts, {
+        childList: true,
+        subtree: true
+    });
+}
+
+// Initialize anomaly table conversion on page load
+document.addEventListener('DOMContentLoaded', () => {
+    // Convert existing anomaly data
+    setTimeout(convertAnomalyDataToTable, 500);
+    
+    // Set up observer for new anomalies
+    observeAnomalyChanges();
+});
