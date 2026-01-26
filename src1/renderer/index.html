@@ -717,51 +717,45 @@
                     </div>
                     
                     <!-- Results Card -->
-                    <div class="malware-alerts-card">
-                        <div class="malware-alerts-header">
-                            <h4>
-                                <i data-lucide="file-search"></i>
-                                Recovered Files
-                            </h4>
-                            <span class="alerts-count" id="forensicFilesCount" style="display: none;">0</span>
-                        </div>
-                        
-                        <div id="forensicResults" class="malware-alerts">
-                            <!-- Empty State -->
-                            <div class="malware-alerts-empty">
-                                <i data-lucide="search"></i>
-                                <h5>No Files Recovered Yet</h5>
-                                <p>Start a forensic scan to recover deleted files from unallocated disk space</p>
-                            </div>
-                            
-                            <!-- Table structure for discovered files -->
-                            <div class="forensic-table-wrapper" style="display: none;">
-                                <div class="forensic-table-header">
-                                    <h3>
-                                        <i data-lucide="file-search"></i>
-                                        Discovered Files
-                                    </h3>
-                                    <span class="forensic-files-count" id="forensicFilesCount">0 files</span>
-                                </div>
-                                <table class="forensic-table">
-                                    <thead>
-                                        <tr>
-                                            <th>File Type</th>
-                                            <th>Sector</th>
-                                            <th>Size</th>
-                                            <th>Signature</th>
-                                            <th>Confidence</th>
-                                            <th>Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="forensicTableBody">
-                                        <!-- Populated by JavaScript -->
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+                    <div class="malware-alerts-card" style="display: none;">
+                        <!-- Results moved outside container, this card is no longer used -->
                     </div>
                 </div>
+                
+                <!-- Results Section (Moved Outside Container) -->
+                <div id="forensicResults" style="margin-top: 24px;">
+                    <!-- Populated by JavaScript with table structure below -->
+                </div>
+                
+                <!-- Deleted Files Table Template (Hidden, cloned by JS) -->
+                <template id="forensicTableTemplate">
+                    <div class="forensic-deleted-files-section">
+                        <div class="forensic-section-header">
+                            <h3>
+                                <i data-lucide="trash-2"></i>
+                                Deleted Files Found
+                            </h3>
+                            <span class="file-count-badge"></span>
+                        </div>
+                        
+                        <div class="forensic-table-wrapper">
+                            <table class="forensic-deleted-table">
+                                <thead>
+                                    <tr>
+                                        <th>FILE TYPE</th>
+                                        <th>SECTOR</th>
+                                        <th>OFFSET</th>
+                                        <th>SIZE</th>
+                                        <th>ACTIONS</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="forensic-deleted-tbody">
+                                    <!-- Rows populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </template>
             </section>
 
             <!-- Malware Detection Section -->

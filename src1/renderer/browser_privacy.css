@@ -605,6 +605,145 @@
     height: 14px;
 }
 
+/* Deleted Files Table */
+.forensic-deleted-files-section {
+    margin-top: 32px;
+}
+
+.forensic-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid rgba(255, 68, 68, 0.3);
+}
+
+.forensic-section-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.4rem;
+    color: #fff;
+    margin: 0;
+    font-weight: 700;
+}
+
+.forensic-section-header h3 i {
+    width: 24px;
+    height: 24px;
+    color: #ff4444;
+}
+
+.forensic-table-wrapper {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.forensic-deleted-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.forensic-deleted-table thead {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.forensic-deleted-table th {
+    padding: 16px 20px;
+    text-align: left;
+    font-weight: 700;
+    color: #888;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.forensic-deleted-table tbody tr {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.2s ease;
+}
+
+.forensic-deleted-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.forensic-deleted-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.forensic-deleted-table td {
+    padding: 16px 20px;
+    color: #aaa;
+    font-size: 0.95rem;
+    vertical-align: middle;
+}
+
+.forensic-deleted-table td:first-child {
+    font-weight: 700;
+    color: #ff4444;
+    font-size: 1rem;
+}
+
+.forensic-table-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.forensic-table-btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+}
+
+.forensic-table-btn i {
+    width: 14px;
+    height: 14px;
+}
+
+.forensic-table-btn.btn-view {
+    background: rgba(74, 158, 255, 0.15);
+    color: #4a9eff;
+    border: 1px solid rgba(74, 158, 255, 0.3);
+}
+
+.forensic-table-btn.btn-view:hover {
+    background: rgba(74, 158, 255, 0.25);
+    box-shadow: 0 4px 12px rgba(74, 158, 255, 0.3);
+}
+
+.forensic-table-btn.btn-export {
+    background: rgba(100, 200, 100, 0.15);
+    color: #64c864;
+    border: 1px solid rgba(100, 200, 100, 0.3);
+}
+
+.forensic-table-btn.btn-export:hover {
+    background: rgba(100, 200, 100, 0.25);
+    box-shadow: 0 4px 12px rgba(100, 200, 100, 0.3);
+}
+
+.forensic-table-btn.btn-wipe {
+    background: rgba(255, 68, 68, 0.15);
+    color: #ff4444;
+    border: 1px solid rgba(255, 68, 68, 0.3);
+}
+
+.forensic-table-btn.btn-wipe:hover {
+    background: rgba(255, 68, 68, 0.25);
+    box-shadow: 0 4px 12px rgba(255, 68, 68, 0.3);
+}
+
 .forensic-controls-row {
     display: grid;
     grid-template-columns: 1fr 1fr auto;
