@@ -445,6 +445,193 @@
     padding: 20px;
 }
 
+.forensic-empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+}
+
+.forensic-empty-state i {
+    width: 64px;
+    height: 64px;
+    color: #888;
+    margin-bottom: 16px;
+}
+
+.forensic-empty-state h5 {
+    font-size: 1.3rem;
+    color: #fff;
+    margin-bottom: 8px;
+}
+
+.forensic-empty-state p {
+    color: #888;
+    font-size: 1rem;
+}
+
+.forensic-results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.forensic-results-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.5rem;
+    color: #fff;
+    margin: 0;
+}
+
+.forensic-results-header h3 i {
+    width: 24px;
+    height: 24px;
+    color: #ff4444;
+}
+
+.file-count-badge {
+    background: rgba(255, 68, 68, 0.15);
+    border: 1px solid rgba(255, 68, 68, 0.3);
+    color: #ff4444;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.forensic-table-container {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.forensic-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.forensic-table thead {
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.forensic-table th {
+    padding: 16px;
+    text-align: left;
+    font-weight: 600;
+    color: #fff;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.forensic-table th i {
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    vertical-align: middle;
+    color: #ff4444;
+}
+
+.forensic-table tbody tr {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.2s ease;
+}
+
+.forensic-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.forensic-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.forensic-table td {
+    padding: 16px;
+    color: #aaa;
+    font-size: 0.95rem;
+}
+
+.forensic-table td:first-child {
+    font-weight: 600;
+    color: #fff;
+}
+
+.forensic-file-type {
+    display: inline-block;
+    background: rgba(255, 68, 68, 0.15);
+    border: 1px solid rgba(255, 68, 68, 0.3);
+    color: #ff4444;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.forensic-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.forensic-action-btn {
+    padding: 6px 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: #fff;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.forensic-action-btn:hover {
+    background: rgba(255, 68, 68, 0.15);
+    border-color: rgba(255, 68, 68, 0.3);
+}
+
+.forensic-action-btn i {
+    width: 14px;
+    height: 14px;
+}
+
+.forensic-controls-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 20px;
+    align-items: start;
+}
+
+.forensic-controls-row .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.forensic-controls-row .malware-action-buttons {
+    margin-top: 28px; /* Align with inputs */
+}
+
+@media (max-width: 1024px) {
+    .forensic-controls-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .forensic-controls-row .malware-action-buttons {
+        margin-top: 0;
+    }
+}
+
 .forensic-controls {
     display: flex;
     gap: 20px;
