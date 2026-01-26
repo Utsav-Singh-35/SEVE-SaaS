@@ -682,6 +682,7 @@
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
     border: 1px solid rgba(255, 255, 255, 0.1);
     transition: all 0.3s ease;
+    width: fit-content;
 }
 
 .status-indicator.online {
@@ -1044,6 +1045,243 @@
 .alert-action-btn.danger:hover {
     background: linear-gradient(135deg, #ee3333, #ff5555);
     transform: translateY(-1px);
+}
+
+/* Exfiltration Table Styles */
+.exfiltration-table-wrapper {
+    max-height: 500px;
+    overflow-y: auto;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 68, 68, 0.3) transparent;
+}
+
+.exfiltration-table-wrapper::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.exfiltration-table-wrapper::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.exfiltration-table-wrapper::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(255, 68, 68, 0.3), rgba(255, 68, 68, 0.1));
+    border-radius: 3px;
+}
+
+.exfiltration-table {
+    width: 100%;
+    min-width: 1000px;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    table-layout: auto;
+}
+
+.exfiltration-table thead {
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.6));
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.exfiltration-table th {
+    padding: 14px 12px;
+    text-align: left;
+    font-weight: 700;
+    color: #ffffff;
+    border-bottom: 2px solid rgba(255, 68, 68, 0.4);
+    border-right: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    background: rgba(0, 0, 0, 0.5);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.exfiltration-table th:last-child {
+    border-right: none;
+}
+
+.exfiltration-table td {
+    padding: 14px 12px;
+    vertical-align: middle;
+    color: rgba(255, 255, 255, 0.95);
+    line-height: 1.3;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(0, 0, 0, 0.3);
+    word-wrap: break-word;
+}
+
+.exfiltration-table td:last-child {
+    border-right: none;
+}
+
+.exfiltration-row {
+    transition: all 0.3s ease;
+}
+
+.exfiltration-row:hover {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+}
+
+.exfiltration-row:hover td {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.exfiltration-row.severity-critical {
+    border-left: 4px solid #d32f2f;
+}
+
+.exfiltration-row.severity-high {
+    border-left: 4px solid #ff4444;
+}
+
+.exfiltration-row.severity-medium {
+    border-left: 4px solid #ff9800;
+}
+
+.time-cell {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.9);
+    min-width: 80px;
+    font-weight: 500;
+}
+
+.process-cell {
+    min-width: 140px;
+}
+
+.process-name {
+    font-weight: 600;
+    color: #ffffff;
+    font-size: 0.85rem;
+    margin-bottom: 2px;
+    word-break: break-word;
+}
+
+.process-pid {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.7);
+    font-family: var(--font-mono);
+}
+
+.data-cell {
+    font-weight: 600;
+    color: #ff6666;
+    min-width: 100px;
+    text-align: center;
+}
+
+.connections-cell {
+    text-align: center;
+    font-weight: 600;
+    color: #ffffff;
+    min-width: 80px;
+}
+
+.ips-cell {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.9);
+    min-width: 120px;
+    max-width: 150px;
+    word-break: break-all;
+    line-height: 1.2;
+}
+
+.duration-cell {
+    text-align: center;
+    font-weight: 600;
+    color: #ffffff;
+    min-width: 70px;
+}
+
+.risk-cell {
+    text-align: center;
+    min-width: 90px;
+}
+
+.actions-cell {
+    min-width: 200px;
+    text-align: center;
+}
+
+.table-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.table-action-btn {
+    min-width: 80px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.3s ease;
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0 10px;
+    flex-shrink: 0;
+}
+
+.table-action-btn i {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+.table-action-btn span {
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.table-action-btn.primary {
+    background: linear-gradient(135deg, #4a9eff, #6bb6ff);
+    color: white;
+    box-shadow: 0 2px 8px rgba(74, 158, 255, 0.3);
+}
+
+.table-action-btn.primary:hover {
+    background: linear-gradient(135deg, #3a8eef, #5ba6ef);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(74, 158, 255, 0.4);
+}
+
+.table-action-btn.secondary {
+    background: rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.table-action-btn.secondary:hover {
+    background: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-1px);
+}
+
+.table-action-btn.danger {
+    background: linear-gradient(135deg, #ff4444, #ff6666);
+    color: white;
+    box-shadow: 0 2px 8px rgba(255, 68, 68, 0.3);
+}
+
+.table-action-btn.danger:hover {
+    background: linear-gradient(135deg, #ee3333, #ff5555);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255, 68, 68, 0.4);
 }
 
 /* Responsive Design for Malware Detection */
