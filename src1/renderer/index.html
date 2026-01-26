@@ -138,47 +138,231 @@
         <main class="main-content">
             <!-- Home Section -->
             <section id="home" class="content-section active">
-                <div class="section-header">
-                    <h1>Welcome back, <span class="highlight">Admin</span></h1>
-                    <p>System Overview & Rapid Deployment</p>
+                <!-- Hero Section -->
+                <div class="hero-section">
+                    <div class="hero-content">
+                        <div class="hero-badge">
+                            <i data-lucide="shield-check"></i>
+                            <span>DOD 5220.22-M Certified • 100% Offline</span>
+                        </div>
+                        <h1 class="hero-title">
+                            5-Level Erasure. <span class="highlight-glow">AI-Powered.</span> Cryptographically Verified.
+                        </h1>
+                        <p class="hero-subtitle">
+                            Military-grade data destruction with built-in offline AI analysis. 
+                            Generates tamper-proof cryptographic certificates. No cloud. No internet. No compromise.
+                        </p>
+                        
+                        <!-- USP Highlights -->
+                        <div class="usp-grid">
+                            <div class="usp-item">
+                                <i data-lucide="layers"></i>
+                                <div>
+                                    <strong>5-Level Architecture</strong>
+                                    <span>Adaptive erasure (L1-L5) based on drive type</span>
+                                </div>
+                            </div>
+                            <div class="usp-item">
+                                <i data-lucide="brain"></i>
+                                <div>
+                                    <strong>Built-in AI</strong>
+                                    <span>Offline LLM (Phi-2) for intelligent analysis</span>
+                                </div>
+                            </div>
+                            <div class="usp-item">
+                                <i data-lucide="wifi-off"></i>
+                                <div>
+                                    <strong>Fully Offline</strong>
+                                    <span>Zero cloud dependency, bootable USB ready</span>
+                                </div>
+                            </div>
+                            <div class="usp-item">
+                                <i data-lucide="file-check-2"></i>
+                                <div>
+                                    <strong>Cryptographic Proof</strong>
+                                    <span>Tamper-resistant certificates with signatures</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="hero-actions">
+                            <button class="btn-hero btn-primary" onclick="document.querySelector('[data-section=erase-engine]').click()">
+                                <i data-lucide="zap"></i>
+                                Start 5-Level Erase
+                            </button>
+                            <button class="btn-hero btn-secondary" onclick="document.querySelector('[data-section=forensic]').click()">
+                                <i data-lucide="search"></i>
+                                Forensic Scan
+                            </button>
+                        </div>
+                    </div>
+                    <div class="hero-visual">
+                        <div class="threat-counter">
+                            <div class="counter-item">
+                                <div class="counter-value" id="threatsDetected">0</div>
+                                <div class="counter-label">Threats Detected</div>
+                            </div>
+                            <div class="counter-item">
+                                <div class="counter-value" id="filesScanned">0</div>
+                                <div class="counter-label">Files Scanned</div>
+                            </div>
+                            <div class="counter-item">
+                                <div class="counter-value" id="dataErased">0 GB</div>
+                                <div class="counter-label">Data Erased</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="home-grid">
-                    <div class="home-card large">
-                        <div class="card-header">
-                            <h3>Engine Status</h3>
-                            <span class="status-badge">Standby</span>
+                <!-- Features Grid -->
+                <div class="features-section">
+                    <h2 class="section-title">5-Level Erasure Architecture</h2>
+                    <p class="section-subtitle">Adaptive data destruction based on drive type and security requirements</p>
+                    
+                    <div class="levels-grid">
+                        <div class="level-card level-1">
+                            <div class="level-header">
+                                <span class="level-number">L1</span>
+                                <h3>Quick Erase</h3>
+                            </div>
+                            <p>Single-pass overwrite for removable media (USB, SD cards)</p>
+                            <div class="level-specs">
+                                <span>1 Pass • Fast • Removable Drives</span>
+                            </div>
                         </div>
-                        <div class="code-preview">
-                            <pre><code>// SEVE Engine Initializing...
-const engine = new SeveEngine({
-    mode: 'secure_erase',
-    verification: true,
-    threads: 8
-});
-
-engine.on('scan', (drives) => {
-    console.log(`Detected ${drives.length} volumes`);
-});
-
-await engine.boot();</code></pre>
+                        
+                        <div class="level-card level-2">
+                            <div class="level-header">
+                                <span class="level-number">L2</span>
+                                <h3>Standard Erase</h3>
+                            </div>
+                            <p>3-pass overwrite for internal non-OS drives</p>
+                            <div class="level-specs">
+                                <span>3 Pass • Secure • Internal Drives</span>
+                            </div>
+                        </div>
+                        
+                        <div class="level-card level-3">
+                            <div class="level-header">
+                                <span class="level-number">L3</span>
+                                <h3>Safe Clear</h3>
+                            </div>
+                            <p>Free space wipe for OS volumes (preserves system)</p>
+                            <div class="level-specs">
+                                <span>Free Space Only • OS Safe</span>
+                            </div>
+                        </div>
+                        
+                        <div class="level-card level-4">
+                            <div class="level-header">
+                                <span class="level-number">L4</span>
+                                <h3>DOD Standard</h3>
+                            </div>
+                            <p>7-pass DOD 5220.22-M compliant erasure</p>
+                            <div class="level-specs">
+                                <span>7 Pass • DOD Certified • High Security</span>
+                            </div>
+                        </div>
+                        
+                        <div class="level-card level-5">
+                            <div class="level-header">
+                                <span class="level-number">L5</span>
+                                <h3>Gutmann Method</h3>
+                            </div>
+                            <p>35-pass maximum security erasure</p>
+                            <div class="level-specs">
+                                <span>35 Pass • Maximum Security • Forensic-Proof</span>
+                            </div>
                         </div>
                     </div>
-
-                    <div class="home-card">
-                        <div class="card-icon">
-                            <i data-lucide="shield-check" style="width: 2.5rem; height: 2.5rem; color: #ff4444;"></i>
+                    
+                    <h2 class="section-title" style="margin-top: 80px;">Security Arsenal</h2>
+                    <div class="features-grid">
+                        <div class="feature-card" onclick="document.querySelector('[data-section=browser-privacy]').click()">
+                            <div class="feature-icon">
+                                <i data-lucide="cookie"></i>
+                            </div>
+                            <h3>Browser Privacy</h3>
+                            <p>Scan & clear tracking cookies, detect privacy risks</p>
+                            <div class="feature-badge">Active</div>
                         </div>
-                        <h3>Security Level</h3>
-                        <p>Military Grade (DOD 5220.22-M)</p>
+                        
+                        <div class="feature-card" onclick="document.querySelector('[data-section=forensic]').click()">
+                            <div class="feature-icon">
+                                <i data-lucide="search"></i>
+                            </div>
+                            <h3>Forensic Scanner</h3>
+                            <p>Recover deleted files from unallocated disk space</p>
+                            <div class="feature-badge">Active</div>
+                        </div>
+                        
+                        <div class="feature-card" onclick="document.querySelector('[data-section=malware]').click()">
+                            <div class="feature-icon">
+                                <i data-lucide="shield-alert"></i>
+                            </div>
+                            <h3>Malware Detection</h3>
+                            <p>Real-time monitoring for self-replicating threats</p>
+                            <div class="feature-badge">Active</div>
+                        </div>
+                        
+                        <div class="feature-card" onclick="document.querySelector('[data-section=network]').click()">
+                            <div class="feature-icon">
+                                <i data-lucide="network"></i>
+                            </div>
+                            <h3>Network Monitor</h3>
+                            <p>Detect data leaks via outgoing traffic analysis</p>
+                            <div class="feature-badge">Active</div>
+                        </div>
+                        
+                        <div class="feature-card" onclick="document.querySelector('[data-section=exfiltration]').click()">
+                            <div class="feature-icon">
+                                <i data-lucide="file-warning"></i>
+                            </div>
+                            <h3>Exfiltration Detection</h3>
+                            <p>Correlate file access with network transmission</p>
+                            <div class="feature-badge">Active</div>
+                        </div>
+                        
+                        <div class="feature-card" onclick="document.querySelector('[data-section=anomaly]').click()">
+                            <div class="feature-icon">
+                                <i data-lucide="activity"></i>
+                            </div>
+                            <h3>Anomaly Detection</h3>
+                            <p>Baseline analysis & statistical threat detection</p>
+                            <div class="feature-badge">Active</div>
+                        </div>
                     </div>
+                </div>
 
-                    <div class="home-card">
-                        <div class="card-icon">
-                            <i data-lucide="bar-chart-3" style="width: 2.5rem; height: 2.5rem; color: #ff4444;"></i>
+                <!-- Quick Stats -->
+                <div class="quick-stats">
+                    <div class="stat-item">
+                        <i data-lucide="layers"></i>
+                        <div class="stat-content">
+                            <div class="stat-value">5-Level</div>
+                            <div class="stat-label">Adaptive Erasure Architecture</div>
                         </div>
-                        <h3>Last Clean</h3>
-                        <p>4.2 TB Erased securely</p>
+                    </div>
+                    <div class="stat-item">
+                        <i data-lucide="brain"></i>
+                        <div class="stat-content">
+                            <div class="stat-value">Phi-2 LLM</div>
+                            <div class="stat-label">Built-in Offline AI</div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i data-lucide="shield-check"></i>
+                        <div class="stat-content">
+                            <div class="stat-value">Cryptographic</div>
+                            <div class="stat-label">Tamper-Proof Certificates</div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i data-lucide="wifi-off"></i>
+                        <div class="stat-content">
+                            <div class="stat-value">100% Offline</div>
+                            <div class="stat-label">No Cloud • No Internet</div>
+                        </div>
                     </div>
                 </div>
             </section>
