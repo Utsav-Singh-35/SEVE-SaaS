@@ -735,27 +735,92 @@
                         <strong>Note:</strong> Monitors network connections for suspicious high-frequency activity.
                     </div>
                     
-                    <div class="malware-controls">
-                        <div class="control-group">
-                            <label>Monitor Duration (seconds):</label>
-                            <input type="number" id="networkDuration" value="60" min="10" max="600" style="width: 150px;">
+                    <!-- Configuration Card -->
+                    <div class="malware-config-card">
+                        <div class="malware-config-header">
+                            <i data-lucide="network"></i>
+                            <h3>Monitor Configuration</h3>
                         </div>
-                        <button id="startNetworkBtn" class="btn btn-primary">
-                            <i data-lucide="play"></i> Start Monitoring
-                        </button>
-                        <button id="stopNetworkBtn" class="btn btn-danger" style="display:none;">
-                            <i data-lucide="stop-circle"></i> Stop Monitoring
-                        </button>
+                        
+                        <div class="malware-controls">
+                            <div class="control-group">
+                                <label>
+                                    <i data-lucide="timer"></i>
+                                    Monitor Duration (seconds):
+                                </label>
+                                <input type="number" id="networkDuration" class="malware-path-input" value="60" min="10" max="600" placeholder="Enter duration...">
+                            </div>
+                            
+                            <div class="malware-action-buttons">
+                                <button id="startNetworkBtn" class="btn btn-primary">
+                                    <i data-lucide="play"></i> Start Monitoring
+                                </button>
+                                <button id="stopNetworkBtn" class="btn btn-danger" style="display:none;">
+                                    <i data-lucide="stop-circle"></i> Stop Monitoring
+                                </button>
+                            </div>
+                        </div>
                     </div>
                     
-                    <div id="networkStatus" class="malware-status">
-                        <div class="status-indicator offline">
-                            <div class="status-dot"></div>
-                            <span>Monitoring Inactive</span>
+                    <!-- Status Card -->
+                    <div class="malware-status-card">
+                        <div id="networkStatus" class="malware-status">
+                            <div class="status-indicator offline">
+                                <div class="status-dot"></div>
+                                <span>Monitoring Inactive</span>
+                            </div>
+                            
+                            <div class="status-details" style="display: none;">
+                                <h4>
+                                    <i data-lucide="info"></i>
+                                    Monitoring Details
+                                </h4>
+                                <p>Real-time network monitoring active - detecting suspicious outgoing traffic patterns and data leaks.</p>
+                            </div>
                         </div>
                     </div>
                     
-                    <div id="networkAlerts" class="malware-alerts"></div>
+                    <!-- Network Results Card -->
+                    <div class="malware-alerts-card">
+                        <div class="malware-alerts-header">
+                            <h4>
+                                <i data-lucide="activity"></i>
+                                Network Activity Results
+                            </h4>
+                            <span class="alerts-count" id="networkResultsCount" style="display: none;">0</span>
+                        </div>
+                        
+                        <div id="networkAlerts" class="malware-alerts">
+                            <div class="malware-alerts-empty">
+                                <i data-lucide="network"></i>
+                                <h5>No Network Activity</h5>
+                                <p>Start monitoring to analyze network traffic patterns</p>
+                            </div>
+                            
+                            <!-- Table structure for network data -->
+                            <div class="network-table-wrapper" style="display: none;">
+                                <table class="network-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Time</th>
+                                            <th>Process</th>
+                                            <th>Local Address</th>
+                                            <th>Remote Address</th>
+                                            <th>Protocol</th>
+                                            <th>Data Sent</th>
+                                            <th>Data Received</th>
+                                            <th>Status</th>
+                                            <th>Risk Level</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="networkTableBody">
+                                        <!-- Populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
 

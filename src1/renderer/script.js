@@ -2717,3 +2717,327 @@ document.addEventListener('DOMContentLoaded', () => {
     // Set up observer for new anomalies
     observeAnomalyChanges();
 });
+// Network Monitor Table Conversion
+function convertNetworkDataToTable() {
+    const networkAlerts = document.getElementById('networkAlerts');
+    if (!networkAlerts) return;
+    
+    // Find existing network data cards or elements
+    const networkCards = networkAlerts.querySelectorAll('.malware-alert, [data-network], .network-connection');
+    if (networkCards.length === 0) return;
+    
+    const tableWrapper = networkAlerts.querySelector('.network-table-wrapper');
+    const tableBody = document.getElementById('networkTableBody');
+    const emptyState = networkAlerts.querySelector('.malware-alerts-empty');
+    
+    if (!tableWrapper || !tableBody) return;
+    
+    // Hide empty state and show table
+    if (emptyState) emptyState.style.display = 'none';
+    tableWrapper.style.display = 'block';
+    
+    // Clear existing table rows
+    tableBody.innerHTML = '';
+    
+    // Convert each network card to table row
+    networkCards.forEach(card => {
+        const networkData = extractNetworkDataFromCard(card);
+        if (networkData) {
+            const row = createNetworkTableRow(networkData);
+            tableBody.appendChild(row);
+        }
+        // Hide the original card
+        card.style.display = 'none';
+    });
+    
+    // Update results count
+    const resultsCount = document.getElementById('networkResultsCount');
+    if (resultsCount) {
+        resultsCount.textContent = networkCards.length;
+        resultsCount.style.display = networkCards.length > 0 ? 'inline' : 'none';
+    }
+}
+
+function extractNetworkDataFromCard(card) {
+    try {
+        const text = card.textContent || card.innerText || '';
+        
+        // Parse network connection data
+        // Expected formats might include:
+        // "Process: chrome.exe (PID: 1234) - 192.168.1.100:8080 -> 203.0.113.1:443 (TCP) - Sent: 1.2MB, Received: 500KB"
+        // Or simpler formats from network monitoring
+        
+        const time = new Date().toLocaleTimeString();
+        let processName = 'Unknown Process';
+        let processPid = 'N/A';
+        let localAddress = 'N/A';
+        let remoteAddress = 'N/A';
+        let protocol = 'TCP';
+        let dataSent = '0 B';
+        let dataReceived = '0 B';
+        let status = 'ESTABLISHED';
+        let riskLevel = 'LOW';
+        
+        // Extract process information
+        const processMatch = text.match(/Process:\s*([^\s(]+)(?:\s*\(PID:\s*(\d+)\))?/i);
+        if (processMatch) {
+            processName = processMatch[1];
+            processPid = processMatch[2] || 'N/A';
+        }
+        
+        // Extract addresses
+        const addressMatch = text.match(/(\d+\.\d+\.\d+\.\d+:\d+)\s*->\s*(\d+\.\d+\.\d+\.\d+:\d+)/);
+        if (addressMatch) {
+            localAddress = addressMatch[1];
+            remoteAddress = addressMatch[2];
+        }
+        
+        // Extract protocol
+        const protocolMatch = text.match(/\((TCP|UDP|HTTP|HTTPS)\)/i);
+        if (protocolMatch) {
+            protocol = protocolMatch[1].toUpperCase();
+        }
+        
+        // Extract data amounts
+        const sentMatch = text.match(/Sent:\s*([\d.]+\s*[KMGT]?B)/i);
+        if (sentMatch) {
+            dataSent = sentMatch[1];
+        }
+        
+        const receivedMatch = text.match(/Received:\s*([\d.]+\s*[KMGT]?B)/i);
+        if (receivedMatch) {
+            dataReceived = receivedMatch[1];
+        }
+        
+        // Determine risk level based on data amounts and remote addresses
+        const sentBytes = parseDataSize(dataSent);
+        const receivedBytes = parseDataSize(dataReceived);
+        const totalBytes = sentBytes + receivedBytes;
+        
+        if (totalBytes > 100 * 1024 * 1024) { // > 100MB
+            riskLevel = 'CRITICAL';
+        } else if (totalBytes > 10 * 1024 * 1024) { // > 10MB
+            riskLevel = 'HIGH';
+        } else if (totalBytes > 1024 * 1024) { // > 1MB
+            riskLevel = 'MEDIUM';
+        } else {
+            riskLevel = 'LOW';
+        }
+        
+        // Check for suspicious remote addresses
+        if (isPrivateIP(remoteAddress.split(':')[0])) {
+            // Local network traffic is generally lower risk
+        } else if (isSuspiciousPort(remoteAddress.split(':')[1])) {
+            riskLevel = Math.max(riskLevel, 'HIGH');
+        }
+        
+        return {
+            time,
+            processName,
+            processPid,
+            localAddress,
+            remoteAddress,
+            protocol,
+            dataSent,
+            dataReceived,
+            status,
+            riskLevel
+        };
+    } catch (error) {
+        console.error('Error extracting network data:', error);
+        return null;
+    }
+}
+
+function parseDataSize(sizeStr) {
+    const match = sizeStr.match(/([\d.]+)\s*([KMGT]?)B/i);
+    if (!match) return 0;
+    
+    const value = parseFloat(match[1]);
+    const unit = match[2].toUpperCase();
+    
+    switch (unit) {
+        case 'K': return value * 1024;
+        case 'M': return value * 1024 * 1024;
+        case 'G': return value * 1024 * 1024 * 1024;
+        case 'T': return value * 1024 * 1024 * 1024 * 1024;
+        default: return value;
+    }
+}
+
+function isPrivateIP(ip) {
+    const parts = ip.split('.').map(Number);
+    if (parts.length !== 4) return false;
+    
+    return (
+        (parts[0] === 10) ||
+        (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) ||
+        (parts[0] === 192 && parts[1] === 168) ||
+        (parts[0] === 127)
+    );
+}
+
+function isSuspiciousPort(port) {
+    const portNum = parseInt(port);
+    const suspiciousPorts = [22, 23, 135, 139, 445, 1433, 3389, 5900, 6667];
+    return suspiciousPorts.includes(portNum);
+}
+
+function createNetworkTableRow(data) {
+    const row = document.createElement('tr');
+    row.className = `network-row risk-${data.riskLevel.toLowerCase()}`;
+    
+    row.innerHTML = `
+        <td class="network-time-cell">${data.time}</td>
+        <td class="network-process-cell">
+            <div class="network-process-name">${data.processName}</div>
+            <div class="network-process-pid">PID: ${data.processPid}</div>
+        </td>
+        <td class="network-address-cell">${data.localAddress}</td>
+        <td class="network-address-cell">${data.remoteAddress}</td>
+        <td class="network-protocol-cell">
+            <span class="network-protocol-badge">${data.protocol}</span>
+        </td>
+        <td class="network-data-cell">${data.dataSent}</td>
+        <td class="network-data-cell">${data.dataReceived}</td>
+        <td class="network-status-cell">
+            <span class="network-status-badge ${data.status.toLowerCase().replace('_', '-')}">${data.status}</span>
+        </td>
+        <td class="network-risk-cell">
+            <span class="risk-badge ${data.riskLevel.toLowerCase()}">${data.riskLevel}</span>
+        </td>
+        <td class="network-actions-cell">
+            <div class="network-actions">
+                <button class="network-action-btn primary" onclick="investigateConnection(this)">
+                    <i data-lucide="search"></i>
+                    <span>Investigate</span>
+                </button>
+                <button class="network-action-btn secondary" onclick="whoisLookup(this)">
+                    <i data-lucide="globe"></i>
+                    <span>Whois</span>
+                </button>
+                <button class="network-action-btn danger" onclick="blockConnection(this)">
+                    <i data-lucide="shield-x"></i>
+                    <span>Block</span>
+                </button>
+            </div>
+        </td>
+    `;
+    
+    return row;
+}
+
+function investigateConnection(button) {
+    const row = button.closest('tr');
+    const processName = row.querySelector('.network-process-name').textContent;
+    const remoteAddress = row.querySelectorAll('.network-address-cell')[1].textContent;
+    alert(`Investigating connection from ${processName} to ${remoteAddress}...`);
+}
+
+function whoisLookup(button) {
+    const row = button.closest('tr');
+    const remoteAddress = row.querySelectorAll('.network-address-cell')[1].textContent;
+    const ip = remoteAddress.split(':')[0];
+    alert(`Performing WHOIS lookup for ${ip}...`);
+}
+
+function blockConnection(button) {
+    const row = button.closest('tr');
+    const remoteAddress = row.querySelectorAll('.network-address-cell')[1].textContent;
+    if (confirm(`Are you sure you want to block connections to ${remoteAddress}?`)) {
+        alert(`Blocking connection to ${remoteAddress}...`);
+        row.remove();
+        
+        // Update count
+        const tableBody = document.getElementById('networkTableBody');
+        const resultsCount = document.getElementById('networkResultsCount');
+        if (resultsCount && tableBody) {
+            const remainingRows = tableBody.querySelectorAll('tr').length;
+            resultsCount.textContent = remainingRows;
+            
+            // Show empty state if no rows left
+            if (remainingRows === 0) {
+                const tableWrapper = document.querySelector('.network-table-wrapper');
+                const emptyState = document.querySelector('#networkAlerts .malware-alerts-empty');
+                if (tableWrapper) tableWrapper.style.display = 'none';
+                if (emptyState) emptyState.style.display = 'block';
+                resultsCount.style.display = 'none';
+            }
+        }
+    }
+}
+
+// Auto-convert network data when new connections are detected
+function observeNetworkChanges() {
+    const networkAlerts = document.getElementById('networkAlerts');
+    if (!networkAlerts) return;
+    
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
+                // Check if new network data was added
+                const hasNewConnections = Array.from(mutation.addedNodes).some(node => 
+                    node.nodeType === Node.ELEMENT_NODE && 
+                    (node.classList.contains('malware-alert') || 
+                     node.hasAttribute('data-network') || 
+                     node.classList.contains('network-connection'))
+                );
+                
+                if (hasNewConnections) {
+                    // Delay conversion to ensure all data is loaded
+                    setTimeout(convertNetworkDataToTable, 100);
+                }
+            }
+        });
+    });
+    
+    observer.observe(networkAlerts, {
+        childList: true,
+        subtree: true
+    });
+}
+
+// Enhanced network monitoring with better data display
+function enhanceNetworkMonitoring() {
+    // Override the existing network alert handler to format data properly
+    if (window.electronAPI && window.electronAPI.onNetworkAlert) {
+        const originalHandler = window.electronAPI.onNetworkAlert;
+        window.electronAPI.onNetworkAlert = function(callback) {
+            return originalHandler((alert) => {
+                // Format the alert data before displaying
+                const formattedAlert = formatNetworkAlert(alert);
+                callback(formattedAlert);
+                
+                // Auto-convert to table after a short delay
+                setTimeout(convertNetworkDataToTable, 200);
+            });
+        };
+    }
+}
+
+function formatNetworkAlert(alert) {
+    // Enhance the alert data with better formatting
+    if (alert && typeof alert === 'object') {
+        return {
+            ...alert,
+            formatted: true,
+            displayTime: new Date().toLocaleTimeString(),
+            processInfo: alert.process || 'Unknown Process',
+            connectionDetails: `${alert.localAddress || 'N/A'} -> ${alert.remoteAddress || 'N/A'}`,
+            dataTransfer: `Sent: ${formatBytes(alert.bytesSent || 0)}, Received: ${formatBytes(alert.bytesReceived || 0)}`
+        };
+    }
+    return alert;
+}
+
+// Initialize network monitoring enhancements
+document.addEventListener('DOMContentLoaded', () => {
+    // Convert existing network data
+    setTimeout(convertNetworkDataToTable, 500);
+    
+    // Set up observer for new network connections
+    observeNetworkChanges();
+    
+    // Enhance network monitoring
+    enhanceNetworkMonitoring();
+});
