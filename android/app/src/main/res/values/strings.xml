@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SEVE</string>
+    <string name="scan_media">Scan Media</string>
+    <string name="no_files_found">No media files found</string>
+    <string name="scanning">Scanning media files…</string>
+    <string name="permission_required">Storage permission required</string>
+    <string name="grant_permission">Grant Permission</string>
+</resources>
