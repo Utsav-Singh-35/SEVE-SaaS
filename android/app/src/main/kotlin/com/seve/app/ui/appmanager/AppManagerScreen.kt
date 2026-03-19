@@ -19,6 +19,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -29,7 +30,10 @@ import com.seve.app.data.model.AppInfo
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppManagerScreen(
-    viewModel: AppManagerViewModel = hiltViewModel()
+    viewModel: AppManagerViewModel = hiltViewModel(),
+    onNavigateToPermissionScanner: () -> Unit = {},
+    onNavigateToSideloaded: () -> Unit = {},
+    onNavigateToBehavior: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val filteredApps by viewModel.filteredApps.collectAsState(initial = emptyList())
@@ -37,7 +41,7 @@ fun AppManagerScreen(
     val searchQuery by viewModel.searchQuery.collectAsState()
     val showSystemApps by viewModel.showSystemApps.collectAsState()
     val sortBy by viewModel.sortBy.collectAsState()
-    
+
     var showSortMenu by remember { mutableStateOf(false) }
     var selectedApp by remember { mutableStateOf<AppInfo?>(null) }
     var showAppDialog by remember { mutableStateOf(false) }
@@ -125,7 +129,47 @@ fun AppManagerScreen(
                         onCheckedChange = { viewModel.toggleSystemApps() }
                     )
                 }
-                
+
+                // Security Analysis Section
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Security Analysis",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        SecuritySectionCard(
+                            title = "Permission\nScanner",
+                            emoji = "🔐",
+                            description = "Risk score by permissions",
+                            onClick = onNavigateToPermissionScanner,
+                            modifier = Modifier.weight(1f)
+                        )
+                        SecuritySectionCard(
+                            title = "Sideloaded\nApps",
+                            emoji = "⚠️",
+                            description = "Not from Play Store",
+                            onClick = onNavigateToSideloaded,
+                            modifier = Modifier.weight(1f)
+                        )
+                        SecuritySectionCard(
+                            title = "Behavior\nMonitor",
+                            emoji = "🧠",
+                            description = "Suspicious activity",
+                            onClick = onNavigateToBehavior,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+
                 Divider()
             }
         }
@@ -438,5 +482,43 @@ fun DetailRow(label: String, value: String) {
             text = value,
             style = MaterialTheme.typography.bodyMedium
         )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SecuritySectionCard(
+    title: String,
+    emoji: String,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        onClick = onClick,
+        modifier = modifier,
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A))
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(text = emoji, style = MaterialTheme.typography.titleLarge)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.Gray,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+        }
     }
 }

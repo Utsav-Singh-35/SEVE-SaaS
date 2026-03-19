@@ -35,6 +35,12 @@ import com.seve.app.ui.deletion.DeletionScreen
 import com.seve.app.ui.format.FormatScreen
 import com.seve.app.ui.splash.SplashScreen
 import com.seve.app.ui.appmanager.AppManagerScreen
+import com.seve.app.ui.security.PermissionScannerScreen
+import com.seve.app.ui.security.SideloadedAppsScreen
+import com.seve.app.ui.security.BehaviorMonitorScreen
+import com.seve.app.ui.monitor.BatteryCpuScreen
+import com.seve.app.ui.monitor.ApkScannerScreen
+import com.seve.app.ui.monitor.NetworkMonitorScreen
 import com.seve.app.ui.scanner.ScannerViewModel
 import com.seve.app.util.PermissionHelper
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -51,6 +57,12 @@ sealed class Screen(
     object AppManager : Screen("appmanager", "Apps", Icons.Filled.Settings, Icons.Outlined.Settings)
     object Format : Screen("format", "Format", Icons.Filled.Delete, Icons.Outlined.Delete)
     object Deletion : Screen("deletion", "Deletion", Icons.Filled.Home, Icons.Outlined.Home)
+    object PermissionScanner : Screen("permission_scanner", "Permissions", Icons.Filled.Settings, Icons.Outlined.Settings)
+    object SideloadedApps : Screen("sideloaded_apps", "Sideloaded", Icons.Filled.Settings, Icons.Outlined.Settings)
+    object BehaviorMonitor : Screen("behavior_monitor", "Behavior", Icons.Filled.Settings, Icons.Outlined.Settings)
+    object BatteryCpu : Screen("battery_cpu", "Battery/CPU", Icons.Filled.Settings, Icons.Outlined.Settings)
+    object ApkScanner : Screen("apk_scanner", "APK Scanner", Icons.Filled.Settings, Icons.Outlined.Settings)
+    object NetworkMonitor : Screen("network_monitor", "Network", Icons.Filled.Settings, Icons.Outlined.Settings)
 }
 
 @Composable
@@ -71,7 +83,13 @@ fun SeveNavigation() {
             
             // Only show bottom bar on main screens (not splash or deletion)
             if (currentDestination?.route != Screen.Deletion.route && 
-                currentDestination?.route != Screen.Splash.route) {
+                currentDestination?.route != Screen.Splash.route &&
+                currentDestination?.route != Screen.PermissionScanner.route &&
+                currentDestination?.route != Screen.SideloadedApps.route &&
+                currentDestination?.route != Screen.BehaviorMonitor.route &&
+                currentDestination?.route != Screen.BatteryCpu.route &&
+                currentDestination?.route != Screen.ApkScanner.route &&
+                currentDestination?.route != Screen.NetworkMonitor.route) {
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -143,7 +161,10 @@ fun SeveNavigation() {
                     viewModel = scannerViewModel,
                     onNavigateToDelete = {
                         navController.navigate(Screen.Deletion.route)
-                    }
+                    },
+                    onNavigateToBatteryCpu = { navController.navigate(Screen.BatteryCpu.route) },
+                    onNavigateToApkScanner = { navController.navigate(Screen.ApkScanner.route) },
+                    onNavigateToNetworkMonitor = { navController.navigate(Screen.NetworkMonitor.route) }
                 )
             }
             composable(Screen.Media.route) {
@@ -155,7 +176,29 @@ fun SeveNavigation() {
                 )
             }
             composable(Screen.AppManager.route) {
-                AppManagerScreen()
+                AppManagerScreen(
+                    onNavigateToPermissionScanner = { navController.navigate(Screen.PermissionScanner.route) },
+                    onNavigateToSideloaded = { navController.navigate(Screen.SideloadedApps.route) },
+                    onNavigateToBehavior = { navController.navigate(Screen.BehaviorMonitor.route) }
+                )
+            }
+            composable(Screen.PermissionScanner.route) {
+                PermissionScannerScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Screen.SideloadedApps.route) {
+                SideloadedAppsScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Screen.BehaviorMonitor.route) {
+                BehaviorMonitorScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Screen.BatteryCpu.route) {
+                BatteryCpuScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Screen.ApkScanner.route) {
+                ApkScannerScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Screen.NetworkMonitor.route) {
+                NetworkMonitorScreen(onBack = { navController.popBackStack() })
             }
             composable(Screen.Format.route) {
                 FormatScreen(
