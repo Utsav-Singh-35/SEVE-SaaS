@@ -11,16 +11,19 @@ data class AppInfo(
     val installDate: Long,
     val updateDate: Long,
     val appSize: Long,
+    val totalStorageBytes: Long = 0L,
     val isSystemApp: Boolean,
     val isEnabled: Boolean
 ) {
-    fun getSizeFormatted(): String {
-        return when {
-            appSize < 1024 -> "$appSize B"
-            appSize < 1024 * 1024 -> "${appSize / 1024} KB"
-            appSize < 1024 * 1024 * 1024 -> "${appSize / (1024 * 1024)} MB"
-            else -> "${appSize / (1024 * 1024 * 1024)} GB"
-        }
+    fun getSizeFormatted(): String = formatBytes(appSize)
+
+    fun getTotalStorageFormatted(): String = formatBytes(totalStorageBytes)
+
+    private fun formatBytes(bytes: Long): String = when {
+        bytes < 1024 -> "$bytes B"
+        bytes < 1024 * 1024 -> "${bytes / 1024} KB"
+        bytes < 1024 * 1024 * 1024 -> "${bytes / (1024 * 1024)} MB"
+        else -> "${bytes / (1024 * 1024 * 1024)} GB"
     }
     
     fun getInstallDateFormatted(): String {

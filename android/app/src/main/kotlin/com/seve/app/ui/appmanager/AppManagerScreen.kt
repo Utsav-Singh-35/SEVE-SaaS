@@ -8,6 +8,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -22,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -52,65 +55,81 @@ fun AppManagerScreen(
                 TopAppBar(
                     title = { Text("App Manager") },
                     actions = {
-                        // Sort menu
-                        IconButton(onClick = { showSortMenu = true }) {
-                            Icon(Icons.Default.MoreVert, "Sort")
+                        IconButton(onClick = { viewModel.scanApps() }) {
+                            Icon(Icons.Default.Refresh, "Refresh")
+                        }
+                    }
+                )
+
+                // Search + Filter row
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { viewModel.updateSearchQuery(it) },
+                        modifier = Modifier.weight(1f),
+                        placeholder = { Text("Search apps...", style = MaterialTheme.typography.bodySmall) },
+                        leadingIcon = {
+                            Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                        },
+                        trailingIcon = {
+                            if (searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { viewModel.clearSearch() }, modifier = Modifier.size(18.dp)) {
+                                    Icon(Icons.Default.Close, contentDescription = "Clear", modifier = Modifier.size(16.dp))
+                                }
+                            }
+                        },
+                        singleLine = true,
+                        shape = MaterialTheme.shapes.medium,
+                        textStyle = MaterialTheme.typography.bodySmall
+                    )
+
+                    // Filter button
+                    Box {
+                        OutlinedButton(
+                            onClick = { showSortMenu = true },
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Icon(Icons.Default.MoreVert, contentDescription = "Filter", modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = when (sortBy) {
+                                    AppManagerViewModel.SortBy.NAME -> "A-Z"
+                                    AppManagerViewModel.SortBy.SIZE_HIGH -> "Size ↓"
+                                    AppManagerViewModel.SortBy.SIZE_LOW -> "Size ↑"
+                                    AppManagerViewModel.SortBy.INSTALL_DATE -> "Date"
+                                },
+                                style = MaterialTheme.typography.labelSmall
+                            )
                         }
                         DropdownMenu(
                             expanded = showSortMenu,
                             onDismissRequest = { showSortMenu = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text("Sort by Name") },
-                                onClick = {
-                                    viewModel.setSortBy(AppManagerViewModel.SortBy.NAME)
-                                    showSortMenu = false
-                                }
+                                text = { Text("Name A → Z") },
+                                onClick = { viewModel.setSortBy(AppManagerViewModel.SortBy.NAME); showSortMenu = false }
                             )
                             DropdownMenuItem(
-                                text = { Text("Sort by Size") },
-                                onClick = {
-                                    viewModel.setSortBy(AppManagerViewModel.SortBy.SIZE)
-                                    showSortMenu = false
-                                }
+                                text = { Text("Storage: High → Low") },
+                                onClick = { viewModel.setSortBy(AppManagerViewModel.SortBy.SIZE_HIGH); showSortMenu = false }
                             )
                             DropdownMenuItem(
-                                text = { Text("Sort by Install Date") },
-                                onClick = {
-                                    viewModel.setSortBy(AppManagerViewModel.SortBy.INSTALL_DATE)
-                                    showSortMenu = false
-                                }
+                                text = { Text("Storage: Low → High") },
+                                onClick = { viewModel.setSortBy(AppManagerViewModel.SortBy.SIZE_LOW); showSortMenu = false }
                             )
-                        }
-                        
-                        // Refresh
-                        IconButton(onClick = { viewModel.scanApps() }) {
-                            Icon(Icons.Default.Refresh, "Refresh")
+                            DropdownMenuItem(
+                                text = { Text("Install Date: Newest") },
+                                onClick = { viewModel.setSortBy(AppManagerViewModel.SortBy.INSTALL_DATE); showSortMenu = false }
+                            )
                         }
                     }
-                )
-                
-                // Search Bar
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { viewModel.updateSearchQuery(it) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    placeholder = { Text("Search apps...") },
-                    leadingIcon = {
-                        Icon(Icons.Default.Search, contentDescription = "Search")
-                    },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { viewModel.clearSearch() }) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear")
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    shape = MaterialTheme.shapes.medium
-                )
+                }
                 
                 // System apps toggle
                 Row(
@@ -429,10 +448,14 @@ fun AppDetailsDialog(
         },
         title = { Text(app.appName) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 DetailRow("Package", app.packageName)
                 DetailRow("Version", "${app.versionName} (${app.versionCode})")
-                DetailRow("Size", app.getSizeFormatted())
+                DetailRow("APK Size", app.getSizeFormatted())
+                DetailRow("Total Storage", app.getTotalStorageFormatted())
                 DetailRow("Installed", app.getInstallDateFormatted())
                 DetailRow("Type", if (app.isSystemApp) "System App" else "User App")
                 DetailRow("Status", if (app.isEnabled) "Enabled" else "Disabled")

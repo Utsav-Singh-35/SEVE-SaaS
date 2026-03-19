@@ -39,21 +39,17 @@ class AppManagerViewModel @Inject constructor(
         _sortBy
     ) { apps, query, showSystem, sort ->
         apps
+            .filter { app -> if (!showSystem && app.isSystemApp) false else true }
             .filter { app ->
-                // Filter system apps
-                if (!showSystem && app.isSystemApp) false else true
-            }
-            .filter { app ->
-                // Filter by search query
-                query.isEmpty() || 
+                query.isEmpty() ||
                 app.appName.contains(query, ignoreCase = true) ||
                 app.packageName.contains(query, ignoreCase = true)
             }
             .let { filteredList ->
-                // Sort
                 when (sort) {
                     SortBy.NAME -> filteredList.sortedBy { it.appName.lowercase() }
-                    SortBy.SIZE -> filteredList.sortedByDescending { it.appSize }
+                    SortBy.SIZE_HIGH -> filteredList.sortedByDescending { it.totalStorageBytes }
+                    SortBy.SIZE_LOW -> filteredList.sortedBy { it.totalStorageBytes }
                     SortBy.INSTALL_DATE -> filteredList.sortedByDescending { it.installDate }
                 }
             }
@@ -94,6 +90,6 @@ class AppManagerViewModel @Inject constructor(
     }
     
     enum class SortBy {
-        NAME, SIZE, INSTALL_DATE
+        NAME, SIZE_HIGH, SIZE_LOW, INSTALL_DATE
     }
 }
