@@ -97,15 +97,7 @@ fun AppManagerScreen(
                         ) {
                             Icon(Icons.Default.MoreVert, contentDescription = "Filter", modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text(
-                                text = when (sortBy) {
-                                    AppManagerViewModel.SortBy.NAME -> "A-Z"
-                                    AppManagerViewModel.SortBy.SIZE_HIGH -> "Size ↓"
-                                    AppManagerViewModel.SortBy.SIZE_LOW -> "Size ↑"
-                                    AppManagerViewModel.SortBy.INSTALL_DATE -> "Date"
-                                },
-                                style = MaterialTheme.typography.labelSmall
-                            )
+                            Text("Filter", style = MaterialTheme.typography.labelSmall)
                         }
                         DropdownMenu(
                             expanded = showSortMenu,
@@ -454,11 +446,14 @@ fun AppDetailsDialog(
             ) {
                 DetailRow("Package", app.packageName)
                 DetailRow("Version", "${app.versionName} (${app.versionCode})")
-                DetailRow("APK Size", app.getSizeFormatted())
-                DetailRow("Total Storage", app.getTotalStorageFormatted())
                 DetailRow("Installed", app.getInstallDateFormatted())
                 DetailRow("Type", if (app.isSystemApp) "System App" else "User App")
                 DetailRow("Status", if (app.isEnabled) "Enabled" else "Disabled")
+                Divider(color = Color.White.copy(alpha = 0.1f))
+                DetailRow("APK Size", app.getSizeFormatted())
+                DetailRow("User Data", app.getDataFormatted())
+                DetailRow("Cache", app.getCacheFormatted())
+                DetailRow("Total Storage", app.getTotalStorageFormatted())
             }
         },
         confirmButton = {

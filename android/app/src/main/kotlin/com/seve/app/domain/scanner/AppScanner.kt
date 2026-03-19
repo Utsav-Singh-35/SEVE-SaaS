@@ -1,16 +1,18 @@
 package com.seve.app.domain.scanner
 
+import android.app.AppOpsManager
 import android.app.usage.StorageStatsManager
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Process
+import android.os.UserHandle
 import android.os.storage.StorageManager
 import com.seve.app.data.model.AppInfo
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -18,6 +20,34 @@ import javax.inject.Singleton
 class AppScanner @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
+
+    private fun hasUsageStatsPermission(): Boolean {
+        val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            appOps.unsafeCheckOpNoThrow(
+                AppOpsManager.OPSTR_GET_USAGE_STATS,
+                Process.myUid(),
+                context.packageName
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            appOps.checkOpNoThrow(
+                AppOpsManager.OPSTR_GET_USAGE_STATS,
+                Process.myUid(),
+                context.packageName
+            )
+        }
+        return mode == AppOpsManager.MODE_ALLOWED
+    }
+
+    private fun walkDirSize(path: String?): Long {
+        if (path == null) return 0L
+        return try {
+            java.io.File(path).walkTopDown()
+                .filter { it.isFile }
+                .sumOf { it.length() }
+        } catch (_: Exception) { 0L }
+    }
 
     suspend fun scanInstalledApps(): Result<List<AppInfo>> = withContext(Dispatchers.IO) {
         try {
@@ -61,22 +91,31 @@ class AppScanner @Inject constructor(
 
                     val appSize = try { java.io.File(appInfo.sourceDir).length() } catch (_: Exception) { 0L }
 
-                    // Total storage = app + data + cache via StorageStatsManager (API 26+)
-                    val totalStorageBytes = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && storageStatsManager != null) {
+                    // Get data + cache bytes
+                    var dataBytes = 0L
+                    var cacheBytes = 0L
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && storageStatsManager != null && hasUsageStatsPermission()) {
                         try {
-                            val uid = appInfo.uid
-                            val storageUuid = try {
-                                StorageManager.UUID_DEFAULT
-                            } catch (_: Exception) {
-                                UUID.fromString("00000000-0000-0000-0000-000000000000")
-                            }
-                            val stats = storageStatsManager.queryStatsForUid(storageUuid, uid)
-                            stats.appBytes + stats.dataBytes + stats.cacheBytes
-                        } catch (_: Exception) {
-                            appSize
-                        }
-                    } else {
-                        appSize
+                            val storageManager = context.getSystemService(Context.STORAGE_SERVICE) as StorageManager
+                            val storageUuid = storageManager.getUuidForPath(
+                                java.io.File(appInfo.dataDir ?: appInfo.sourceDir)
+                            )
+                            val user: UserHandle = Process.myUserHandle()
+                            val stats = storageStatsManager.queryStatsForPackage(
+                                storageUuid, appInfo.packageName, user
+                            )
+                            dataBytes = stats.dataBytes
+                            cacheBytes = stats.cacheBytes
+                        } catch (_: Exception) {}
+                    }
+                    // Fallback: walk dataDir and cacheDir directly
+                    if (dataBytes == 0L) {
+                        dataBytes = walkDirSize(appInfo.dataDir)
+                    }
+                    if (cacheBytes == 0L && appInfo.dataDir != null) {
+                        cacheBytes = walkDirSize("${appInfo.dataDir}/cache")
+                        // subtract cache from data to avoid double-counting
+                        dataBytes = maxOf(0L, dataBytes - cacheBytes)
                     }
 
                     apps.add(
@@ -89,7 +128,8 @@ class AppScanner @Inject constructor(
                             installDate = packageInfo.firstInstallTime,
                             updateDate = packageInfo.lastUpdateTime,
                             appSize = appSize,
-                            totalStorageBytes = totalStorageBytes,
+                            dataBytes = dataBytes,
+                            cacheBytes = cacheBytes,
                             isSystemApp = isSystemApp,
                             isEnabled = appInfo.enabled
                         )
