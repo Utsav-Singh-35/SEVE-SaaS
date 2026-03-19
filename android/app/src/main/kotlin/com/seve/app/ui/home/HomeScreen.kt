@@ -230,7 +230,7 @@ fun ResourceInfoRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Phone,
+                    imageVector = icon,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp),
                     tint = color

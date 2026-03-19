@@ -18,6 +18,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 
 @Composable
 fun FormatScreen(
+    onFormatComplete: () -> Unit,
     viewModel: FormatViewModel = hiltViewModel()
 ) {
     val isFormatting by viewModel.isFormatting.collectAsState()
@@ -26,6 +27,16 @@ fun FormatScreen(
     
     var showMediaConfirmDialog by remember { mutableStateOf(false) }
     var showDeviceConfirmDialog by remember { mutableStateOf(false) }
+    
+    // Track if formatting was in progress to trigger completion callback
+    var wasFormatting by remember { mutableStateOf(false) }
+    
+    LaunchedEffect(isFormatting) {
+        if (wasFormatting && !isFormatting) {
+            onFormatComplete()
+        }
+        wasFormatting = isFormatting
+    }
     
     Box(
         modifier = Modifier
@@ -51,7 +62,6 @@ fun FormatScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.Gray
             )
-
 
             Spacer(modifier = Modifier.height(8.dp))
             
@@ -101,7 +111,6 @@ fun FormatScreen(
                 }
             }
 
-
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
@@ -147,7 +156,6 @@ fun FormatScreen(
                     }
                 }
             }
-
 
             if (isFormatting) {
                 Card(
@@ -220,7 +228,6 @@ fun FormatScreen(
             }
         }
     }
-
 
     if (showMediaConfirmDialog) {
         AlertDialog(

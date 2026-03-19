@@ -5,12 +5,14 @@ import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.seve.app.admin.DeviceAdminManager
+import com.seve.app.data.model.MediaFile
 import com.seve.app.data.repository.FileRepository
 import com.seve.app.domain.eraser.SecureEraser
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -29,127 +31,94 @@ class FormatViewModel @Inject constructor(
     private val secureEraser: SecureEraser,
     private val deviceAdminManager: DeviceAdminManager
 ) : ViewModel() {
-    
+
     private val _isFormatting = MutableStateFlow(false)
     val isFormatting: StateFlow<Boolean> = _isFormatting
-    
+
     private val _formatProgress = MutableStateFlow(FormatProgress())
     val formatProgress: StateFlow<FormatProgress> = _formatProgress
-    
+
     private val _formatType = MutableStateFlow("")
     val formatType: StateFlow<String> = _formatType
-    
+
     private val _isDeviceAdmin = MutableStateFlow(false)
     val isDeviceAdmin: StateFlow<Boolean> = _isDeviceAdmin
-    
+
+    // Flips to true after media wipe finishes — UI observes this to call wipeData()
+    private val _triggerFactoryReset = MutableStateFlow(false)
+    val triggerFactoryReset: StateFlow<Boolean> = _triggerFactoryReset
+
     init {
-        checkDeviceAdminStatus()
+        refreshAdminStatus()
     }
-    
-    fun checkDeviceAdminStatus() {
+
+    fun refreshAdminStatus() {
         _isDeviceAdmin.value = deviceAdminManager.isAdminActive()
     }
-    
-    fun requestDeviceAdmin(): Intent {
-        return deviceAdminManager.requestAdminPermission()
-    }
-    
+
+    fun getRequestAdminIntent(): Intent = deviceAdminManager.requestAdminPermission()
+
     fun startFormatAllMedia() {
         viewModelScope.launch {
             _isFormatting.value = true
             _formatType.value = "Formatting All Media Files..."
-            
-            // Scan for all media files
-            fileRepository.scanMedia().collect { result ->
+            _formatProgress.value = FormatProgress()
+            try {
+                val result = fileRepository.scanMedia().first()
                 result.onSuccess { files ->
-                    _formatProgress.value = FormatProgress(
-                        totalFiles = files.size
-                    )
-                    
-                    // Erase each file using DoD 3-Pass
-                    files.forEachIndexed { index, file ->
-                        _formatProgress.value = _formatProgress.value.copy(
-                            currentFile = file.name,
-                            currentIndex = index + 1
-                        )
-                        
-                        secureEraser.secureErase(
-                            file = file.toFile(),
-                            method = SecureEraser.EraseMethod.DOD_3_PASS
-                        ) { passProgress ->
-                            val currentPass = when {
-                                passProgress <= 33 -> 1
-                                passProgress <= 66 -> 2
-                                else -> 3
-                            }
-                            
-                            val overallProgress = ((index.toFloat() / files.size) * 100 + 
-                                (passProgress.toFloat() / files.size)).toInt()
-                            
-                            _formatProgress.value = _formatProgress.value.copy(
-                                currentPass = currentPass,
-                                percentage = overallProgress
-                            )
-                        }
-                    }
-                    
-                    _formatProgress.value = _formatProgress.value.copy(
-                        percentage = 100
-                    )
-                }
+                    eraseFiles(files.filter { !it.isTrashed })
+                }.onFailure { it.printStackTrace() }
+            } finally {
+                _formatProgress.value = _formatProgress.value.copy(percentage = 100)
+                _isFormatting.value = false
             }
-            
-            _isFormatting.value = false
         }
     }
-    
+
     fun startFormatDevice() {
         viewModelScope.launch {
             _isFormatting.value = true
-            _formatType.value = "Formatting Device..."
-            
-            // First, format all media files
-            fileRepository.scanMedia().collect { result ->
+            _formatType.value = "Wiping Device — Erasing Media..."
+            _formatProgress.value = FormatProgress()
+            try {
+                val result = fileRepository.scanMedia().first()
                 result.onSuccess { files ->
-                    _formatProgress.value = FormatProgress(
-                        totalFiles = files.size
-                    )
-                    
-                    // Erase each file using DoD 3-Pass
-                    files.forEachIndexed { index, file ->
-                        _formatProgress.value = _formatProgress.value.copy(
-                            currentFile = file.name,
-                            currentIndex = index + 1
-                        )
-                        
-                        secureEraser.secureErase(
-                            file = file.toFile(),
-                            method = SecureEraser.EraseMethod.DOD_3_PASS
-                        ) { passProgress ->
-                            val currentPass = when {
-                                passProgress <= 33 -> 1
-                                passProgress <= 66 -> 2
-                                else -> 3
-                            }
-                            
-                            val overallProgress = ((index.toFloat() / files.size) * 100 + 
-                                (passProgress.toFloat() / files.size)).toInt()
-                            
-                            _formatProgress.value = _formatProgress.value.copy(
-                                currentPass = currentPass,
-                                percentage = overallProgress
-                            )
-                        }
-                    }
-                }
+                    eraseFiles(files.filter { !it.isTrashed })
+                }.onFailure { it.printStackTrace() }
+            } finally {
+                _formatProgress.value = _formatProgress.value.copy(percentage = 100)
+                _isFormatting.value = false
+                _triggerFactoryReset.value = true
             }
-            
-            // After erasing media files, perform factory reset
-            performFactoryReset()
         }
     }
-    
-    private fun performFactoryReset() {
+
+    /** Called from UI after observing triggerFactoryReset = true */
+    fun performFactoryReset() {
+        _triggerFactoryReset.value = false
         deviceAdminManager.performFactoryReset()
+    }
+
+    private suspend fun eraseFiles(files: List<MediaFile>) {
+        if (files.isEmpty()) return
+        _formatProgress.value = FormatProgress(totalFiles = files.size)
+        files.forEachIndexed { index, file ->
+            _formatProgress.value = _formatProgress.value.copy(
+                currentFile = file.name,
+                currentIndex = index + 1,
+                currentPass = 1
+            )
+            secureEraser.secureErase(
+                file = file.toFile(),
+                method = SecureEraser.EraseMethod.DOD_3_PASS
+            ) { passProgress ->
+                val fileContribution = 100f / files.size
+                _formatProgress.value = _formatProgress.value.copy(
+                    currentPass = when { passProgress <= 33 -> 1; passProgress <= 66 -> 2; else -> 3 },
+                    percentage = (index * fileContribution + (passProgress / 100f) * fileContribution)
+                        .toInt().coerceIn(0, 99)
+                )
+            }
+        }
     }
 }

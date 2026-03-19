@@ -9,6 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -149,14 +150,17 @@ class ScannerViewModel @Inject constructor(
     
     fun selectAllFiltered() {
         viewModelScope.launch {
-            filteredFiles.collect { files ->
-                _selectedFiles.value = files
-                return@collect
-            }
+            val files = filteredFiles.first()
+            _selectedFiles.value = files
         }
     }
     
     fun deselectAll() {
         _selectedFiles.value = emptyList()
+    }
+
+    /** Instantly removes files from the in-memory list after deletion */
+    fun removeFiles(files: List<MediaFile>) {
+        _mediaFiles.value = _mediaFiles.value.filterNot { it in files }
     }
 }

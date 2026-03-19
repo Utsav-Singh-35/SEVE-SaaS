@@ -1,6 +1,5 @@
 package com.seve.app.ui.splash
 
-import android.Manifest
 import android.app.Activity
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -30,57 +29,64 @@ fun SplashScreen(
     val context = LocalContext.current
     var permissionStep by remember { mutableStateOf(PermissionStep.SPLASH) }
     var showPermissionDialog by remember { mutableStateOf(false) }
-    
+
     // Media permissions launcher
     val mediaPermissionsLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
-    ) { permissions ->
-        val allGranted = permissions.values.all { it }
+    ) { results ->
+        val allGranted = results.values.all { it }
         if (allGranted) {
-            // Move to storage permission
-            permissionStep = PermissionStep.STORAGE
-            showPermissionDialog = true
+            // Media granted — now check if we also need MANAGE_EXTERNAL_STORAGE (Android 11+)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !PermissionHelper.hasManageStoragePermission()) {
+                permissionStep = PermissionStep.STORAGE
+                showPermissionDialog = true
+            } else {
+                // All done
+                onPermissionsGranted()
+            }
         } else {
-            // Show dialog explaining why permissions are needed
+            // Media denied — show explanation dialog
             permissionStep = PermissionStep.MEDIA
             showPermissionDialog = true
         }
     }
-    
-    // Storage permission launcher
+
+    // MANAGE_EXTERNAL_STORAGE launcher (Android 11+ only)
     val storagePermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) {
         if (PermissionHelper.hasManageStoragePermission()) {
-            // All permissions granted, proceed to app
             onPermissionsGranted()
         } else {
-            // Show dialog explaining storage permission is needed
+            permissionStep = PermissionStep.STORAGE
             showPermissionDialog = true
         }
     }
-    
-    // Auto-start permission flow after splash
+
+    // On first launch, check what's already granted and skip what we can
     LaunchedEffect(Unit) {
-        delay(2000) // Show splash for 2 seconds
-        permissionStep = PermissionStep.MEDIA
-        
-        // Request media permissions
-        val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            arrayOf(
-                Manifest.permission.READ_MEDIA_IMAGES,
-                Manifest.permission.READ_MEDIA_VIDEO,
-                Manifest.permission.READ_MEDIA_AUDIO
-            )
-        } else {
-            arrayOf(
-                Manifest.permission.READ_EXTERNAL_STORAGE,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE
-            )
+        delay(1500) // Splash display time
+
+        when {
+            // Everything already granted → go straight to app
+            PermissionHelper.hasAllPermissions(context) -> {
+                onPermissionsGranted()
+            }
+            // Media not granted yet → request media first
+            !PermissionHelper.hasMediaPermissions(context) -> {
+                permissionStep = PermissionStep.MEDIA
+                mediaPermissionsLauncher.launch(PermissionHelper.getRequiredMediaPermissions())
+            }
+            // Media granted but MANAGE_EXTERNAL_STORAGE missing (Android 11+)
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !PermissionHelper.hasManageStoragePermission() -> {
+                permissionStep = PermissionStep.STORAGE
+                showPermissionDialog = true
+            }
+            else -> onPermissionsGranted()
         }
-        mediaPermissionsLauncher.launch(permissions)
     }
-    
+
+    // UI
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -92,41 +98,27 @@ fun SplashScreen(
             verticalArrangement = Arrangement.spacedBy(24.dp),
             modifier = Modifier.padding(32.dp)
         ) {
-            // SEVE Logo
             Image(
                 painter = painterResource(id = R.drawable.seve_logo),
                 contentDescription = "SEVE Logo",
                 modifier = Modifier.size(120.dp),
                 contentScale = ContentScale.Fit
             )
-            
-            // SEVE Text
             Text(
                 text = "SEVE",
-                style = MaterialTheme.typography.displayLarge.copy(
-                    fontWeight = FontWeight.Bold
-                ),
+                style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.Bold),
                 color = Color.White
             )
-            
             Text(
                 text = "Secure Erase Verification Engine",
                 style = MaterialTheme.typography.titleMedium,
                 color = Color.Gray,
                 textAlign = TextAlign.Center
             )
-            
-            // Loading indicator during splash
             if (permissionStep == PermissionStep.SPLASH) {
                 Spacer(modifier = Modifier.height(32.dp))
-                CircularProgressIndicator(
-                    color = Color.Red,
-                    modifier = Modifier.size(48.dp)
-                )
-            }
-            
-            // Permission status
-            if (permissionStep != PermissionStep.SPLASH) {
+                CircularProgressIndicator(color = Color.Red, modifier = Modifier.size(48.dp))
+            } else {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     text = when (permissionStep) {
@@ -141,7 +133,7 @@ fun SplashScreen(
             }
         }
     }
-    
+
     // Permission explanation dialog
     if (showPermissionDialog) {
         AlertDialog(
@@ -149,18 +141,23 @@ fun SplashScreen(
             title = {
                 Text(
                     text = when (permissionStep) {
-                        PermissionStep.MEDIA -> "Media Permissions Required"
-                        PermissionStep.STORAGE -> "Storage Permission Required"
-                        else -> "Permissions Required"
+                        PermissionStep.MEDIA -> "Media Permission Required"
+                        PermissionStep.STORAGE -> "All Files Access Required"
+                        else -> "Permission Required"
                     }
                 )
             },
             text = {
                 Text(
                     text = when (permissionStep) {
-                        PermissionStep.MEDIA -> "SEVE needs access to your photos, videos, and audio files to scan and securely delete them. This is essential for the app to function."
-                        PermissionStep.STORAGE -> "SEVE needs full storage access to find and delete all media files, including hidden files. This ensures complete secure deletion."
-                        else -> "SEVE needs permissions to function properly."
+                        PermissionStep.MEDIA ->
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                                "SEVE needs access to Photos, Videos and Audio to scan and securely delete them."
+                            else
+                                "SEVE needs storage access to scan and securely delete media files."
+                        PermissionStep.STORAGE ->
+                            "SEVE needs 'All Files Access' to securely overwrite and delete files.\n\nTap Allow → find SEVE → enable the toggle."
+                        else -> "SEVE needs permissions to function."
                     }
                 )
             },
@@ -169,42 +166,20 @@ fun SplashScreen(
                     onClick = {
                         showPermissionDialog = false
                         when (permissionStep) {
-                            PermissionStep.MEDIA -> {
-                                val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                    arrayOf(
-                                        Manifest.permission.READ_MEDIA_IMAGES,
-                                        Manifest.permission.READ_MEDIA_VIDEO,
-                                        Manifest.permission.READ_MEDIA_AUDIO
-                                    )
-                                } else {
-                                    arrayOf(
-                                        Manifest.permission.READ_EXTERNAL_STORAGE,
-                                        Manifest.permission.WRITE_EXTERNAL_STORAGE
-                                    )
-                                }
-                                mediaPermissionsLauncher.launch(permissions)
-                            }
-                            PermissionStep.STORAGE -> {
-                                val intent = PermissionHelper.createManageStorageIntent(context)
-                                storagePermissionLauncher.launch(intent)
-                            }
+                            PermissionStep.MEDIA ->
+                                mediaPermissionsLauncher.launch(PermissionHelper.getRequiredMediaPermissions())
+                            PermissionStep.STORAGE ->
+                                storagePermissionLauncher.launch(PermissionHelper.createManageStorageIntent(context))
                             else -> {}
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.Red
-                    )
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
                 ) {
                     Text("Grant Permission")
                 }
             },
             dismissButton = {
-                TextButton(
-                    onClick = {
-                        // Close app if permissions denied
-                        (context as? Activity)?.finish()
-                    }
-                ) {
+                TextButton(onClick = { (context as? Activity)?.finish() }) {
                     Text("Exit App")
                 }
             }
@@ -212,8 +187,4 @@ fun SplashScreen(
     }
 }
 
-enum class PermissionStep {
-    SPLASH,
-    MEDIA,
-    STORAGE
-}
+enum class PermissionStep { SPLASH, MEDIA, STORAGE }

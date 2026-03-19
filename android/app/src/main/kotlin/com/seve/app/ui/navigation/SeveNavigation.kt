@@ -58,9 +58,10 @@ fun SeveNavigation() {
     val navController = rememberNavController()
     val items = listOf(Screen.Home, Screen.Media, Screen.AppManager, Screen.Format)
     val scannerViewModel: ScannerViewModel = hiltViewModel()
+    val context = androidx.compose.ui.platform.LocalContext.current
     
-    // Check if permissions are already granted
-    val hasPermissions = PermissionHelper.hasManageStoragePermission()
+    // Check permissions reactively on every composition
+    val hasPermissions = PermissionHelper.hasAllPermissions(context)
     val startDestination = if (hasPermissions) Screen.Home.route else Screen.Splash.route
     
     Scaffold(
@@ -157,14 +158,20 @@ fun SeveNavigation() {
                 AppManagerScreen()
             }
             composable(Screen.Format.route) {
-                FormatScreen()
+                FormatScreen(
+                    onFormatComplete = { scannerViewModel.scanMedia() }
+                )
             }
             composable(Screen.Deletion.route) {
                 val selectedFiles by scannerViewModel.selectedFiles.collectAsState()
                 DeletionScreen(
                     files = selectedFiles,
                     onComplete = {
+                        // Remove deleted files from the in-memory list immediately,
+                        // then trigger a background rescan to fully sync with MediaStore
+                        scannerViewModel.removeFiles(selectedFiles)
                         scannerViewModel.clearSelection()
+                        scannerViewModel.scanMedia()
                         navController.popBackStack()
                     },
                     onCancel = {

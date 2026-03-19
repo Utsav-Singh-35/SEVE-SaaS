@@ -1,8 +1,5 @@
 package com.seve.app.ui.media
 
-import android.Manifest
-import android.app.Activity
-import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -25,17 +22,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.google.accompanist.permissions.rememberMultiplePermissionsState
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.seve.app.data.model.MediaFile
 import com.seve.app.ui.scanner.MediaFileCard
 import com.seve.app.ui.scanner.MediaTypeSection
 import com.seve.app.ui.scanner.ScannerViewModel
 import com.seve.app.util.PermissionHelper
 
-@OptIn(ExperimentalPermissionsApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MediaScreen(
     viewModel: ScannerViewModel = hiltViewModel(),
@@ -49,35 +47,40 @@ fun MediaScreen(
     val selectedFilter by viewModel.selectedFilter.collectAsState()
     val selectedDocumentFilter by viewModel.selectedDocumentFilter.collectAsState()
     val showTrashOnly by viewModel.showTrashOnly.collectAsState()
-    
-    // Track storage permission state
+
+    // Check permissions — re-evaluated on every resume
     var hasStoragePermission by remember { mutableStateOf(PermissionHelper.hasManageStoragePermission()) }
+    var hasMediaPermission by remember { mutableStateOf(PermissionHelper.hasMediaPermissions(context)) }
     var showPermissionDialog by remember { mutableStateOf(false) }
-    
-    // Launcher for storage permission
+
+    // Launcher for media permissions (runtime request)
+    val mediaPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        hasMediaPermission = results.values.all { it }
+        if (hasMediaPermission) {
+            viewModel.scanMedia()
+        }
+    }
+
+    // Launcher for MANAGE_EXTERNAL_STORAGE (settings page)
     val storagePermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) {
         hasStoragePermission = PermissionHelper.hasManageStoragePermission()
     }
-    
-    // Request permissions
-    val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        listOf(
-            Manifest.permission.READ_MEDIA_IMAGES,
-            Manifest.permission.READ_MEDIA_VIDEO,
-            Manifest.permission.READ_MEDIA_AUDIO
-        )
-    } else {
-        listOf(Manifest.permission.READ_EXTERNAL_STORAGE)
-    }
-    
-    val permissionsState = rememberMultiplePermissionsState(permissions)
-    
-    LaunchedEffect(Unit) {
-        if (!permissionsState.allPermissionsGranted) {
-            permissionsState.launchMultiplePermissionRequest()
+
+    // Re-check on every resume (user may have toggled permissions in Settings)
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasStoragePermission = PermissionHelper.hasManageStoragePermission()
+                hasMediaPermission = PermissionHelper.hasMediaPermissions(context)
+            }
         }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     
     // Permission explanation dialog
@@ -287,7 +290,7 @@ fun MediaScreen(
             }
         }
     ) { padding ->
-        if (!permissionsState.allPermissionsGranted) {
+        if (!hasMediaPermission) {
             // Permission request UI
             Box(
                 modifier = Modifier
@@ -313,7 +316,9 @@ fun MediaScreen(
                         text = "SEVE needs access to scan and securely erase media files",
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    Button(onClick = { permissionsState.launchMultiplePermissionRequest() }) {
+                    Button(onClick = {
+                        mediaPermissionLauncher.launch(PermissionHelper.getRequiredMediaPermissions())
+                    }) {
                         Text("Grant Permission")
                     }
                 }
