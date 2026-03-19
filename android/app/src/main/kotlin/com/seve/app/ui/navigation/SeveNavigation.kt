@@ -127,6 +127,10 @@ fun SeveNavigation() {
                                 selected = isSelected,
                                 onClick = {
                                     clicked = true
+                                    // Auto-scan when navigating to Media tab
+                                    if (screen.route == Screen.Media.route) {
+                                        scannerViewModel.scanMedia()
+                                    }
                                     navController.navigate(screen.route) {
                                         popUpTo(navController.graph.findStartDestination().id) {
                                             saveState = true

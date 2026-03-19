@@ -49,7 +49,12 @@ fun HomeScreen(
     val mediaFiles by viewModel.mediaFiles.collectAsState()
     val selectedFiles by viewModel.selectedFiles.collectAsState()
     val isScanning by viewModel.isScanning.collectAsState()
-    
+
+    // Auto-scan on first open
+    LaunchedEffect(Unit) {
+        viewModel.scanMedia()
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -77,15 +82,9 @@ fun HomeScreen(
         // Statistics with Icons
         EnhancedStatsCard(
             mediaFiles = mediaFiles,
-            selectedFiles = selectedFiles
-        )
-        
-        // Quick Actions with Better Design
-        EnhancedActionsCard(
+            selectedFiles = selectedFiles,
             isScanning = isScanning,
-            selectedCount = selectedFiles.size,
-            onScan = { viewModel.scanMedia() },
-            onDelete = onNavigateToDelete
+            onScan = { viewModel.scanMedia() }
         )
         
         // Security Features with Icons
@@ -337,7 +336,9 @@ fun ResourceInfoRow(
 @Composable
 fun EnhancedStatsCard(
     mediaFiles: List<com.seve.app.data.model.MediaFile>,
-    selectedFiles: List<com.seve.app.data.model.MediaFile>
+    selectedFiles: List<com.seve.app.data.model.MediaFile>,
+    isScanning: Boolean = false,
+    onScan: () -> Unit = {}
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -352,13 +353,39 @@ fun EnhancedStatsCard(
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(
-                text = "Media Statistics",
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.SemiBold
-                ),
-                color = MaterialTheme.colorScheme.onSecondaryContainer
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Media Statistics",
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+                IconButton(
+                    onClick = onScan,
+                    enabled = !isScanning,
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    if (isScanning) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Refresh",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+            }
             
             Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
             
