@@ -10,14 +10,19 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import com.seve.app.domain.security.AppRiskInfo
 import com.seve.app.domain.security.PermissionRisk
 import com.seve.app.domain.security.RiskLevel
@@ -31,6 +36,11 @@ fun PermissionScannerScreen(
     val results by viewModel.permissionScanResults.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     var selectedApp by remember { mutableStateOf<AppRiskInfo?>(null) }
+    var showSystemApps by remember { mutableStateOf(false) }
+
+    val displayedResults = remember(results, showSystemApps) {
+        if (showSystemApps) results else results.filter { !it.isSystemApp }
+    }
 
     LaunchedEffect(Unit) {
         if (results.isEmpty()) viewModel.runPermissionScan()
@@ -79,9 +89,9 @@ fun PermissionScannerScreen(
             ) {
                 // Summary header
                 item {
-                    val dangerous = results.count { it.riskLevel == RiskLevel.DANGEROUS }
-                    val suspicious = results.count { it.riskLevel == RiskLevel.SUSPICIOUS }
-                    val safe = results.count { it.riskLevel == RiskLevel.SAFE }
+                    val dangerous = displayedResults.count { it.riskLevel == RiskLevel.DANGEROUS }
+                    val suspicious = displayedResults.count { it.riskLevel == RiskLevel.SUSPICIOUS }
+                    val safe = displayedResults.count { it.riskLevel == RiskLevel.SAFE }
                     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A))) {
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -95,7 +105,45 @@ fun PermissionScannerScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                 }
 
-                items(results, key = { it.packageName }) { app ->
+                // System apps toggle
+                item {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A))) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(
+                                    "Show System Apps",
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Text(
+                                    "${displayedResults.size} apps shown",
+                                    color = Color.Gray,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                            Switch(
+                                checked = showSystemApps,
+                                onCheckedChange = { showSystemApps = it },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = Color.White,
+                                    checkedTrackColor = Color.Red,
+                                    uncheckedThumbColor = Color.Gray,
+                                    uncheckedTrackColor = Color(0xFF333333)
+                                )
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
+
+                items(displayedResults, key = { it.packageName }) { app ->
                     AppRiskCard(app = app, onClick = { selectedApp = app })
                 }
             }
@@ -202,6 +250,7 @@ fun RiskBadge(level: RiskLevel) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppPermissionDetailSheet(app: AppRiskInfo, onDismiss: () -> Unit) {
+    val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Color(0xFF1A1A1A),
@@ -264,7 +313,29 @@ fun AppPermissionDetailSheet(app: AppRiskInfo, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close", color = Color.Red) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(
+                    onClick = {
+                        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.fromParts("package", app.packageName, null)
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        context.startActivity(intent)
+                    }
+                ) {
+                    Icon(
+                        Icons.Default.Settings,
+                        contentDescription = "App Settings",
+                        tint = Color(0xFFFF9800),
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text("Settings", color = Color(0xFFFF9800))
+                }
+                TextButton(onClick = onDismiss) {
+                    Text("Close", color = Color.Red)
+                }
+            }
         }
     )
 }

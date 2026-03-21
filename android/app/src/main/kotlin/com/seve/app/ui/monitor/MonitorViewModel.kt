@@ -1,12 +1,12 @@
 package com.seve.app.ui.monitor
 
+import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
-import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -15,9 +15,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import java.io.BufferedReader
-import java.io.File
-import java.io.InputStreamReader
 import java.net.NetworkInterface
 import javax.inject.Inject
 
@@ -31,10 +28,23 @@ data class BatteryInfo(
 )
 
 data class CpuProcessInfo(
-    val pid: String,
+    val pid: Int,
     val name: String,
-    val cpuUsage: String,
+    val importance: String,
     val isHighActivity: Boolean
+)
+
+data class RecentAppInfo(
+    val packageName: String,
+    val appName: String,
+    val lastUsed: Long,
+    val totalForegroundMs: Long
+)
+
+data class RunningServiceInfo(
+    val packageName: String,
+    val appName: String,
+    val startedAt: Long
 )
 
 data class NetworkInterfaceInfo(
@@ -66,6 +76,15 @@ class MonitorViewModel @Inject constructor(
 
     private val _isLoadingCpu = MutableStateFlow(false)
     val isLoadingCpu: StateFlow<Boolean> = _isLoadingCpu
+
+    private val _recentApps = MutableStateFlow<List<RecentAppInfo>>(emptyList())
+    val recentApps: StateFlow<List<RecentAppInfo>> = _recentApps
+
+    private val _runningServices = MutableStateFlow<List<RunningServiceInfo>>(emptyList())
+    val runningServices: StateFlow<List<RunningServiceInfo>> = _runningServices
+
+    private val _isLoadingActivity = MutableStateFlow(false)
+    val isLoadingActivity: StateFlow<Boolean> = _isLoadingActivity
 
     private val _networkInterfaces = MutableStateFlow<List<NetworkInterfaceInfo>>(emptyList())
     val networkInterfaces: StateFlow<List<NetworkInterfaceInfo>> = _networkInterfaces
@@ -135,40 +154,97 @@ class MonitorViewModel @Inject constructor(
         _batteryInfo.value = BatteryInfo(batteryPct, isCharging, chargeSource, temp, voltage, health)
     }
 
-    fun loadCpuProcesses() {
+    fun loadAppActivity() {
         viewModelScope.launch(Dispatchers.IO) {
-            _isLoadingCpu.value = true
+            _isLoadingActivity.value = true
             try {
-                val processes = mutableListOf<CpuProcessInfo>()
-                val procDir = File("/proc")
-                if (procDir.exists()) {
-                    procDir.listFiles()?.filter { it.isDirectory && it.name.all { c -> c.isDigit() } }
-                        ?.take(50)
-                        ?.forEach { pidDir ->
-                            try {
-                                val cmdlineFile = File(pidDir, "cmdline")
-                                val name = if (cmdlineFile.exists()) {
-                                    cmdlineFile.readText().replace('\u0000', ' ').trim().take(40)
-                                        .ifBlank { "unknown" }
-                                } else "unknown"
-                                val statFile = File(pidDir, "stat")
-                                var cpuUsage = "0"
-                                if (statFile.exists()) {
-                                    val parts = statFile.readText().split(" ")
-                                    if (parts.size > 14) {
-                                        val utime = parts[13].toLongOrNull() ?: 0L
-                                        val stime = parts[14].toLongOrNull() ?: 0L
-                                        cpuUsage = "${(utime + stime) / 100}"
-                                    }
-                                }
-                                val isHigh = (cpuUsage.toLongOrNull() ?: 0L) > 500L
-                                processes.add(CpuProcessInfo(pidDir.name, name, cpuUsage, isHigh))
-                            } catch (_: Exception) {}
-                        }
+                val pm = context.packageManager
+                val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+
+                // --- Recent apps via UsageStatsManager ---
+                val usageManager = context.getSystemService(Context.USAGE_STATS_SERVICE) as android.app.usage.UsageStatsManager
+                val now = System.currentTimeMillis()
+                val stats = usageManager.queryUsageStats(
+                    android.app.usage.UsageStatsManager.INTERVAL_DAILY,
+                    now - 3 * 60 * 60 * 1000L, // last 3 hours
+                    now
+                )
+                val recent = stats
+                    ?.filter { it.totalTimeInForeground > 0 }
+                    ?.sortedByDescending { it.lastTimeUsed }
+                    ?.take(20)
+                    ?.map { stat ->
+                        val appName = try {
+                            pm.getApplicationLabel(pm.getApplicationInfo(stat.packageName, 0)).toString()
+                        } catch (_: Exception) { stat.packageName }
+                        RecentAppInfo(
+                            packageName = stat.packageName,
+                            appName = appName,
+                            lastUsed = stat.lastTimeUsed,
+                            totalForegroundMs = stat.totalTimeInForeground
+                        )
+                    } ?: emptyList()
+                _recentApps.value = recent
+
+                // --- Active foreground services via UsageEvents ---
+                // Track FOREGROUND_SERVICE_START/STOP events to find currently active ones
+                val eventStats = usageManager.queryEvents(
+                    now - 24 * 60 * 60 * 1000L, // last 24h to catch long-running services
+                    now
+                )
+                // Map: packageName -> latest start time (null if stopped)
+                val serviceStartTimes = mutableMapOf<String, Long>()
+                // FOREGROUND_SERVICE_START = 19, FOREGROUND_SERVICE_STOP = 20 (raw int values)
+                // Avoid symbolic constants behind API version guards — use raw ints directly
+                val FOREGROUND_SERVICE_START = 19
+                val FOREGROUND_SERVICE_STOP = 20
+                val event = android.app.usage.UsageEvents.Event()
+                while (eventStats.hasNextEvent()) {
+                    eventStats.getNextEvent(event)
+                    when (event.eventType) {
+                        FOREGROUND_SERVICE_START ->
+                            serviceStartTimes[event.packageName] = event.timeStamp
+                        FOREGROUND_SERVICE_STOP ->
+                            serviceStartTimes.remove(event.packageName)
+                    }
                 }
-                _cpuProcesses.value = processes.sortedByDescending { it.cpuUsage.toLongOrNull() ?: 0L }
+                // Whatever remains in the map has an unmatched START → currently running
+                var services = serviceStartTimes.map { (pkg, startTime) ->
+                    val appName = try {
+                        pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+                    } catch (_: Exception) { pkg }
+                    RunningServiceInfo(
+                        packageName = pkg,
+                        appName = appName,
+                        startedAt = startTime
+                    )
+                }.sortedBy { it.appName }
+
+                // Fallback: if no foreground service events found, show apps active in last 30 min
+                if (services.isEmpty()) {
+                    val thirtyMinAgo = now - 30 * 60 * 1000L
+                    services = stats
+                        ?.filter { it.lastTimeUsed >= thirtyMinAgo && it.totalTimeInForeground > 0 }
+                        ?.sortedByDescending { it.lastTimeUsed }
+                        ?.take(10)
+                        ?.map { stat ->
+                            val appName = try {
+                                pm.getApplicationLabel(pm.getApplicationInfo(stat.packageName, 0)).toString()
+                            } catch (_: Exception) { stat.packageName }
+                            RunningServiceInfo(
+                                packageName = stat.packageName,
+                                appName = appName,
+                                startedAt = stat.lastTimeUsed
+                            )
+                        } ?: emptyList()
+                }
+                _runningServices.value = services
+
+            } catch (_: Exception) {
+                _recentApps.value = emptyList()
+                _runningServices.value = emptyList()
             } finally {
-                _isLoadingCpu.value = false
+                _isLoadingActivity.value = false
             }
         }
     }
@@ -178,16 +254,18 @@ class MonitorViewModel @Inject constructor(
             _isLoadingNetwork.value = true
             try {
                 val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-                val activeNetwork = cm.activeNetwork
-                val caps = cm.getNetworkCapabilities(activeNetwork)
-                _activeNetworkType.value = when {
-                    caps == null -> "No Connection"
-                    caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
-                    caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Cellular"
-                    caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
-                    caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "VPN"
-                    else -> "Other"
-                }
+                _activeNetworkType.value = try {
+                    val activeNetwork = cm.activeNetwork
+                    val caps = cm.getNetworkCapabilities(activeNetwork)
+                    when {
+                        caps == null -> "No Connection"
+                        caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+                        caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Cellular"
+                        caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
+                        caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "VPN"
+                        else -> "Other"
+                    }
+                } catch (_: Exception) { "Unknown" }
 
                 val interfaces = mutableListOf<NetworkInterfaceInfo>()
                 NetworkInterface.getNetworkInterfaces()?.toList()?.forEach { iface ->

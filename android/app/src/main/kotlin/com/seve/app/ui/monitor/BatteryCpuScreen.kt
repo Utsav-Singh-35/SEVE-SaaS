@@ -1,6 +1,5 @@
 package com.seve.app.ui.monitor
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -18,6 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import java.text.SimpleDateFormat
+import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,18 +27,19 @@ fun BatteryCpuScreen(
     viewModel: MonitorViewModel = hiltViewModel()
 ) {
     val batteryInfo by viewModel.batteryInfo.collectAsState()
-    val cpuProcesses by viewModel.cpuProcesses.collectAsState()
-    val isLoadingCpu by viewModel.isLoadingCpu.collectAsState()
+    val recentApps by viewModel.recentApps.collectAsState()
+    val runningServices by viewModel.runningServices.collectAsState()
+    val isLoading by viewModel.isLoadingActivity.collectAsState()
 
     LaunchedEffect(Unit) {
         viewModel.loadBatteryInfo()
-        viewModel.loadCpuProcesses()
+        viewModel.loadAppActivity()
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Battery & CPU Monitor", color = Color.White) },
+                title = { Text("Battery & App Activity", color = Color.White) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
@@ -46,7 +48,7 @@ fun BatteryCpuScreen(
                 actions = {
                     IconButton(onClick = {
                         viewModel.loadBatteryInfo()
-                        viewModel.loadCpuProcesses()
+                        viewModel.loadAppActivity()
                     }) {
                         Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = Color.White)
                     }
@@ -125,7 +127,7 @@ fun BatteryCpuScreen(
                 }
             }
 
-            // CPU Processes Section
+            // Running Services Section
             item {
                 Spacer(Modifier.height(4.dp))
                 Row(
@@ -134,34 +136,32 @@ fun BatteryCpuScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "CPU Processes",
+                        "Active Services / Recent Apps",
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = Color.Red
                     )
-                    if (isLoadingCpu) {
+                    if (isLoading) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.Red, strokeWidth = 2.dp)
                     }
                 }
             }
 
-            if (!isLoadingCpu && cpuProcesses.isEmpty()) {
+            if (!isLoading && runningServices.isEmpty()) {
                 item {
                     Card(
                         colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                            Text("No process data available", color = Color.White.copy(alpha = 0.5f))
+                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                            Text("No active foreground services found", color = Color.White.copy(alpha = 0.5f))
                         }
                     }
                 }
             }
 
-            items(cpuProcesses.take(30)) { proc ->
+            items(runningServices) { svc ->
                 Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (proc.isHighActivity) Color(0xFF2A0000) else Color(0xFF1A1A1A)
-                    ),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1A0A00)),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Row(
@@ -169,29 +169,82 @@ fun BatteryCpuScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            if (proc.isHighActivity) {
-                                Icon(Icons.Default.Warning, contentDescription = null,
-                                    tint = Color.Red, modifier = Modifier.size(16.dp))
-                            }
-                            Column {
-                                Text(
-                                    proc.name.ifBlank { "PID ${proc.pid}" },
-                                    color = if (proc.isHighActivity) Color.Red else Color.White,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    maxLines = 1
-                                )
-                                Text("PID: ${proc.pid}", color = Color.White.copy(alpha = 0.5f),
-                                    style = MaterialTheme.typography.bodySmall)
-                            }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                svc.appName,
+                                color = Color(0xFFFF9800),
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                                maxLines = 1
+                            )
+                            Text(
+                                svc.packageName,
+                                color = Color.White.copy(alpha = 0.4f),
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = 1
+                            )
                         }
                         Text(
-                            "CPU: ${proc.cpuUsage}",
-                            color = if (proc.isHighActivity) Color.Red else Color.White.copy(alpha = 0.7f),
+                            "since ${formatTime(svc.startedAt)}",
+                            color = Color.White.copy(alpha = 0.5f),
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                }
+            }
+
+            // Recent App Activity Section
+            item {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Recent App Activity (Last 3h)",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = Color.Red
+                )
+            }
+
+            if (!isLoading && recentApps.isEmpty()) {
+                item {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                            Text(
+                                "No data — grant Usage Access permission",
+                                color = Color.White.copy(alpha = 0.5f),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+            }
+
+            items(recentApps) { app ->
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                app.appName,
+                                color = Color.White,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                                maxLines = 1
+                            )
+                            Text(
+                                "Last used: ${formatTime(app.lastUsed)}",
+                                color = Color.White.copy(alpha = 0.5f),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                        Text(
+                            formatDuration(app.totalForegroundMs),
+                            color = Color.White.copy(alpha = 0.7f),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -199,6 +252,14 @@ fun BatteryCpuScreen(
             }
         }
     }
+}
+
+private fun formatTime(ms: Long): String =
+    SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(ms))
+
+private fun formatDuration(ms: Long): String {
+    val minutes = ms / 60000
+    return if (minutes < 60) "${minutes}m" else "${minutes / 60}h ${minutes % 60}m"
 }
 
 @Composable

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -53,6 +54,14 @@ fun HomeScreen(
     // Auto-scan on first open
     LaunchedEffect(Unit) {
         viewModel.scanMedia()
+    }
+
+    // Refresh RAM every 3 seconds so it stays current
+    LaunchedEffect(Unit) {
+        while (true) {
+            viewModel.refreshSystemInfo()
+            delay(3000L)
+        }
     }
 
     Column(
@@ -676,7 +685,7 @@ fun AppInfoCard() {
                 contentScale = ContentScale.Fit
             )
             Text(
-                text = "SEVE v1.0.0",
+                text = "SEVE v1.0.3",
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Medium
                 ),
