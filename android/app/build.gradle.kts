@@ -95,6 +95,13 @@ dependencies {
     // Coil (Image Loading)
     implementation("io.coil-kt:coil-compose:2.4.0")
     implementation("io.coil-kt:coil-video:2.4.0")
+
+    // Splash screen — dismiss system logo screen instantly
+    implementation("androidx.core:core-splashscreen:1.0.1")
+
+    // Media3 / ExoPlayer (splash video)
+    implementation("androidx.media3:media3-exoplayer:1.2.0")
+    implementation("androidx.media3:media3-ui:1.2.0")
     
     // Testing
     testImplementation("junit:junit:4.13.2")

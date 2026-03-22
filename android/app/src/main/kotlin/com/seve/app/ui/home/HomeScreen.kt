@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -23,18 +24,25 @@ import androidx.compose.ui.Alignment
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.seve.app.R
 import com.seve.app.ui.components.SystemInfoCard
 import com.seve.app.ui.scanner.ScannerViewModel
+import androidx.compose.foundation.Canvas
+import kotlin.math.cos
+import kotlin.math.sin
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -349,130 +357,195 @@ fun EnhancedStatsCard(
     isScanning: Boolean = false,
     onScan: () -> Unit = {}
 ) {
+    val imageCount  = mediaFiles.count { it.type == com.seve.app.data.model.MediaFile.Type.IMAGE }
+    val videoCount  = mediaFiles.count { it.type == com.seve.app.data.model.MediaFile.Type.VIDEO }
+    val audioCount  = mediaFiles.count { it.type == com.seve.app.data.model.MediaFile.Type.AUDIO }
+    val docCount    = mediaFiles.count { it.type == com.seve.app.data.model.MediaFile.Type.DOCUMENT }
+    val totalCount  = mediaFiles.size
+
+    val imageSize   = mediaFiles.filter { it.type == com.seve.app.data.model.MediaFile.Type.IMAGE }.sumOf { it.size }
+    val videoSize   = mediaFiles.filter { it.type == com.seve.app.data.model.MediaFile.Type.VIDEO }.sumOf { it.size }
+    val audioSize   = mediaFiles.filter { it.type == com.seve.app.data.model.MediaFile.Type.AUDIO }.sumOf { it.size }
+    val docSize     = mediaFiles.filter { it.type == com.seve.app.data.model.MediaFile.Type.DOCUMENT }.sumOf { it.size }
+    val totalSize   = imageSize + videoSize + audioSize + docSize
+
+    // Pie chart categories
+    data class PieSlice(val label: String, val size: Long, val count: Int, val color: Color)
+    val slices = listOf(
+        PieSlice("Video",     videoSize,  videoCount,  Color(0xFF2196F3)),
+        PieSlice("Images",    imageSize,  imageCount,  Color(0xFF9C27B0)),
+        PieSlice("Audio",     audioSize,  audioCount,  Color(0xFFFF5722)),
+        PieSlice("Documents", docSize,    docCount,    Color(0xFFE53935)),
+    ).filter { it.size > 0 }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer
-        ),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)),
         shape = RoundedCornerShape(16.dp)
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Media Statistics",
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                    "Files statistics",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = Color.White
                 )
-                IconButton(
-                    onClick = onScan,
-                    enabled = !isScanning,
-                    modifier = Modifier.size(32.dp)
-                ) {
+                IconButton(onClick = onScan, enabled = !isScanning, modifier = Modifier.size(32.dp)) {
                     if (isScanning) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            color = MaterialTheme.colorScheme.primary,
-                            strokeWidth = 2.dp
-                        )
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color.Red, strokeWidth = 2.dp)
                     } else {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = "Refresh",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
+                        Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = Color.White, modifier = Modifier.size(20.dp))
                     }
                 }
             }
-            
-            Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
-            
-            val imageCount = mediaFiles.count { it.type == com.seve.app.data.model.MediaFile.Type.IMAGE }
-            val videoCount = mediaFiles.count { it.type == com.seve.app.data.model.MediaFile.Type.VIDEO }
-            val audioCount = mediaFiles.count { it.type == com.seve.app.data.model.MediaFile.Type.AUDIO }
-            val documentCount = mediaFiles.count { it.type == com.seve.app.data.model.MediaFile.Type.DOCUMENT }
-            
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                StatItem(
-                    label = "Total",
-                    value = "${mediaFiles.size}",
-                    color = MaterialTheme.colorScheme.primary
-                )
-                StatItem(
-                    label = "Images",
-                    value = "$imageCount",
-                    color = MaterialTheme.colorScheme.tertiary
-                )
-                StatItem(
-                    label = "Videos",
-                    value = "$videoCount",
-                    color = MaterialTheme.colorScheme.secondary
-                )
+
+            // Total row
+            Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                Column {
+                    Text("Total", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                    Text(
+                        formatBytes(totalSize),
+                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                        color = Color.White
+                    )
+                }
+                Column {
+                    Text("Total number of files", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                    Text(
+                        "$totalCount",
+                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                        color = Color.White
+                    )
+                }
             }
-            
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                StatItem(
-                    label = "Audio",
-                    value = "$audioCount",
-                    color = MaterialTheme.colorScheme.primary
+
+            if (slices.isNotEmpty()) {
+                Text(
+                    "Biggest file categories",
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = Color.White
                 )
-                StatItem(
-                    label = "Documents",
-                    value = "$documentCount",
-                    color = MaterialTheme.colorScheme.tertiary
-                )
-            }
-            
-            if (selectedFiles.isNotEmpty()) {
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
-                    ),
-                    shape = RoundedCornerShape(8.dp)
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
+                    // Legend
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.CheckCircle,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "${selectedFiles.size} files selected for deletion",
-                            style = MaterialTheme.typography.bodyLarge.copy(
-                                fontWeight = FontWeight.Medium
-                            ),
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        slices.forEach { slice ->
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .clip(CircleShape)
+                                        .background(slice.color),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = when (slice.label) {
+                                            "Video"     -> "▶"
+                                            "Images"    -> "🖼"
+                                            "Audio"     -> "♪"
+                                            "Documents" -> "📄"
+                                            else        -> "?"
+                                        },
+                                        fontSize = 12.sp,
+                                        color = Color.White
+                                    )
+                                }
+                                Column {
+                                    Text(slice.label, color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                                    Text(formatBytes(slice.size), color = Color.Gray, style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                        }
                     }
+
+                    // Pie chart
+                    Box(
+                        modifier = Modifier.size(160.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PieChart(slices = slices.map { it.color to it.size.toFloat() })
+                        // Largest slice label in center
+                        val largest = slices.maxByOrNull { it.size }
+                        if (largest != null) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    formatBytes(largest.size),
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 13.sp
+                                )
+                                Text(
+                                    largest.label,
+                                    color = Color.Gray,
+                                    fontSize = 11.sp
+                                )
+                            }
+                        }
+                    }
+                }
+            } else if (isScanning) {
+                Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                    Text("Scanning...", color = Color.Gray)
+                }
+            } else {
+                Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                    Text("No files found. Tap refresh to scan.", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
     }
+}
+
+@Composable
+fun PieChart(slices: List<Pair<Color, Float>>) {
+    val total = slices.sumOf { it.second.toDouble() }.toFloat()
+    if (total == 0f) return
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        val diameter = size.minDimension
+        val radius = diameter / 2f
+        val topLeft = Offset((size.width - diameter) / 2f, (size.height - diameter) / 2f)
+        val arcSize = Size(diameter, diameter)
+        val strokeWidth = radius * 0.38f  // donut thickness
+        var startAngle = -90f
+        slices.forEach { (color, value) ->
+            val sweep = (value / total) * 360f
+            drawArc(
+                color = color,
+                startAngle = startAngle,
+                sweepAngle = sweep - 1f, // 1dp gap between slices
+                useCenter = false,
+                topLeft = topLeft,
+                size = arcSize,
+                style = Stroke(width = strokeWidth)
+            )
+            startAngle += sweep
+        }
+    }
+}
+
+private fun formatBytes(bytes: Long): String = when {
+    bytes <= 0 -> "0 B"
+    bytes < 1024 -> "$bytes B"
+    bytes < 1024 * 1024 -> String.format("%.2f KB", bytes / 1024.0)
+    bytes < 1024L * 1024 * 1024 -> String.format("%.2f MB", bytes / (1024.0 * 1024))
+    else -> String.format("%.2f GB", bytes / (1024.0 * 1024 * 1024))
 }
 
 @Composable
@@ -487,9 +560,7 @@ fun StatItem(
     ) {
         Text(
             text = value,
-            style = MaterialTheme.typography.headlineMedium.copy(
-                fontWeight = FontWeight.Bold
-            ),
+            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
             color = color
         )
         Text(

@@ -72,9 +72,8 @@ fun SeveNavigation() {
     val scannerViewModel: ScannerViewModel = hiltViewModel()
     val context = androidx.compose.ui.platform.LocalContext.current
     
-    // Check permissions reactively on every composition
-    val hasPermissions = PermissionHelper.hasAllPermissions(context)
-    val startDestination = if (hasPermissions) Screen.Home.route else Screen.Splash.route
+    // Always start with splash so the video plays every time
+    val startDestination = Screen.Splash.route
     
     Scaffold(
         bottomBar = {
