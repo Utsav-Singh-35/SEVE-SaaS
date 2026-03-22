@@ -31,25 +31,21 @@ class DeviceAdminManager @Inject constructor(
             DevicePolicyManager.EXTRA_ADD_EXPLANATION,
             "SEVE needs Device Admin permission to perform secure factory reset and wipe all data from your device."
         )
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        // Do NOT add FLAG_ACTIVITY_NEW_TASK — the launcher handles the activity context
         return intent
     }
     
     fun performFactoryReset() {
-        if (isAdminActive()) {
-            try {
-                // Wipe all data including external storage
-                devicePolicyManager.wipeData(
-                    DevicePolicyManager.WIPE_EXTERNAL_STORAGE or 
-                    DevicePolicyManager.WIPE_RESET_PROTECTION_DATA
-                )
-            } catch (e: SecurityException) {
-                e.printStackTrace()
-                // Fallback to settings if permission denied
-                openFactoryResetSettings()
-            }
-        } else {
-            // If not admin, open settings
+        // Do NOT re-check isAdminActive() here — caller already verified it.
+        // Calling wipeData() directly; if admin was revoked between check and call,
+        // the SecurityException catch will handle it gracefully.
+        try {
+            devicePolicyManager.wipeData(0)
+        } catch (e: SecurityException) {
+            android.util.Log.e("DeviceAdminManager", "wipeData(0) failed: ${e.message}")
+            openFactoryResetSettings()
+        } catch (e: Exception) {
+            android.util.Log.e("DeviceAdminManager", "wipeData unexpected error: ${e.message}")
             openFactoryResetSettings()
         }
     }

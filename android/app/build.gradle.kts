@@ -72,6 +72,7 @@ dependencies {
     // Lifecycle
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.6.2")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.6.2")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.6.2")
     
     // Hilt - Using KSP instead of KAPT
     implementation("com.google.dagger:hilt-android:2.48.1")

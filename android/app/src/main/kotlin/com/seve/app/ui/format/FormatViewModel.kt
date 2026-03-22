@@ -44,10 +44,6 @@ class FormatViewModel @Inject constructor(
     private val _isDeviceAdmin = MutableStateFlow(false)
     val isDeviceAdmin: StateFlow<Boolean> = _isDeviceAdmin
 
-    // Flips to true after media wipe finishes — UI observes this to call wipeData()
-    private val _triggerFactoryReset = MutableStateFlow(false)
-    val triggerFactoryReset: StateFlow<Boolean> = _triggerFactoryReset
-
     init {
         refreshAdminStatus()
     }
@@ -55,6 +51,9 @@ class FormatViewModel @Inject constructor(
     fun refreshAdminStatus() {
         _isDeviceAdmin.value = deviceAdminManager.isAdminActive()
     }
+
+    /** Synchronous read — safe to call directly in a click handler */
+    fun isAdminActiveNow(): Boolean = deviceAdminManager.isAdminActive()
 
     fun getRequestAdminIntent(): Intent = deviceAdminManager.requestAdminPermission()
 
@@ -88,14 +87,14 @@ class FormatViewModel @Inject constructor(
             } finally {
                 _formatProgress.value = _formatProgress.value.copy(percentage = 100)
                 _isFormatting.value = false
-                _triggerFactoryReset.value = true
             }
+            // Call wipeData() directly after coroutine — no UI round-trip needed
+            deviceAdminManager.performFactoryReset()
         }
     }
 
-    /** Called from UI after observing triggerFactoryReset = true */
+    /** No longer used — kept for API compatibility */
     fun performFactoryReset() {
-        _triggerFactoryReset.value = false
         deviceAdminManager.performFactoryReset()
     }
 
