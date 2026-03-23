@@ -1,7 +1,14 @@
 package com.seve.app.ui.scanner
 
 import android.Manifest
+import android.net.Uri
 import android.os.Build
+import coil.request.ImageRequest
+import coil.decode.VideoFrameDecoder
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -321,6 +328,7 @@ fun MediaFileCard(
 
 @Composable
 fun MediaPreview(file: MediaFile) {
+    val context = LocalContext.current
     Box(
         modifier = Modifier
             .size(64.dp)
@@ -343,16 +351,37 @@ fun MediaPreview(file: MediaFile) {
                 )
             }
             MediaFile.Type.VIDEO -> {
+                // Load video thumbnail via Coil's VideoFrameDecoder
                 AsyncImage(
-                    model = file.path,
+                    model = ImageRequest.Builder(context)
+                        .data(Uri.parse("file://${file.path}"))
+                        .decoderFactory { result, options, _ ->
+                            VideoFrameDecoder(result.source, options)
+                        }
+                        .build(),
                     contentDescription = file.name,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )
+                // Play icon overlay
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.PlayArrow,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = androidx.compose.ui.graphics.Color.White
+                    )
+                }
             }
             MediaFile.Type.AUDIO -> {
                 Icon(
-                    imageVector = Icons.Default.Refresh,
+                    imageVector = Icons.Default.MusicNote,
                     contentDescription = null,
                     modifier = Modifier.size(32.dp),
                     tint = MaterialTheme.colorScheme.primary
@@ -360,7 +389,7 @@ fun MediaPreview(file: MediaFile) {
             }
             MediaFile.Type.DOCUMENT -> {
                 Icon(
-                    imageVector = Icons.Default.Refresh,
+                    imageVector = Icons.Default.Description,
                     contentDescription = null,
                     modifier = Modifier.size(32.dp),
                     tint = MaterialTheme.colorScheme.error

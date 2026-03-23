@@ -369,14 +369,17 @@ fun EnhancedStatsCard(
     val docSize     = mediaFiles.filter { it.type == com.seve.app.data.model.MediaFile.Type.DOCUMENT }.sumOf { it.size }
     val totalSize   = imageSize + videoSize + audioSize + docSize
 
-    // Pie chart categories
-    data class PieSlice(val label: String, val size: Long, val count: Int, val color: Color)
-    val slices = listOf(
-        PieSlice("Video",     videoSize,  videoCount,  Color(0xFF2196F3)),
-        PieSlice("Images",    imageSize,  imageCount,  Color(0xFF9C27B0)),
-        PieSlice("Audio",     audioSize,  audioCount,  Color(0xFFFF5722)),
-        PieSlice("Documents", docSize,    docCount,    Color(0xFFE53935)),
-    ).filter { it.size > 0 }
+    // Toggle state: true = show by size, false = show by count
+    var showBySize by remember { mutableStateOf(true) }
+
+    data class CategoryData(val label: String, val size: Long, val count: Int, val color: Color, val icon: String)
+    val categories = listOf(
+        CategoryData("Video",     videoSize, videoCount, Color(0xFF2196F3), "▶"),
+        CategoryData("Images",    imageSize, imageCount, Color(0xFF9C27B0), "🖼"),
+        CategoryData("Audio",     audioSize, audioCount, Color(0xFFFF5722), "♪"),
+        CategoryData("Documents", docSize,   docCount,   Color(0xFFE53935), "📄"),
+    )
+    val hasData = categories.any { it.size > 0 || it.count > 0 }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -387,7 +390,7 @@ fun EnhancedStatsCard(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Header
+            // Header row: title + toggle buttons + refresh
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -398,11 +401,36 @@ fun EnhancedStatsCard(
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = Color.White
                 )
-                IconButton(onClick = onScan, enabled = !isScanning, modifier = Modifier.size(32.dp)) {
-                    if (isScanning) {
-                        CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color.Red, strokeWidth = 2.dp)
-                    } else {
-                        Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = Color.White, modifier = Modifier.size(20.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    // Size button
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (showBySize) Color(0xFF2196F3) else Color(0xFF2A2A2A))
+                            .clickable { showBySize = true }
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    ) {
+                        Text("Size", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    }
+                    // No of Files button
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (!showBySize) Color(0xFF2196F3) else Color(0xFF2A2A2A))
+                            .clickable { showBySize = false }
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    ) {
+                        Text("Files", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    }
+                    IconButton(onClick = onScan, enabled = !isScanning, modifier = Modifier.size(32.dp)) {
+                        if (isScanning) {
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color.Red, strokeWidth = 2.dp)
+                        } else {
+                            Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = Color.White, modifier = Modifier.size(20.dp))
+                        }
                     }
                 }
             }
@@ -427,23 +455,24 @@ fun EnhancedStatsCard(
                 }
             }
 
-            if (slices.isNotEmpty()) {
+            if (hasData) {
                 Text(
                     "Biggest file categories",
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = Color.White
                 )
 
+                // Legend + Pie chart side by side
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Legend
+                    // Legend — subtitle shows only the active metric
                     Column(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        slices.forEach { slice ->
+                        categories.forEach { cat ->
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -452,24 +481,18 @@ fun EnhancedStatsCard(
                                     modifier = Modifier
                                         .size(32.dp)
                                         .clip(CircleShape)
-                                        .background(slice.color),
+                                        .background(cat.color),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(
-                                        text = when (slice.label) {
-                                            "Video"     -> "▶"
-                                            "Images"    -> "🖼"
-                                            "Audio"     -> "♪"
-                                            "Documents" -> "📄"
-                                            else        -> "?"
-                                        },
-                                        fontSize = 12.sp,
-                                        color = Color.White
-                                    )
+                                    Text(cat.icon, fontSize = 12.sp, color = Color.White)
                                 }
                                 Column {
-                                    Text(slice.label, color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                                    Text(formatBytes(slice.size), color = Color.Gray, style = MaterialTheme.typography.bodySmall)
+                                    Text(cat.label, color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                                    Text(
+                                        if (showBySize) formatBytes(cat.size) else "${cat.count} files",
+                                        color = Color.Gray,
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
                                 }
                             }
                         }
@@ -477,29 +500,30 @@ fun EnhancedStatsCard(
 
                     // Pie chart
                     Box(
-                        modifier = Modifier.size(160.dp),
+                        modifier = Modifier.size(150.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        PieChart(slices = slices.map { it.color to it.size.toFloat() })
-                        // Largest slice label in center
-                        val largest = slices.maxByOrNull { it.size }
+                        val pieSlices = if (showBySize)
+                            categories.filter { it.size > 0 }.map { it.color to it.size.toFloat() }
+                        else
+                            categories.filter { it.count > 0 }.map { it.color to it.count.toFloat() }
+                        PieChart(slices = pieSlices)
+                        val largest = if (showBySize) categories.maxByOrNull { it.size }
+                                      else            categories.maxByOrNull { it.count }
                         if (largest != null) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
-                                    formatBytes(largest.size),
+                                    if (showBySize) formatBytes(largest.size) else "${largest.count}",
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp
                                 )
-                                Text(
-                                    largest.label,
-                                    color = Color.Gray,
-                                    fontSize = 11.sp
-                                )
+                                Text(largest.label, color = Color.Gray, fontSize = 11.sp)
                             }
                         }
                     }
                 }
+
             } else if (isScanning) {
                 Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
                     Text("Scanning...", color = Color.Gray)
@@ -756,7 +780,7 @@ fun AppInfoCard() {
                 contentScale = ContentScale.Fit
             )
             Text(
-                text = "SEVE v1.0.3",
+                text = "SEVE v1.1.0",
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Medium
                 ),
