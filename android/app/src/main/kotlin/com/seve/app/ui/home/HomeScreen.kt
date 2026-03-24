@@ -58,6 +58,7 @@ fun HomeScreen(
     val mediaFiles by viewModel.mediaFiles.collectAsState()
     val selectedFiles by viewModel.selectedFiles.collectAsState()
     val isScanning by viewModel.isScanning.collectAsState()
+    val threatScore by viewModel.threatScore.collectAsState()
 
     // Auto-scan on first open
     LaunchedEffect(Unit) {
@@ -82,6 +83,12 @@ fun HomeScreen(
     ) {
         // Hero Section with Gradient
         HeroCard()
+
+        // Threat Score
+        ThreatScoreCard(
+            score = threatScore,
+            onRefresh = { viewModel.computeThreatScore() }
+        )
 
         // Security Tools Row (between SEVE and Device Resources)
         SecurityToolsRow(
@@ -791,6 +798,142 @@ fun AppInfoCard() {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
             )
+        }
+    }
+}
+
+@Composable
+fun ThreatScoreCard(score: Int?, onRefresh: () -> Unit) {
+    val displayScore = score ?: 0
+
+    val scoreColor = when {
+        score == null  -> Color(0xFF9E9E9E)
+        displayScore >= 70 -> Color(0xFFE53935)
+        displayScore >= 40 -> Color(0xFFFF9800)
+        displayScore >= 20 -> Color(0xFFFFEB3B)
+        else               -> Color(0xFF4CAF50)
+    }
+    val bgColor = when {
+        score == null  -> Color(0xFF1A1A1A)
+        displayScore >= 70 -> Color(0xFF2A0000)
+        displayScore >= 40 -> Color(0xFF2A1A00)
+        displayScore >= 20 -> Color(0xFF1A1A00)
+        else               -> Color(0xFF001A00)
+    }
+    val label = when {
+        score == null  -> "Analyzing..."
+        displayScore >= 70 -> "Critical Risk"
+        displayScore >= 40 -> "Suspicious"
+        displayScore >= 20 -> "Low Risk"
+        else               -> "Secure"
+    }
+
+    // Animate the score counter on first load
+    var animatedScore by remember { mutableStateOf(0) }
+    LaunchedEffect(displayScore) {
+        val start = animatedScore
+        val steps = 40
+        repeat(steps) { i ->
+            animatedScore = start + ((displayScore - start) * (i + 1) / steps)
+            delay(12L)
+        }
+        animatedScore = displayScore
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = bgColor),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Circular arc gauge
+            Box(
+                modifier = Modifier.size(88.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val stroke = 10.dp.toPx()
+                    val inset = stroke / 2f
+                    val arcSize = Size(size.width - stroke, size.height - stroke)
+                    val topLeft = Offset(inset, inset)
+                    // Track arc
+                    drawArc(
+                        color = Color.White.copy(alpha = 0.1f),
+                        startAngle = -220f, sweepAngle = 260f,
+                        useCenter = false,
+                        topLeft = topLeft, size = arcSize,
+                        style = Stroke(width = stroke)
+                    )
+                    // Filled arc
+                    val sweep = (animatedScore / 100f) * 260f
+                    drawArc(
+                        color = scoreColor,
+                        startAngle = -220f, sweepAngle = sweep,
+                        useCenter = false,
+                        topLeft = topLeft, size = arcSize,
+                        style = Stroke(width = stroke)
+                    )
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = "$animatedScore",
+                        color = scoreColor,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 22.sp
+                    )
+                    Text(
+                        text = "/100",
+                        color = Color.Gray,
+                        fontSize = 10.sp
+                    )
+                }
+            }
+
+            // Labels + breakdown
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = "Device Threat Score",
+                    color = Color.White.copy(alpha = 0.7f),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    text = label,
+                    color = scoreColor,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = when {
+                        score == null  -> "Scanning installed apps..."
+                        displayScore >= 70 -> "High-risk apps detected. Review immediately."
+                        displayScore >= 40 -> "Some suspicious apps found."
+                        displayScore >= 20 -> "Minor risks detected."
+                        else               -> "No significant threats found."
+                    },
+                    color = Color.Gray,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+
+            // Refresh button
+            IconButton(onClick = onRefresh) {
+                Icon(
+                    Icons.Default.Refresh,
+                    contentDescription = "Refresh threat score",
+                    tint = Color.Gray,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
     }
 }

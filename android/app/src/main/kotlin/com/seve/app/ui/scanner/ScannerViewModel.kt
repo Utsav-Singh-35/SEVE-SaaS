@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.seve.app.data.model.MediaFile
 import com.seve.app.data.repository.FileRepository
+import com.seve.app.domain.security.SecurityAnalyzer
 import com.seve.app.domain.system.SystemInfoProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,7 +17,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ScannerViewModel @Inject constructor(
     private val fileRepository: FileRepository,
-    private val systemInfoProvider: SystemInfoProvider
+    private val systemInfoProvider: SystemInfoProvider,
+    private val securityAnalyzer: SecurityAnalyzer
 ) : ViewModel() {
     
     private val _mediaFiles = MutableStateFlow<List<MediaFile>>(emptyList())
@@ -46,6 +48,20 @@ class ScannerViewModel @Inject constructor(
     
     private val _showTrashOnly = MutableStateFlow(false)
     val showTrashOnly: StateFlow<Boolean> = _showTrashOnly
+
+    // Threat score: 0 = safe, 100 = critical
+    private val _threatScore = MutableStateFlow<Int?>(null)
+    val threatScore: StateFlow<Int?> = _threatScore
+
+    fun computeThreatScore() {
+        viewModelScope.launch {
+            val apps = try { securityAnalyzer.analyzeAllApps() } catch (e: Exception) { return@launch }
+            if (apps.isEmpty()) { _threatScore.value = 0; return@launch }
+            // Average risk score of all apps, capped at 100
+            val avg = apps.map { it.riskScore }.average().takeIf { !it.isNaN() } ?: 0.0
+            _threatScore.value = avg.toInt().coerceIn(0, 100)
+        }
+    }
     
     // Filtered files based on search and filter
     val filteredFiles = combine(
@@ -84,6 +100,7 @@ class ScannerViewModel @Inject constructor(
     
     init {
         refreshSystemInfo()
+        computeThreatScore()
     }
     
     fun refreshSystemInfo() {

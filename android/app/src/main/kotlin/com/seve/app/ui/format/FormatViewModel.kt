@@ -5,14 +5,18 @@ import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.seve.app.admin.DeviceAdminManager
+import com.seve.app.data.database.EraseLogEntity
 import com.seve.app.data.model.MediaFile
+import com.seve.app.data.repository.EraseRepository
 import com.seve.app.data.repository.FileRepository
 import com.seve.app.domain.eraser.SecureEraser
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -29,7 +33,8 @@ class FormatViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val fileRepository: FileRepository,
     private val secureEraser: SecureEraser,
-    private val deviceAdminManager: DeviceAdminManager
+    private val deviceAdminManager: DeviceAdminManager,
+    private val eraseRepository: EraseRepository
 ) : ViewModel() {
 
     private val _isFormatting = MutableStateFlow(false)
@@ -43,6 +48,13 @@ class FormatViewModel @Inject constructor(
 
     private val _isDeviceAdmin = MutableStateFlow(false)
     val isDeviceAdmin: StateFlow<Boolean> = _isDeviceAdmin
+
+    val eraseLogs: StateFlow<List<EraseLogEntity>> = eraseRepository.getAllLogs()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun clearEraseHistory() {
+        viewModelScope.launch { eraseRepository.clearAll() }
+    }
 
     init {
         refreshAdminStatus()

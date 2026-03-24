@@ -123,16 +123,24 @@ class SecurityAnalyzer @Inject constructor(
         // Get install source
         val installSource = getInstallSource(appInfo.packageName)
 
-        // Get declared permissions
-        val declaredPermissions = try {
+        // Get declared permissions AND their grant state
+        val packageInfo = try {
             pm.getPackageInfo(appInfo.packageName, PackageManager.GET_PERMISSIONS)
-                .requestedPermissions?.toList() ?: emptyList()
-        } catch (e: Exception) {
-            emptyList()
+        } catch (e: Exception) { null }
+
+        val declaredPermissions = packageInfo?.requestedPermissions?.toList() ?: emptyList()
+        val permissionFlags = packageInfo?.requestedPermissionsFlags ?: IntArray(0)
+
+        // Only count permissions that are actually GRANTED by the user
+        val grantedDangerousPermissions = declaredPermissions.filterIndexed { index, perm ->
+            val isGranted = index < permissionFlags.size &&
+                (permissionFlags[index] and PackageManager.GET_PERMISSIONS) != 0 ||
+                pm.checkPermission(perm, appInfo.packageName) == PackageManager.PERMISSION_GRANTED
+            isGranted && dangerousPermissionMap.containsKey(perm)
         }
 
-        // Score dangerous permissions
-        val permissionRisks = declaredPermissions.mapNotNull { perm ->
+        // Score only granted dangerous permissions
+        val permissionRisks = grantedDangerousPermissions.mapNotNull { perm ->
             dangerousPermissionMap[perm]
         }
 
