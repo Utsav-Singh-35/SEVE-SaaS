@@ -14,7 +14,7 @@ data class MediaFile(
     val dateExpires: Long = 0  // When trashed file will be permanently deleted
 ) {
     enum class Type {
-        IMAGE, VIDEO, AUDIO, DOCUMENT
+        IMAGE, VIDEO, AUDIO, DOCUMENT, APK
     }
     
     enum class DocumentType {

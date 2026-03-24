@@ -8,8 +8,10 @@ import coil.decode.VideoFrameDecoder
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Android
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -253,7 +255,8 @@ fun ScannerScreen(
 fun MediaTypeSection(
     title: String,
     count: Int,
-    selectedCount: Int
+    selectedCount: Int,
+    onSelectAll: (() -> Unit)? = null
 ) {
     Row(
         modifier = Modifier
@@ -267,11 +270,28 @@ fun MediaTypeSection(
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary
         )
-        Text(
-            text = if (selectedCount > 0) "$selectedCount/$count selected" else "$count files",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        if (onSelectAll != null) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Checkbox(
+                    checked = count > 0 && selectedCount == count,
+                    onCheckedChange = { onSelectAll() }
+                )
+                Text(
+                    text = if (selectedCount == count && count > 0) "Deselect All" else "Select All",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            Text(
+                text = if (selectedCount > 0) "$selectedCount/$count selected" else "$count files",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
     Divider()
 }
@@ -280,14 +300,21 @@ fun MediaTypeSection(
 fun MediaFileCard(
     file: MediaFile,
     isSelected: Boolean,
-    onSelect: () -> Unit
+    onSelect: () -> Unit,
+    onOpen: ((MediaFile) -> Unit)? = null
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(
+                if ((file.type == MediaFile.Type.DOCUMENT || file.type == MediaFile.Type.APK) && onOpen != null)
+                    Modifier.clickable { onOpen(file) }
+                else Modifier
+            ),
         colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) 
-                MaterialTheme.colorScheme.primaryContainer 
-            else 
+            containerColor = if (isSelected)
+                MaterialTheme.colorScheme.primaryContainer
+            else
                 MaterialTheme.colorScheme.surface
         )
     ) {
@@ -299,9 +326,9 @@ fun MediaFileCard(
         ) {
             // Preview thumbnail
             MediaPreview(file = file)
-            
+
             Spacer(modifier = Modifier.width(12.dp))
-            
+
             // File info
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -316,7 +343,7 @@ fun MediaFileCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            
+
             // Checkbox
             Checkbox(
                 checked = isSelected,
@@ -393,6 +420,14 @@ fun MediaPreview(file: MediaFile) {
                     contentDescription = null,
                     modifier = Modifier.size(32.dp),
                     tint = MaterialTheme.colorScheme.error
+                )
+            }
+            MediaFile.Type.APK -> {
+                Icon(
+                    imageVector = Icons.Default.Android,
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp),
+                    tint = androidx.compose.ui.graphics.Color(0xFF4CAF50)
                 )
             }
         }

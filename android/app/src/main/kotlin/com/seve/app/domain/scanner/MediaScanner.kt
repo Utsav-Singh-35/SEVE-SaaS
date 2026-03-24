@@ -35,6 +35,7 @@ class MediaScanner @Inject constructor(
         "txt", "csv", "log", "xml", "json", "properties",
         "rtf", "odt", "ods", "odp", "md", "html", "htm"
     )
+    private val apkExts = setOf("apk")
 
     // ── Public API ────────────────────────────────────────────────────────────
 
@@ -56,6 +57,7 @@ class MediaScanner @Inject constructor(
                             ext in videoExts    -> file.toMediaFile(MediaFile.Type.VIDEO,    "video/$ext")
                             ext in audioExts    -> file.toMediaFile(MediaFile.Type.AUDIO,    "audio/$ext")
                             ext in documentExts -> file.toMediaFile(MediaFile.Type.DOCUMENT, mimeForDoc(ext))
+                            ext in apkExts      -> file.toMediaFile(MediaFile.Type.APK,      "application/vnd.android.package-archive")
                             else -> null
                         }
                         if (mediaFile != null) results.add(mediaFile)

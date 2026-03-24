@@ -780,7 +780,7 @@ fun AppInfoCard() {
                 contentScale = ContentScale.Fit
             )
             Text(
-                text = "SEVE v1.1.0",
+                text = "SEVE v1.1.2",
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Medium
                 ),
