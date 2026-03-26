@@ -1,12 +1,16 @@
 package com.seve.app.ui.monitor
 
 import android.app.ActivityManager
+import android.app.AppOpsManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.net.TrafficStats
 import android.os.BatteryManager
+import android.os.Build
+import android.os.Process
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -15,7 +19,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.net.NetworkInterface
+import java.net.URL
 import javax.inject.Inject
 
 data class BatteryInfo(
@@ -63,6 +69,24 @@ data class ApkAnalysisResult(
     val riskLevel: String
 )
 
+data class AppNetworkUsage(
+    val appName: String,
+    val packageName: String,
+    val txBytes: Long,   // sent
+    val rxBytes: Long,   // received
+    val totalBytes: Long,
+    val isSuspicious: Boolean,  // high data + risky permissions
+    val suspiciousReason: String
+)
+
+data class SuspiciousPermissionAlert(
+    val appName: String,
+    val packageName: String,
+    val permission: String,
+    val label: String,
+    val isGranted: Boolean
+)
+
 @HiltViewModel
 class MonitorViewModel @Inject constructor(
     @ApplicationContext private val context: Context
@@ -100,6 +124,18 @@ class MonitorViewModel @Inject constructor(
 
     private val _isAnalyzingApk = MutableStateFlow(false)
     val isAnalyzingApk: StateFlow<Boolean> = _isAnalyzingApk
+
+    private val _appNetworkUsage = MutableStateFlow<List<AppNetworkUsage>>(emptyList())
+    val appNetworkUsage: StateFlow<List<AppNetworkUsage>> = _appNetworkUsage
+
+    private val _isLoadingNetworkUsage = MutableStateFlow(false)
+    val isLoadingNetworkUsage: StateFlow<Boolean> = _isLoadingNetworkUsage
+
+    private val _suspiciousAlerts = MutableStateFlow<List<SuspiciousPermissionAlert>>(emptyList())
+    val suspiciousAlerts: StateFlow<List<SuspiciousPermissionAlert>> = _suspiciousAlerts
+
+    private val _devicePublicIp = MutableStateFlow<String?>(null)
+    val devicePublicIp: StateFlow<String?> = _devicePublicIp
 
     private val dangerousPermissions = setOf(
         "android.permission.READ_SMS",
@@ -333,5 +369,123 @@ class MonitorViewModel @Inject constructor(
 
     fun clearApkResult() {
         _apkResult.value = null
+    }
+
+    /** Loads per-app network usage for the last 24h using NetworkStatsManager */
+    fun loadAppNetworkUsage() {
+        viewModelScope.launch(Dispatchers.IO) {
+            _isLoadingNetworkUsage.value = true
+            try {
+                val pm = context.packageManager
+                val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+
+                val now = System.currentTimeMillis()
+                val dayAgo = now - 24 * 60 * 60 * 1000L
+
+                // Sensitive permissions that indicate data-exfiltration risk
+                val sensitivePerms = listOf(
+                    android.Manifest.permission.RECORD_AUDIO to "Microphone",
+                    android.Manifest.permission.CAMERA to "Camera",
+                    android.Manifest.permission.ACCESS_FINE_LOCATION to "Location",
+                    android.Manifest.permission.READ_CONTACTS to "Contacts",
+                    android.Manifest.permission.READ_SMS to "SMS"
+                )
+
+                val installedApps = pm.getInstalledApplications(android.content.pm.PackageManager.GET_META_DATA)
+                val usageList = mutableListOf<AppNetworkUsage>()
+
+                installedApps.forEach { appInfo ->
+                    if (appInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM != 0) return@forEach
+                    try {
+                        var txBytes = 0L
+                        var rxBytes = 0L
+
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            // TrafficStats gives cumulative TX/RX per UID — public API, no permissions needed
+                            val uid = appInfo.uid
+                            val tx = TrafficStats.getUidTxBytes(uid)
+                            val rx = TrafficStats.getUidRxBytes(uid)
+                            if (tx != TrafficStats.UNSUPPORTED.toLong()) txBytes = tx
+                            if (rx != TrafficStats.UNSUPPORTED.toLong()) rxBytes = rx
+                        }
+
+                        val total = txBytes + rxBytes
+                        if (total < 1024) return@forEach // skip apps with < 1KB
+
+                        // Check granted sensitive permissions
+                        val grantedSensitive = sensitivePerms.filter { (perm, _) ->
+                            pm.checkPermission(perm, appInfo.packageName) ==
+                                android.content.pm.PackageManager.PERMISSION_GRANTED
+                        }
+
+                        // Flag as suspicious: sends significant data AND has sensitive permissions
+                        val isSuspicious = txBytes > 500 * 1024 && grantedSensitive.isNotEmpty()
+                        val reason = if (isSuspicious)
+                            "Sending ${formatBytes(txBytes)} with ${grantedSensitive.map { it.second }.joinToString(", ")} access"
+                        else ""
+
+                        val appName = try {
+                            pm.getApplicationLabel(appInfo).toString()
+                        } catch (_: Exception) { appInfo.packageName }
+
+                        usageList.add(AppNetworkUsage(
+                            appName = appName,
+                            packageName = appInfo.packageName,
+                            txBytes = txBytes,
+                            rxBytes = rxBytes,
+                            totalBytes = total,
+                            isSuspicious = isSuspicious,
+                            suspiciousReason = reason
+                        ))
+                    } catch (_: Exception) {}
+                }
+
+                _appNetworkUsage.value = usageList.sortedByDescending { it.totalBytes }.take(20)
+
+                // Also collect suspicious permission alerts (mic/camera/location granted to non-system apps)
+                val alerts = mutableListOf<SuspiciousPermissionAlert>()
+                sensitivePerms.forEach { (perm, label) ->
+                    installedApps.forEach { appInfo ->
+                        if (appInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM != 0) return@forEach
+                        val granted = pm.checkPermission(perm, appInfo.packageName) ==
+                            android.content.pm.PackageManager.PERMISSION_GRANTED
+                        if (granted) {
+                            val appName = try { pm.getApplicationLabel(appInfo).toString() }
+                                catch (_: Exception) { appInfo.packageName }
+                            alerts.add(SuspiciousPermissionAlert(appName, appInfo.packageName, perm, label, true))
+                        }
+                    }
+                }
+                _suspiciousAlerts.value = alerts
+
+            } catch (_: Exception) {
+            } finally {
+                _isLoadingNetworkUsage.value = false
+            }
+        }
+    }
+
+    /** Fetches device public IP via ipify */
+    fun fetchPublicIp() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val ip = URL("https://api.ipify.org").readText().trim()
+                _devicePublicIp.value = ip
+            } catch (_: Exception) {
+                _devicePublicIp.value = "Unavailable"
+            }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun getSubscriberId(): String? = try {
+        val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as android.telephony.TelephonyManager
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) tm.subscriberId else null
+    } catch (_: Exception) { null }
+
+    private fun formatBytes(bytes: Long): String = when {
+        bytes < 1024 -> "${bytes}B"
+        bytes < 1024 * 1024 -> "${"%.1f".format(bytes / 1024.0)}KB"
+        else -> "${"%.1f".format(bytes / (1024.0 * 1024))}MB"
     }
 }

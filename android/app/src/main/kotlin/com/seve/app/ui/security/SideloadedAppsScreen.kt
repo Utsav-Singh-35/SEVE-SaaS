@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
@@ -22,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.seve.app.domain.security.AppRiskInfo
+import com.seve.app.domain.security.IntegrityResult
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,6 +34,8 @@ fun SideloadedAppsScreen(
     val context = LocalContext.current
     val apps by viewModel.sideloadedApps.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
+    val integrityResult by viewModel.integrityResult.collectAsState()
+    val isCheckingIntegrity by viewModel.isCheckingIntegrity.collectAsState()
     var selectedApp by remember { mutableStateOf<AppRiskInfo?>(null) }
 
     LaunchedEffect(Unit) {
@@ -79,6 +83,16 @@ fun SideloadedAppsScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                item {
+                    // Play Integrity banner
+                    PlayIntegrityBanner(
+                        result = integrityResult,
+                        isChecking = isCheckingIntegrity,
+                        onRecheck = { viewModel.checkPlayIntegrity() }
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+
                 item {
                     // Info banner
                     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF3E2800))) {
@@ -237,5 +251,69 @@ fun DetailItem(label: String, value: String) {
         Text(label, color = Color.Gray, style = MaterialTheme.typography.bodySmall)
         Text(value, color = Color.White, style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+fun PlayIntegrityBanner(
+    result: IntegrityResult?,
+    isChecking: Boolean,
+    onRecheck: () -> Unit
+) {
+    val (bgColor, iconTint, title, subtitle) = when {
+        isChecking || result == null ->
+            listOf(Color(0xFF1A1A2E), Color(0xFF9E9E9E), "Checking Play Integrity...", "Verifying device & app authenticity")
+        result.error != null ->
+            listOf(Color(0xFF2A0000), Color(0xFFE53935), "Integrity Check Failed", result.error)
+        result.isAvailable && result.appRecognized ->
+            listOf(Color(0xFF001A00), Color(0xFF4CAF50), "Play Integrity: Passed", "App recognized · Device integrity verified")
+        else ->
+            listOf(Color(0xFF2A1A00), Color(0xFFFF9800), "Integrity: Partial", "Some checks could not be verified")
+    }
+
+    Card(colors = CardDefaults.cardColors(containerColor = bgColor as Color)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (isChecking) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(24.dp),
+                    color = Color(0xFF9E9E9E),
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Icon(
+                    imageVector = if (result?.error != null || result?.isAvailable == false)
+                        Icons.Default.Warning
+                    else
+                        Icons.Default.CheckCircle,
+                    contentDescription = null,
+                    tint = iconTint as Color,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    title as String,
+                    color = iconTint as Color,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    subtitle as String,
+                    color = Color.Gray,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            if (!isChecking) {
+                IconButton(onClick = onRecheck, modifier = Modifier.size(32.dp)) {
+                    Icon(Icons.Default.Refresh, contentDescription = "Recheck", tint = Color.Gray, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
     }
 }

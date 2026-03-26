@@ -104,9 +104,23 @@ class SecurityAnalyzer @Inject constructor(
         }.sortedByDescending { it.riskScore }
     }
 
+    // Known legitimate store installer package names
+    private val knownStoreInstallers = setOf(
+        "com.android.vending",           // Google Play Store
+        "com.google.android.feedback",   // Play feedback
+        "com.amazon.venezia",            // Amazon Appstore
+        "com.sec.android.app.samsungapps", // Samsung Galaxy Store
+        "com.huawei.appmarket",          // Huawei AppGallery
+        "com.xiaomi.market",             // Xiaomi GetApps
+        "com.oppo.market",               // OPPO App Market
+        "com.vivo.appstore"              // Vivo App Store
+    )
+
     suspend fun analyzeSideloadedApps(): List<AppRiskInfo> = withContext(Dispatchers.IO) {
         analyzeAllApps().filter { app ->
-            !app.isSystemApp && app.installSource == null
+            if (app.isSystemApp) return@filter false
+            // Sideloaded = no installer OR installer not in known store list
+            app.installSource == null || !knownStoreInstallers.contains(app.installSource)
         }
     }
 

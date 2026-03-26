@@ -787,7 +787,7 @@ fun AppInfoCard() {
                 contentScale = ContentScale.Fit
             )
             Text(
-                text = "SEVE v1.1.2",
+                text = "SEVE v1.1.3",
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Medium
                 ),
@@ -828,9 +828,13 @@ fun ThreatScoreCard(score: Int?, onRefresh: () -> Unit) {
         else               -> "Secure"
     }
 
-    // Animate the score counter on first load
+    // Animate the score counter — re-triggers whenever score changes (including null→value on refresh)
     var animatedScore by remember { mutableStateOf(0) }
-    LaunchedEffect(displayScore) {
+    LaunchedEffect(score) {
+        if (score == null) {
+            animatedScore = 0
+            return@LaunchedEffect
+        }
         val start = animatedScore
         val steps = 40
         repeat(steps) { i ->

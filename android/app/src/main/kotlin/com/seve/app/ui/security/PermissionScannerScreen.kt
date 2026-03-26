@@ -9,7 +9,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -37,9 +39,16 @@ fun PermissionScannerScreen(
     val isLoading by viewModel.isLoading.collectAsState()
     var selectedApp by remember { mutableStateOf<AppRiskInfo?>(null) }
     var showSystemApps by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
 
-    val displayedResults = remember(results, showSystemApps) {
-        if (showSystemApps) results else results.filter { !it.isSystemApp }
+    val displayedResults = remember(results, showSystemApps, searchQuery) {
+        results
+            .filter { if (showSystemApps) true else !it.isSystemApp }
+            .filter {
+                searchQuery.isBlank() ||
+                it.appName.contains(searchQuery, ignoreCase = true) ||
+                it.packageName.contains(searchQuery, ignoreCase = true)
+            }
     }
 
     LaunchedEffect(Unit) {
@@ -87,6 +96,36 @@ fun PermissionScannerScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                // Search bar
+                item {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text("Search apps...", color = Color.Gray) },
+                        leadingIcon = {
+                            Icon(Icons.Default.Search, contentDescription = null, tint = Color.Gray)
+                        },
+                        trailingIcon = {
+                            if (searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { searchQuery = "" }) {
+                                    Icon(Icons.Default.Close, contentDescription = "Clear", tint = Color.Gray)
+                                }
+                            }
+                        },
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color.Red,
+                            unfocusedBorderColor = Color(0xFF333333),
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.White,
+                            cursorColor = Color.Red
+                        ),
+                        shape = MaterialTheme.shapes.medium
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+
                 // Summary header
                 item {
                     val dangerous = displayedResults.count { it.riskLevel == RiskLevel.DANGEROUS }

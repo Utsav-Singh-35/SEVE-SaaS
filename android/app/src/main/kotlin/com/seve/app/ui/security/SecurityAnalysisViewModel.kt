@@ -3,6 +3,8 @@ package com.seve.app.ui.security
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.seve.app.domain.security.AppRiskInfo
+import com.seve.app.domain.security.IntegrityResult
+import com.seve.app.domain.security.PlayIntegrityChecker
 import com.seve.app.domain.security.SecurityAnalyzer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,7 +14,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SecurityAnalysisViewModel @Inject constructor(
-    private val analyzer: SecurityAnalyzer
+    private val analyzer: SecurityAnalyzer,
+    private val integrityChecker: PlayIntegrityChecker
 ) : ViewModel() {
 
     private val _permissionScanResults = MutableStateFlow<List<AppRiskInfo>>(emptyList())
@@ -26,6 +29,12 @@ class SecurityAnalysisViewModel @Inject constructor(
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading
+
+    private val _integrityResult = MutableStateFlow<IntegrityResult?>(null)
+    val integrityResult: StateFlow<IntegrityResult?> = _integrityResult
+
+    private val _isCheckingIntegrity = MutableStateFlow(false)
+    val isCheckingIntegrity: StateFlow<Boolean> = _isCheckingIntegrity
 
     fun runPermissionScan() {
         viewModelScope.launch {
@@ -41,6 +50,7 @@ class SecurityAnalysisViewModel @Inject constructor(
             _sideloadedApps.value = analyzer.analyzeSideloadedApps()
             _isLoading.value = false
         }
+        checkPlayIntegrity()
     }
 
     fun runBehaviorScan() {
@@ -48,6 +58,14 @@ class SecurityAnalysisViewModel @Inject constructor(
             _isLoading.value = true
             _behaviorApps.value = analyzer.analyzeBehaviorApps()
             _isLoading.value = false
+        }
+    }
+
+    fun checkPlayIntegrity() {
+        viewModelScope.launch {
+            _isCheckingIntegrity.value = true
+            _integrityResult.value = integrityChecker.checkIntegrity()
+            _isCheckingIntegrity.value = false
         }
     }
 }

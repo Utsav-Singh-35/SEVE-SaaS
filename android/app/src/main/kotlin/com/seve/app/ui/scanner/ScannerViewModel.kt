@@ -55,10 +55,16 @@ class ScannerViewModel @Inject constructor(
 
     fun computeThreatScore() {
         viewModelScope.launch {
+            _threatScore.value = null  // show "Analyzing..." while computing
             val apps = try { securityAnalyzer.analyzeAllApps() } catch (e: Exception) { return@launch }
             if (apps.isEmpty()) { _threatScore.value = 0; return@launch }
-            // Average risk score of all apps, capped at 100
-            val avg = apps.map { it.riskScore }.average().takeIf { !it.isNaN() } ?: 0.0
+            // Only consider medium (suspicious) and dangerous apps — ignore safe ones
+            val riskApps = apps.filter {
+                it.riskLevel == com.seve.app.domain.security.RiskLevel.SUSPICIOUS ||
+                it.riskLevel == com.seve.app.domain.security.RiskLevel.DANGEROUS
+            }
+            if (riskApps.isEmpty()) { _threatScore.value = 0; return@launch }
+            val avg = riskApps.map { it.riskScore }.average().takeIf { !it.isNaN() } ?: 0.0
             _threatScore.value = avg.toInt().coerceIn(0, 100)
         }
     }

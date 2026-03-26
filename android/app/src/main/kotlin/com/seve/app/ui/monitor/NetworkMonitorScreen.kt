@@ -6,9 +6,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -27,9 +28,15 @@ fun NetworkMonitorScreen(
     val networkInterfaces by viewModel.networkInterfaces.collectAsState()
     val activeNetworkType by viewModel.activeNetworkType.collectAsState()
     val isLoading by viewModel.isLoadingNetwork.collectAsState()
+    val appNetworkUsage by viewModel.appNetworkUsage.collectAsState()
+    val isLoadingUsage by viewModel.isLoadingNetworkUsage.collectAsState()
+    val suspiciousAlerts by viewModel.suspiciousAlerts.collectAsState()
+    val publicIp by viewModel.devicePublicIp.collectAsState()
 
     LaunchedEffect(Unit) {
         viewModel.loadNetworkInfo()
+        viewModel.loadAppNetworkUsage()
+        viewModel.fetchPublicIp()
     }
 
     Scaffold(
@@ -42,7 +49,11 @@ fun NetworkMonitorScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { viewModel.loadNetworkInfo() }) {
+                    IconButton(onClick = {
+                        viewModel.loadNetworkInfo()
+                        viewModel.loadAppNetworkUsage()
+                        viewModel.fetchPublicIp()
+                    }) {
                         Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = Color.White)
                     }
                 },
@@ -59,7 +70,7 @@ fun NetworkMonitorScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(vertical = 12.dp)
         ) {
-            // Active connection card
+            // Active connection + public IP
             item {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)),
@@ -70,14 +81,18 @@ fun NetworkMonitorScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text("Active Connection", color = Color.White.copy(alpha = 0.6f),
                                 style = MaterialTheme.typography.bodySmall)
                             Text(
                                 activeNetworkType,
-                                color = if (activeNetworkType == "No Connection") Color.Red else Color.Green,
+                                color = if (activeNetworkType == "No Connection") Color.Red else Color(0xFF4CAF50),
                                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
                             )
+                            if (publicIp != null) {
+                                Text("Public IP: $publicIp", color = Color.Gray,
+                                    style = MaterialTheme.typography.bodySmall)
+                            }
                         }
                         if (isLoading) {
                             CircularProgressIndicator(modifier = Modifier.size(24.dp),
@@ -87,54 +102,91 @@ fun NetworkMonitorScreen(
                 }
             }
 
+            // Suspicious alerts (mic/camera/location granted apps)
+            val suspiciousSenders = appNetworkUsage.filter { it.isSuspicious }
+            if (suspiciousSenders.isNotEmpty()) {
+                item {
+                    SectionHeader("🚨 Suspicious Activity", Color.Red)
+                }
+                items(suspiciousSenders) { app ->
+                    AppNetworkCard(app, highlight = true)
+                }
+            }
+
+            // Permission alerts summary
+            if (suspiciousAlerts.isNotEmpty()) {
+                item {
+                    SectionHeader("⚠️ Sensitive Permissions Granted", Color(0xFFFF9800))
+                }
+                item {
+                    val grouped = suspiciousAlerts.groupBy { it.label }
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)),
+                        shape = RoundedCornerShape(12.dp)) {
+                        Column(modifier = Modifier.fillMaxWidth().padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            grouped.forEach { (label, apps) ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(label, color = Color(0xFFFF9800),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold)
+                                    Text("${apps.size} app${if (apps.size > 1) "s" else ""}",
+                                        color = Color.Gray,
+                                        style = MaterialTheme.typography.bodySmall)
+                                }
+                                Text(
+                                    apps.take(3).joinToString(", ") { it.appName } +
+                                        if (apps.size > 3) " +${apps.size - 3} more" else "",
+                                    color = Color.White.copy(alpha = 0.6f),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                if (grouped.keys.last() != label) Divider(color = Color.White.copy(alpha = 0.05f))
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Top data-using apps (last 24h)
+            if (isLoadingUsage) {
+                item {
+                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp),
+                                color = Color.Red, strokeWidth = 2.dp)
+                            Text("Analyzing app network usage...", color = Color.Gray,
+                                style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            } else if (appNetworkUsage.isNotEmpty()) {
+                item { SectionHeader("📡 App Data Usage (24h)", Color.White) }
+                items(appNetworkUsage.filter { !it.isSuspicious }.take(10)) { app ->
+                    AppNetworkCard(app, highlight = false)
+                }
+            }
+
+            // Network interfaces
             val suspicious = networkInterfaces.filter { it.isSuspicious }
             if (suspicious.isNotEmpty()) {
-                item {
-                    Text(
-                        "Suspicious Interfaces",
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        color = Color.Red
-                    )
-                }
-                items(suspicious) { iface ->
-                    NetworkInterfaceCard(iface)
-                }
+                item { SectionHeader("Suspicious Interfaces", Color.Red) }
+                items(suspicious) { iface -> NetworkInterfaceCard(iface) }
             }
 
             val active = networkInterfaces.filter { it.isUp && !it.isLoopback && !it.isSuspicious }
             if (active.isNotEmpty()) {
-                item {
-                    Text(
-                        "Active Interfaces",
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        color = Color.White
-                    )
-                }
-                items(active) { iface ->
-                    NetworkInterfaceCard(iface)
-                }
-            }
-
-            val inactive = networkInterfaces.filter { !it.isUp && !it.isLoopback }
-            if (inactive.isNotEmpty()) {
-                item {
-                    Text(
-                        "Inactive Interfaces",
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        color = Color.White.copy(alpha = 0.5f)
-                    )
-                }
-                items(inactive) { iface ->
-                    NetworkInterfaceCard(iface)
-                }
+                item { SectionHeader("Active Interfaces", Color.White) }
+                items(active) { iface -> NetworkInterfaceCard(iface) }
             }
 
             if (!isLoading && networkInterfaces.isEmpty()) {
                 item {
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)),
+                        shape = RoundedCornerShape(12.dp)) {
                         Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
                             Text("No network interfaces found", color = Color.White.copy(alpha = 0.5f))
                         }
@@ -143,6 +195,64 @@ fun NetworkMonitorScreen(
             }
         }
     }
+}
+
+@Composable
+private fun SectionHeader(title: String, color: Color) {
+    Text(
+        title,
+        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+        color = color
+    )
+}
+
+@Composable
+private fun AppNetworkCard(app: AppNetworkUsage, highlight: Boolean) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = if (highlight) Color(0xFF2A0000) else Color(0xFF1A1A1A)
+        ),
+        shape = RoundedCornerShape(8.dp)
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (highlight) {
+                        Icon(Icons.Default.Warning, contentDescription = null,
+                            tint = Color.Red, modifier = Modifier.size(14.dp))
+                    }
+                    Text(app.appName, color = if (highlight) Color.Red else Color.White,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium)
+                }
+                Text(formatBytes(app.totalBytes), color = Color.White,
+                    style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("↑ ${formatBytes(app.txBytes)}", color = Color(0xFFE53935),
+                    style = MaterialTheme.typography.bodySmall, fontSize = 11.sp)
+                Text("↓ ${formatBytes(app.rxBytes)}", color = Color(0xFF4CAF50),
+                    style = MaterialTheme.typography.bodySmall, fontSize = 11.sp)
+            }
+            if (highlight && app.suspiciousReason.isNotEmpty()) {
+                Text(app.suspiciousReason, color = Color(0xFFFF9800),
+                    style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+private fun formatBytes(bytes: Long): String = when {
+    bytes < 1024 -> "${bytes}B"
+    bytes < 1024 * 1024 -> "${"%.1f".format(bytes / 1024.0)}KB"
+    bytes < 1024L * 1024 * 1024 -> "${"%.1f".format(bytes / (1024.0 * 1024))}MB"
+    else -> "${"%.2f".format(bytes / (1024.0 * 1024 * 1024))}GB"
 }
 
 @Composable
@@ -171,27 +281,23 @@ private fun NetworkInterfaceCard(iface: NetworkInterfaceInfo) {
                         contentDescription = null,
                         tint = when {
                             iface.isSuspicious -> Color.Red
-                            iface.isUp -> Color.Green
+                            iface.isUp -> Color(0xFF4CAF50)
                             else -> Color.Gray
                         },
                         modifier = Modifier.size(16.dp)
                     )
-                    Text(
-                        iface.name,
+                    Text(iface.name,
                         color = if (iface.isSuspicious) Color.Red else Color.White,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
-                    )
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
                 }
                 Surface(
-                    color = (if (iface.isUp) Color.Green else Color.Gray).copy(alpha = 0.2f),
+                    color = (if (iface.isUp) Color(0xFF4CAF50) else Color.Gray).copy(alpha = 0.2f),
                     shape = RoundedCornerShape(10.dp)
                 ) {
-                    Text(
-                        if (iface.isUp) "UP" else "DOWN",
-                        color = if (iface.isUp) Color.Green else Color.Gray,
+                    Text(if (iface.isUp) "UP" else "DOWN",
+                        color = if (iface.isUp) Color(0xFF4CAF50) else Color.Gray,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                        style = MaterialTheme.typography.bodySmall)
                 }
             }
             if (iface.isSuspicious) {
@@ -199,13 +305,8 @@ private fun NetworkInterfaceCard(iface: NetworkInterfaceInfo) {
                     color = Color.Red.copy(alpha = 0.8f),
                     style = MaterialTheme.typography.bodySmall)
             }
-            if (iface.addresses.isNotEmpty()) {
-                iface.addresses.forEach { addr ->
-                    Text(addr, color = Color.White.copy(alpha = 0.6f),
-                        style = MaterialTheme.typography.bodySmall)
-                }
-            } else {
-                Text("No addresses", color = Color.White.copy(alpha = 0.3f),
+            iface.addresses.forEach { addr ->
+                Text(addr, color = Color.White.copy(alpha = 0.6f),
                     style = MaterialTheme.typography.bodySmall)
             }
         }
