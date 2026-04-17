@@ -379,11 +379,56 @@ function triggerHomeReveal() {
         });
     }, 50);
 }
+
+// ── Hero parallax on scroll ────────────────────────────────────────────────
+function initHeroParallax() {
+    const mainContent = document.querySelector('.main-content');
+    const heroCenter  = document.querySelector('.hero-center');
+    const heroBg      = document.querySelector('.hero-video-bg');
+    if (!mainContent || !heroCenter) return;
+
+    let currentScroll  = 0;   // smoothed scroll value
+    let targetScroll   = 0;   // raw scroll value
+    let rafId          = null;
+    const LERP         = 0.08; // lower = smoother/slower catch-up
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    function tick() {
+        currentScroll = lerp(currentScroll, targetScroll, LERP);
+
+        const maxScroll = window.innerHeight * 0.55;
+        const progress  = Math.min(currentScroll / maxScroll, 1);
+
+        // Content: fade out + float up smoothly
+        const opacity   = Math.max(0, 1 - progress * 1.3);
+        const translateY = currentScroll * 0.3;
+        heroCenter.style.opacity   = opacity;
+        heroCenter.style.transform = `translateY(-${translateY}px)`;
+
+        // Video: slow parallax — moves down as content scrolls up
+        if (heroBg) heroBg.style.transform = `translateY(${currentScroll * 0.18}px)`;
+
+        // Keep ticking until settled
+        if (Math.abs(currentScroll - targetScroll) > 0.1) {
+            rafId = requestAnimationFrame(tick);
+        } else {
+            rafId = null;
+        }
+    }
+
+    mainContent.addEventListener('scroll', () => {
+        targetScroll = mainContent.scrollTop;
+        if (!rafId) rafId = requestAnimationFrame(tick);
+    }, { passive: true });
+}
+// ── End Hero parallax ──────────────────────────────────────────────────────
 // ── End Scroll Reveal ──────────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', function() {
     initBackgroundAnimation();
     initScrollReveal();
+    initHeroParallax();
     
     // Initialize Lucide icons
     if (typeof lucide !== 'undefined' && lucide.createIcons) {

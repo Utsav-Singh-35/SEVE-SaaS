@@ -1787,12 +1787,15 @@
             this.innerHTML = '<i data-lucide="loader-2"></i> Scanning...';
             lucide.createIcons();
             
+            // Hide any previous error
+            const errBox = document.getElementById('browserScanError');
+            if (errBox) errBox.style.display = 'none';
+
             try {
                 const result = await window.electronAPI.scanBrowserPrivacy();
                 
                 if (result.success) {
                     displayPrivacyResults(result);
-                    // Update AI chat context
                     if (window.electronAPI.updateSessionContext && result.stats) {
                         window.electronAPI.updateSessionContext('browserPrivacy', {
                             total: result.stats.total,
@@ -1802,16 +1805,48 @@
                         });
                     }
                 } else {
-                    alert('Scan failed: ' + result.error);
+                    // Show inline error with actionable steps
+                    showBrowserScanError(result.error);
                 }
             } catch (err) {
-                alert('Error: ' + err.message);
+                showBrowserScanError(err.message);
             } finally {
                 this.disabled = false;
                 this.innerHTML = '<i data-lucide="scan"></i> Scan Browser Data';
                 lucide.createIcons();
             }
         });
+
+        function showBrowserScanError(msg) {
+            let errBox = document.getElementById('browserScanError');
+            if (!errBox) {
+                errBox = document.createElement('div');
+                errBox.id = 'browserScanError';
+                errBox.className = 'browser-scan-error-box';
+                const scanBtn = document.getElementById('scanBrowserBtn');
+                if (scanBtn) scanBtn.parentNode.insertBefore(errBox, scanBtn.nextSibling);
+            }
+            const isLocked = msg && (msg.toLowerCase().includes('close') || msg.toLowerCase().includes('running') || msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('locked'));
+            errBox.innerHTML = `
+                <div class="bse-icon"><i data-lucide="lock"></i></div>
+                <div class="bse-body">
+                    <strong>${isLocked ? 'Chrome/Edge is currently open' : 'Scan failed'}</strong>
+                    <p>${isLocked
+                        ? 'The cookie database is locked by the browser. Close all Chrome and Edge windows, then scan again.'
+                        : msg}</p>
+                    ${isLocked ? `
+                    <div class="bse-steps">
+                        <span><i data-lucide="x-circle"></i> Close all Chrome &amp; Edge windows</span>
+                        <span><i data-lucide="refresh-cw"></i> Click "Scan Browser Data" again</span>
+                    </div>` : ''}
+                </div>
+                <button class="bse-close" onclick="document.getElementById('browserScanError').style.display='none'">
+                    <i data-lucide="x"></i>
+                </button>
+            `;
+            errBox.style.display = 'flex';
+            lucide.createIcons();
+        }
         
         function displayPrivacyResults(result) {
             // Show stats

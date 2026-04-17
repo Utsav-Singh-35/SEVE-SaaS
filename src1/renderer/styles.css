@@ -1871,6 +1871,11 @@ body {
     transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1), width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Remove top padding when home section is active so hero bleeds to top */
+#home.content-section.active {
+    margin-top: -3rem;
+}
+
 .content-section {
     display: none;
     animation: fadeInDown 0.5s ease forwards;
@@ -4256,13 +4261,27 @@ i[data-lucide] {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 520px;
+    min-height: 100vh;
     padding: 80px 60px;
     position: relative;
     overflow: hidden;
-    margin-left: -60px;
-    margin-right: -60px;
+    margin-left: -4rem;
+    margin-right: -4rem;
+    margin-top: 0;
     text-align: center;
+}
+
+/* Parallax scroll — content fades + rises as user scrolls */
+.hero-center {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    max-width: 780px;
+    width: 100%;
+    will-change: opacity, transform;
 }
 
 /* Video background */
@@ -4277,18 +4296,7 @@ i[data-lucide] {
     pointer-events: none;
     mix-blend-mode: screen;
     filter: brightness(1.5) saturate(1.2);
-}
-
-/* Centered content column */
-.hero-center {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
-    max-width: 780px;
-    width: 100%;
+    will-change: transform;
 }
 
 /* Engine badges */
