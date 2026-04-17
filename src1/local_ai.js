@@ -7,8 +7,44 @@ const { getClient } = require('./llm_client');
 let modelLoaded = false;
 let client = null;
 
+// Associate model (TinyLlama) for fast tasks
+let fastModelLoaded = false;
+let fastClient = null;
+const FAST_MODEL_NAME = 'tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf';
+const MAIN_MODEL_NAME = 'phi-2-q4.gguf';
+
 /**
- * Check if system meets minimum requirements for local AI
+ * Initialize fast associate model (TinyLlama) for quick tasks
+ */
+async function initFastAI() {
+  if (fastModelLoaded && fastClient) return { success: true };
+
+  try {
+    const fastModelPath = path.join(__dirname, '..', 'models', FAST_MODEL_NAME);
+    if (!fs.existsSync(fastModelPath)) {
+      console.log('[Fast AI] TinyLlama not found, will use Phi-2 for all tasks');
+      return { success: false, error: 'Fast model not found' };
+    }
+
+    fastClient = getClient(); // separate instance? No — reuse same service, load sequentially
+    // Actually use a separate LLMClient instance for the fast model
+    const { LLMClient } = require('./llm_client');
+    fastClient = new LLMClient();
+    await fastClient.start();
+    const loadResult = await fastClient.loadModel(fastModelPath);
+    if (!loadResult.success) return { success: false, error: loadResult.error };
+
+    fastModelLoaded = true;
+    console.log('[Fast AI] TinyLlama loaded and ready');
+    return { success: true };
+  } catch (err) {
+    console.warn('[Fast AI] Failed to load TinyLlama:', err.message);
+    return { success: false, error: err.message };
+  }
+}
+
+/**
+ * Initialize main model (Phi-2) for deep tasks
  */
 function checkSystemRequirements() {
   const totalRAM = os.totalmem() / (1024 ** 3); // GB
@@ -125,20 +161,67 @@ function getModelPath(recommendedModel) {
 }
 
 /**
- * Generate AI summary using local model
+ * Generate AI summary — uses TinyLlama if available (fast), falls back to Phi-2, then rule-based
  */
 async function generateLocalAISummary(metrics, cpuInfo, analysis) {
-  // Skip LLM entirely for health summary — rule-based is instant and structured
-  // LLM is reserved for chat where conversational quality matters
-  console.log('[Local AI] Using rule-based engine for health summary (instant)');
-  const summary = generateRuleBasedSummary(metrics, cpuInfo, analysis);
-  return {
-    success: true,
-    summary,
-    model: 'seve-rule-engine-v1',
-    inference_time_ms: 0,
-    mode: 'rule-based'
-  };
+  // Try fast model first (TinyLlama ~3s)
+  const fastInit = await initFastAI();
+  const activeClient = fastInit.success ? fastClient : null;
+  const activeModel = fastInit.success ? 'tinyllama-q4' : null;
+
+  // Fall back to Phi-2 if no fast model
+  if (!activeClient) {
+    const initResult = await initLocalAI();
+    if (!initResult.success) {
+      console.log('[Local AI] Falling back to rule-based');
+      return {
+        success: true,
+        summary: generateRuleBasedSummary(metrics, cpuInfo, analysis),
+        model: 'seve-rule-engine-v1',
+        inference_time_ms: 0,
+        mode: 'fallback'
+      };
+    }
+  }
+
+  try {
+    const startTime = Date.now();
+    const prompt = buildHealthPrompt(metrics, cpuInfo, analysis);
+    const usedClient = activeClient || client;
+    const usedModel = activeModel || 'phi-2-q4';
+
+    const { BrowserWindow } = require('electron');
+    const wins = BrowserWindow.getAllWindows();
+
+    const result = await usedClient.generateStream(prompt, {
+      maxTokens: 150,
+      temperature: 0.7
+    }, (token) => {
+      if (wins.length > 0) {
+        wins[0].webContents.send('ai-stream-token', { token });
+      }
+    });
+
+    const inferenceTime = Date.now() - startTime;
+    if (!result.success) throw new Error(result.error);
+
+    return {
+      success: true,
+      summary: result.response,
+      model: usedModel,
+      inference_time_ms: inferenceTime,
+      mode: activeClient ? 'fast-llm-stream' : 'local-llm-stream'
+    };
+  } catch (err) {
+    console.error('[Local AI] Inference failed:', err);
+    return {
+      success: true,
+      summary: generateRuleBasedSummary(metrics, cpuInfo, analysis),
+      model: 'seve-rule-engine-v1',
+      inference_time_ms: 0,
+      mode: 'fallback'
+    };
+  }
 }
 
 /**
@@ -233,6 +316,7 @@ function generateRuleBasedSummary(metrics, cpuInfo, analysis) {
 
 module.exports = {
   initLocalAI,
+  initFastAI,
   generateLocalAISummary,
   checkSystemRequirements,
   generateRuleBasedSummary

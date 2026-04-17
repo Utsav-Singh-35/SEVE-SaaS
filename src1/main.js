@@ -853,7 +853,27 @@ ipcMain.handle('locate-file', async (_evt, filePath) => {
 
 app.whenReady().then(async () => {
   const ok = await ensureElevated();
-  if (ok) createWindow();
+  if (ok) {
+    createWindow();
+    // Pre-warm LLM models in background after window is shown
+    setTimeout(async () => {
+      try {
+        const { initLocalAI, initFastAI } = require('./local_ai');
+        // Load fast model first (TinyLlama ~600MB, ~5s)
+        console.log('[SEVE] Pre-warming fast model (TinyLlama)...');
+        const fastResult = await initFastAI();
+        if (fastResult.success) {
+          console.log('[SEVE] TinyLlama ready — health summaries will be fast');
+        } else {
+          console.log('[SEVE] TinyLlama not available, pre-warming Phi-2...');
+          const result = await initLocalAI();
+          if (result.success) console.log('[SEVE] Phi-2 pre-warmed and ready');
+        }
+      } catch (err) {
+        console.warn('[SEVE] LLM pre-warm failed (non-critical):', err.message);
+      }
+    }, 3000);
+  }
 });
 
 // IPC handler for searching files on a drive

@@ -7,31 +7,23 @@ class LLMClient {
   constructor() {
     this.process = null;
     this.ready = false;
-    this.commandQueue = [];
-    this.pendingCallbacks = new Map();
+    this.pendingCallbacks = new Map(); // id -> { resolve, reject, onToken }
     this.commandId = 0;
   }
 
-  /**
-   * Start the Python LLM service
-   */
   async start() {
-    if (this.process) {
-      return { success: true, message: 'Already started' };
-    }
+    if (this.process) return { success: true, message: 'Already started' };
 
     return new Promise((resolve, reject) => {
       try {
         const scriptPath = path.join(__dirname, '..', 'llm_service.py');
         const pythonExe = process.env.PYTHON || 'python';
-
         console.log('[LLM Client] Starting Python service:', scriptPath);
 
         this.process = spawn(pythonExe, [scriptPath], {
           stdio: ['pipe', 'pipe', 'pipe']
         });
 
-        // Set up readline for line-by-line JSON parsing
         const rl = readline.createInterface({
           input: this.process.stdout,
           crlfDelay: Infinity
@@ -39,15 +31,13 @@ class LLMClient {
 
         rl.on('line', (line) => {
           try {
-            const response = JSON.parse(line);
-            this.handleResponse(response);
-          } catch (err) {
-            console.error('[LLM Client] Failed to parse response:', line);
-          }
+            const msg = JSON.parse(line);
+            this._handleMessage(msg);
+          } catch (_) {}
         });
 
-        this.process.stderr.on('data', (data) => {
-          console.log('[LLM Service]', data.toString().trim());
+        this.process.stderr.on('data', (d) => {
+          console.log('[LLM Service]', d.toString().trim());
         });
 
         this.process.on('error', (err) => {
@@ -56,12 +46,11 @@ class LLMClient {
         });
 
         this.process.on('exit', (code) => {
-          console.log('[LLM Client] Process exited with code:', code);
+          console.log('[LLM Client] Process exited:', code);
           this.ready = false;
           this.process = null;
         });
 
-        // Give it a moment to start
         setTimeout(() => {
           this.ready = true;
           resolve({ success: true });
@@ -73,73 +62,71 @@ class LLMClient {
     });
   }
 
-  /**
-   * Send command to Python service
-   */
-  async sendCommand(action, params = {}) {
-    if (!this.ready || !this.process) {
-      throw new Error('LLM service not ready');
+  _handleMessage(msg) {
+    const id = msg._id;
+    const cb = this.pendingCallbacks.get(id);
+    if (!cb) return;
+
+    if (msg.type === 'stream' && cb.onToken) {
+      // Streaming token — call onToken callback, don't resolve yet
+      cb.onToken(msg.token);
+    } else if (msg.type === 'done' || msg.type === undefined) {
+      // Final response — resolve the promise
+      this.pendingCallbacks.delete(id);
+      cb.resolve(msg);
     }
+  }
+
+  async sendCommand(action, params = {}, onToken = null) {
+    if (!this.ready || !this.process) throw new Error('LLM service not ready');
 
     return new Promise((resolve, reject) => {
       const id = this.commandId++;
       const command = { action, ...params, _id: id };
 
       console.log(`[LLM Client] Sending command ${id}:`, action);
-      this.pendingCallbacks.set(id, { resolve, reject });
+      this.pendingCallbacks.set(id, { resolve, reject, onToken });
 
-      const commandStr = JSON.stringify(command) + '\n';
-      this.process.stdin.write(commandStr);
+      this.process.stdin.write(JSON.stringify(command) + '\n');
 
-      // Timeout after 180 seconds (3 minutes for model loading)
+      // 3 min timeout
       setTimeout(() => {
         if (this.pendingCallbacks.has(id)) {
           this.pendingCallbacks.delete(id);
-          console.error(`[LLM Client] Command ${id} timed out after 180s`);
-          reject(new Error('Command timeout (180s) - model may be loading'));
+          reject(new Error('Command timeout (180s)'));
         }
       }, 180000);
     });
   }
 
-  /**
-   * Handle response from Python service
-   */
-  handleResponse(response) {
-    const id = response._id;
-    console.log(`[LLM Client] Received response for command ${id}`);
-    if (id !== undefined && this.pendingCallbacks.has(id)) {
-      const { resolve } = this.pendingCallbacks.get(id);
-      this.pendingCallbacks.delete(id);
-      resolve(response);
-    } else {
-      console.warn(`[LLM Client] No pending callback for response ID ${id}`);
-    }
-  }
-
-  /**
-   * Load model
-   */
   async loadModel(modelPath) {
     return await this.sendCommand('load', { model_path: modelPath });
   }
 
-  /**
-   * Generate text
-   */
+  // Non-streaming generate
   async generate(prompt, options = {}) {
     return await this.sendCommand('generate', {
       prompt,
-      max_tokens: options.maxTokens || 500,
+      max_tokens: options.maxTokens || 200,
       temperature: options.temperature || 0.7,
       top_p: options.topP || 0.9,
-      top_k: options.topK || 40
+      top_k: options.topK || 40,
+      stream: false
     });
   }
 
-  /**
-   * Stop the service
-   */
+  // Streaming generate — calls onToken(token) for each token, resolves with full response
+  async generateStream(prompt, options = {}, onToken) {
+    return await this.sendCommand('generate', {
+      prompt,
+      max_tokens: options.maxTokens || 200,
+      temperature: options.temperature || 0.7,
+      top_p: options.topP || 0.9,
+      top_k: options.topK || 40,
+      stream: true
+    }, onToken);
+  }
+
   stop() {
     if (this.process) {
       this.process.kill();
@@ -149,13 +136,10 @@ class LLMClient {
   }
 }
 
-// Singleton instance
 let client = null;
 
 function getClient() {
-  if (!client) {
-    client = new LLMClient();
-  }
+  if (!client) client = new LLMClient();
   return client;
 }
 

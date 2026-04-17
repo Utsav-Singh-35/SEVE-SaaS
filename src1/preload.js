@@ -117,6 +117,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('kayo-traffic', listener);
     return () => ipcRenderer.removeListener('kayo-traffic', listener);
   },
+  onAIStreamToken: (callback) => {
+    const listener = (_event, payload) => callback(payload);
+    ipcRenderer.on('ai-stream-token', listener);
+    return () => ipcRenderer.removeListener('ai-stream-token', listener);
+  },
 });
 
 // Expose libraries

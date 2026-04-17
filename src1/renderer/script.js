@@ -2258,7 +2258,30 @@ async function refreshSystemHealth() {
         // Update health insights (basic issues)
         updateHealthInsights(analysis.issues);
         
-        // Generate AI summary if API key is configured
+        // Show streaming placeholder before AI summary arrives
+        const insightsContainer = document.getElementById('healthInsights');
+        if (insightsContainer) {
+            insightsContainer.innerHTML = `
+                <div class="insight-card" style="background:rgba(255,255,255,0.03);border-left:4px solid #ff9600;">
+                    <div class="insight-header">
+                        <span class="insight-severity" style="background:rgba(255,150,0,0.2);color:#ff9600;font-size:0.75rem;padding:4px 10px;border-radius:6px;font-weight:700;">AI ANALYZING</span>
+                    </div>
+                    <div id="aiStreamOutput" style="color:#ccc;line-height:1.7;font-size:0.95rem;margin-top:8px;white-space:pre-wrap;"></div>
+                    <span class="ai-cursor" style="display:inline-block;width:2px;height:1em;background:#ff9600;animation:blink 0.7s infinite;vertical-align:text-bottom;margin-left:2px;"></span>
+                </div>`;
+        }
+
+        // Subscribe to streaming tokens
+        let streamedText = '';
+        let unsubStream = null;
+        if (window.electronAPI.onAIStreamToken) {
+            unsubStream = window.electronAPI.onAIStreamToken(({ token }) => {
+                streamedText += token;
+                const el = document.getElementById('aiStreamOutput');
+                if (el) el.textContent = streamedText;
+            });
+        }
+
         if (refreshBtn) {
             refreshBtn.innerHTML = '<i data-lucide="loader"></i> Generating AI Insights...';
             lucide.createIcons();
@@ -2269,8 +2292,11 @@ async function refreshSystemHealth() {
             cpuInfo,
             analysis
         });
+
+        // Unsubscribe stream listener
+        if (unsubStream) unsubStream();
         
-        // Update AI insights section
+        // Update AI insights section with final structured result
         updateAIInsights(aiResult, cpuInfo);
         
         // Mark as loaded

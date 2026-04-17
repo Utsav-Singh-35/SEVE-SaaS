@@ -81,29 +81,38 @@
       {
         "from": "assets",
         "to": "assets",
-        "filter": [
-          "**/*"
-        ]
+        "filter": ["**/*"]
       },
       {
         "from": "python",
         "to": "python",
-        "filter": [
-          "**/*"
-        ]
+        "filter": ["**/*"]
       },
       {
         "from": "report",
         "to": "report",
-        "filter": [
-          "**/*"
-        ]
+        "filter": ["**/*"]
       },
+      {
+        "from": "models",
+        "to": "models",
+        "filter": ["**/*"]
+      },
+      "drive_scanner.py",
+      "wipe_utils.py",
+      "browser_analyzer.py",
+      "forensic_scanner.py",
+      "malware_detector.py",
+      "network_monitor.py",
+      "exfiltration_detector.py",
+      "anomaly_detector.py",
+      "llm_service.py",
+      "kayo_scanner.py",
+      "download_model.py",
       {
         "from": "src1/wipe_utils.py",
         "to": "wipe_utils.py"
-      },
-      "drive_scanner.py"
+      }
     ],
     "publish": [
       {
