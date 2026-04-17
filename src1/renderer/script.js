@@ -4011,6 +4011,15 @@ async function stressStart() {
         document.getElementById('stressLatency').textContent = d.avg_latency_ms + 'ms';
     }));
 
+    // Status events (checking, starting)
+    if (window.electronAPI.onKayoStressStatus) {
+        stressUnsubs.push(window.electronAPI.onKayoStressStatus(d => {
+            const btn = document.getElementById('stressStartBtn');
+            if (d.status === 'checking') btn.textContent = 'Checking URL...';
+            else if (d.status === 'starting') btn.textContent = 'Running...';
+        }));
+    }
+
     stressUnsubs.push(window.electronAPI.onKayoStressResult(result => {
         renderStressResult(result);
     }));

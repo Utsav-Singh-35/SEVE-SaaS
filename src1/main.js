@@ -1542,7 +1542,8 @@ ipcMain.handle('kayo-monitor-start', async (_evt, { url, interval }) => {
     const scriptPath = path.join(__dirname, '..', 'kayo_monitor.py');
     kayoMonitorProc = spawn(pythonExe, [
       scriptPath, '--url', url,
-      '--interval', String(interval || 30)
+      '--interval', String(interval || 30),
+      '--baseline-probes', '3'
     ]);
     kayoMonitorProc.stdout.on('data', d => {
       d.toString().split('\n').forEach(line => {

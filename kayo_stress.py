@@ -14,21 +14,47 @@ from urllib.request import urlopen, Request
 from urllib.error import URLError, HTTPError
 
 def worker(url, results, stop_event, timeout=5):
+    # Ensure URL has scheme
+    if not url.startswith("http"):
+        url = "https://" + url
     while not stop_event.is_set():
         start = time.time()
         try:
             req = Request(url, headers={"User-Agent": "KAYO-StressTest/1.0"})
             with urlopen(req, timeout=timeout) as resp:
                 status = resp.status
+                resp.read()  # consume body
         except HTTPError as e:
             status = e.code
+        except URLError:
+            status = 0
         except Exception:
             status = 0
         latency = round((time.time() - start) * 1000)
-        results.append({"status": status, "latency_ms": latency, "ts": time.time()})
+        # Only count if it actually took time (real network attempt)
+        if latency > 0:
+            results.append({"status": status, "latency_ms": latency, "ts": time.time()})
 
 def run_stress(url, concurrency=20, duration=30, timeout=5):
-    print(json.dumps({"status": "starting", "url": url,
+    # Normalize URL
+    if not url.startswith("http"):
+        url = "https://" + url
+
+    # Sanity check — verify URL is reachable before flooding
+    print(json.dumps({"status": "checking", "url": url}), flush=True)
+    try:
+        req = Request(url, headers={"User-Agent": "KAYO-StressTest/1.0"})
+        with urlopen(req, timeout=10) as resp:
+            baseline_status = resp.status
+            resp.read()
+    except HTTPError as e:
+        baseline_status = e.code
+    except Exception as e:
+        print(json.dumps({"success": False,
+                          "error": f"Cannot reach {url}: {str(e)}. Check URL and try again."}), flush=True)
+        return
+
+    print(json.dumps({"status": "starting", "url": url, "baseline_status": baseline_status,
                       "concurrency": concurrency, "duration": duration}), flush=True)
 
     results = []

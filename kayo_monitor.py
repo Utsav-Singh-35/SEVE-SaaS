@@ -12,6 +12,8 @@ from urllib.request import urlopen, Request
 from urllib.error import URLError, HTTPError
 
 def probe(url, timeout=8):
+    if not url.startswith("http"):
+        url = "https://" + url
     start = time.time()
     try:
         req = Request(url, headers={"User-Agent": "KAYO-Monitor/1.0"})
@@ -32,11 +34,15 @@ def probe(url, timeout=8):
         "error": None
     }
 
-def run_monitor(url, interval=30, baseline_probes=5, timeout=8):
+def run_monitor(url, interval=30, baseline_probes=3, timeout=8):
+    # Normalize URL
+    if not url.startswith("http"):
+        url = "https://" + url
+
     print(json.dumps({"status": "establishing_baseline", "url": url,
                       "probes": baseline_probes}), flush=True)
 
-    # Establish baseline with first N probes
+    # Establish baseline with quick probes (5s apart, not full interval)
     baseline_latencies = []
     baseline_statuses = []
     for i in range(baseline_probes):
@@ -47,7 +53,7 @@ def run_monitor(url, interval=30, baseline_probes=5, timeout=8):
         print(json.dumps({"baseline_probe": i + 1, "total": baseline_probes,
                           "latency_ms": r["latency_ms"], "status": r["status"]}), flush=True)
         if i < baseline_probes - 1:
-            time.sleep(interval)
+            time.sleep(5)  # 5s between baseline probes, not full interval
 
     if not baseline_latencies:
         print(json.dumps({"success": False, "error": "Could not reach URL during baseline"}), flush=True)
