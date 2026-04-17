@@ -1539,6 +1539,142 @@ body {
     background: #ff9600;
 }
 
+/* KAYO History */
+.kayo-history-section {
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 32px;
+}
+
+.kayo-history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.kayo-history-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.3rem;
+    color: #fff;
+    margin: 0;
+}
+
+.kayo-history-header h3 i {
+    width: 22px;
+    height: 22px;
+    color: #ff9600;
+}
+
+.kayo-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.kayo-history-empty {
+    text-align: center;
+    padding: 40px;
+    color: #555;
+    background: rgba(255,255,255,0.02);
+    border: 1px dashed rgba(255,255,255,0.1);
+    border-radius: 12px;
+}
+
+.kayo-history-empty i {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 12px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.kayo-history-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: all 0.2s ease;
+}
+
+.kayo-history-item:hover {
+    background: rgba(255,255,255,0.05);
+    border-color: rgba(255,150,0,0.2);
+}
+
+.kayo-history-url {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+}
+
+.kayo-history-url i {
+    width: 18px;
+    height: 18px;
+    color: #ff9600;
+    flex-shrink: 0;
+}
+
+.kayo-history-url span {
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.kayo-history-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.kayo-history-date {
+    color: #666;
+    font-size: 0.8rem;
+    margin-right: 8px;
+}
+
+.kayo-history-badge {
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.kayo-history-badge.critical {
+    background: rgba(255,68,68,0.15);
+    color: #ff4444;
+    border: 1px solid rgba(255,68,68,0.3);
+}
+
+.kayo-history-badge.high {
+    background: rgba(255,150,0,0.15);
+    color: #ff9600;
+    border: 1px solid rgba(255,150,0,0.3);
+}
+
+.kayo-history-badge.info {
+    background: rgba(100,180,255,0.15);
+    color: #64b4ff;
+    border: 1px solid rgba(100,180,255,0.3);
+}
+
+.kayo-history-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
 /* KAYO Mode Selector */
 .kayo-mode-selector {
     display: grid;

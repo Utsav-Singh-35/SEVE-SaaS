@@ -901,6 +901,22 @@
                         </table>
                     </div>
                 </div>
+
+                <!-- Scan History Panel -->
+                <div class="kayo-history-section" style="margin-top:48px;">
+                    <div class="kayo-history-header">
+                        <h3><i data-lucide="history"></i> Scan History</h3>
+                        <button class="forensic-action-btn" onclick="kayoClearHistory()" style="font-size:0.8rem;">
+                            <i data-lucide="trash-2"></i> Clear
+                        </button>
+                    </div>
+                    <div id="kayoHistoryList" class="kayo-history-list">
+                        <div class="kayo-history-empty">
+                            <i data-lucide="clock"></i>
+                            <p>No scans yet. Run a scan to build history.</p>
+                        </div>
+                    </div>
+                </div>
             </section>
 
             <!-- Chat Section -->

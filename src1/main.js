@@ -1492,6 +1492,53 @@ ipcMain.handle('wipe-drive', async (event, { driveId, level, pattern }) => {
   });
 });
 
+// ─── KAYO Scan History ────────────────────────────────────────────────────────
+const KAYO_HISTORY_FILE = path.join(__dirname, '..', 'kayo_history.json');
+
+function loadKayoHistory() {
+  try {
+    if (fs.existsSync(KAYO_HISTORY_FILE)) {
+      return JSON.parse(fs.readFileSync(KAYO_HISTORY_FILE, 'utf8'));
+    }
+  } catch (_) {}
+  return [];
+}
+
+function saveKayoHistory(history) {
+  try {
+    fs.writeFileSync(KAYO_HISTORY_FILE, JSON.stringify(history, null, 2));
+  } catch (err) {
+    console.error('[KAYO History] Save failed:', err.message);
+  }
+}
+
+ipcMain.handle('kayo-get-history', () => loadKayoHistory());
+
+ipcMain.handle('kayo-clear-history', () => {
+  saveKayoHistory([]);
+  return { success: true };
+});
+
+ipcMain.handle('kayo-save-scan', (_evt, { url, result }) => {
+  const history = loadKayoHistory();
+  const entry = {
+    id: Date.now(),
+    url,
+    scannedAt: new Date().toISOString(),
+    endpointsScanned: result.endpointsScanned || 0,
+    totalFindings: result.findings?.length || 0,
+    critical: result.findings?.filter(f => f.severity === 'critical').length || 0,
+    high: result.findings?.filter(f => f.severity === 'high').length || 0,
+    medium: result.findings?.filter(f => f.severity === 'medium').length || 0,
+    low: result.findings?.filter(f => f.severity === 'low').length || 0,
+    findings: result.findings || [],
+  };
+  history.unshift(entry); // newest first
+  if (history.length > 50) history.splice(50); // cap at 50
+  saveKayoHistory(history);
+  return { success: true, entry };
+});
+
 // ─── KAYO IPC Handler — Mode 1: Observe ──────────────────────────────────────
 ipcMain.handle('kayo-scan', async (_evt, { baseUrl, specUrl }) => {
   return new Promise((resolve) => {

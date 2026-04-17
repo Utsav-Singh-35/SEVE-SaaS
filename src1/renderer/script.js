@@ -475,6 +475,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // Only auto-refresh health if not yet loaded this session
         if (targetSection === 'health' && !healthDataLoaded) setTimeout(() => refreshSystemHealth(), 300);
         if (targetSection === 'home') triggerHomeReveal();
+        if (targetSection === 'kayo') kayoLoadHistory();
     }
 
     navItems.forEach(item => {
@@ -3986,6 +3987,80 @@ function modeModalCancel() {
 // KAYO — Kernel Aware Yielding Orchestrator
 // ============================================================
 
+// ── KAYO History ──────────────────────────────────────────────────────────────
+
+async function kayoLoadHistory() {
+    if (!window.electronAPI.kayoGetHistory) return;
+    const history = await window.electronAPI.kayoGetHistory();
+    renderKayoHistory(history);
+}
+
+function renderKayoHistory(history) {
+    const list = document.getElementById('kayoHistoryList');
+    if (!list) return;
+
+    if (!history || history.length === 0) {
+        list.innerHTML = `
+            <div class="kayo-history-empty">
+                <i data-lucide="clock"></i>
+                <p>No scans yet. Run a scan to build history.</p>
+            </div>`;
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        return;
+    }
+
+    list.innerHTML = history.map(entry => `
+        <div class="kayo-history-item">
+            <div class="kayo-history-url">
+                <i data-lucide="globe"></i>
+                <span>${entry.url}</span>
+            </div>
+            <div class="kayo-history-meta">
+                <span class="kayo-history-date">${new Date(entry.scannedAt).toLocaleString()}</span>
+                <span class="kayo-history-badge critical">${entry.critical} critical</span>
+                <span class="kayo-history-badge high">${entry.high} high</span>
+                <span class="kayo-history-badge info">${entry.endpointsScanned} endpoints</span>
+            </div>
+            <div class="kayo-history-actions">
+                <button class="forensic-action-btn btn-view" onclick="kayoRescan('${entry.url}')">
+                    <i data-lucide="refresh-cw"></i> Re-scan
+                </button>
+                <button class="forensic-action-btn" onclick="kayoViewHistoryResult(${entry.id})">
+                    <i data-lucide="eye"></i> View
+                </button>
+            </div>
+        </div>
+    `).join('');
+
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function kayoRescan(url) {
+    document.getElementById('kayoBaseUrl').value = url;
+    kayoSetMode(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    kayoStartScan();
+}
+
+async function kayoClearHistory() {
+    if (!confirm('Clear all KAYO scan history?')) return;
+    await window.electronAPI.kayoClearHistory();
+    renderKayoHistory([]);
+}
+
+// Store full history results in memory for viewing
+const kayoHistoryCache = {};
+
+async function kayoViewHistoryResult(id) {
+    const history = await window.electronAPI.kayoGetHistory();
+    const entry = history.find(e => e.id === id);
+    if (!entry) return;
+    // Re-render results from history
+    kayoRenderResults({ findings: entry.findings, endpointsScanned: entry.endpointsScanned });
+    document.getElementById('kayoResults').style.display = 'block';
+    document.getElementById('kayoResults').scrollIntoView({ behavior: 'smooth' });
+}
+
 function kayoSetMode(mode) {
     document.getElementById('kayoMode1').style.display = mode === 1 ? 'block' : 'none';
     document.getElementById('kayoMode2').style.display = mode === 2 ? 'block' : 'none';
@@ -4120,6 +4195,13 @@ function kayoRenderResults(result) {
             findings: result.findings.length,
             critical: result.findings.filter(f => f.severity === 'critical').length,
             high: result.findings.filter(f => f.severity === 'high').length,
+        });
+    }
+
+    // Save to history
+    if (result.base_url && window.electronAPI.kayoSaveScan) {
+        window.electronAPI.kayoSaveScan({ url: result.base_url, result }).then(() => {
+            kayoLoadHistory();
         });
     }
 
