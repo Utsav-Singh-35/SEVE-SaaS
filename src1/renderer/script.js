@@ -3826,44 +3826,66 @@ async function kayoStartScan() {
     }
 
     const specUrl = document.getElementById('kayoSpecUrl').value.trim();
-    const specFile = document.getElementById('kayoSpecFile').files[0];
 
-    // Show pipeline
     document.getElementById('kayoPipeline').style.display = 'flex';
     document.getElementById('kayoResults').style.display = 'none';
     document.getElementById('kayoStartScanBtn').disabled = true;
+    kayoSetStep(1, 'active');
+
+    // Subscribe to real-time pipeline progress
+    let unsubProgress = null;
+    let unsubTraffic = null;
+
+    if (window.electronAPI.onKayoProgress) {
+        unsubProgress = window.electronAPI.onKayoProgress((data) => {
+            if (data.step) kayoSetStep(data.step, 'active');
+        });
+    }
+
+    if (window.electronAPI.onKayoTraffic) {
+        unsubTraffic = window.electronAPI.onKayoTraffic((data) => {
+            const el = document.getElementById('kayoStep2');
+            if (el) {
+                const span = el.querySelector('.kayo-step-content span');
+                if (span) span.textContent = `Scanning: ${data.url} → ${data.status || 'pending'}`;
+            }
+        });
+    }
 
     try {
-        // Step 1: Traffic Simulation
-        kayoSetStep(1, 'active');
-        const scanResult = await window.electronAPI.kayoScan({
-            baseUrl,
-            specUrl: specUrl || null,
-            mode: 1
-        });
+        const result = await window.electronAPI.kayoScan({ baseUrl, specUrl: specUrl || null });
 
-        // Step 2: Log Generation
-        kayoSetStep(2, 'active');
-        await new Promise(r => setTimeout(r, 500));
+        if (!result.success && result.error) {
+            throw new Error(result.error);
+        }
 
-        // Step 3: Threat Detection
-        kayoSetStep(3, 'active');
-        await new Promise(r => setTimeout(r, 500));
-
-        // Step 4: AI Analysis
-        kayoSetStep(4, 'active');
-        await new Promise(r => setTimeout(r, 500));
-
-        // All done
-        kayoSetStep(5, 'done'); // marks all as done
-        kayoRenderResults(scanResult);
+        // Mark all steps done
+        kayoSetStep(5, 'done');
+        kayoRenderResults(result);
 
     } catch (err) {
         console.error('[KAYO] Scan failed:', err);
         document.getElementById('kayoPipeline').style.display = 'none';
-        alert('KAYO scan failed: ' + err.message);
+        // Show error in custom modal style
+        const modal = document.getElementById('modeSwitchModal');
+        const icon = document.getElementById('modeSwitchIcon');
+        const title = document.getElementById('modeSwitchTitle');
+        const desc = document.getElementById('modeSwitchDesc');
+        const confirmBtn = document.getElementById('modeSwitchConfirmBtn');
+        icon.className = 'mode-modal-icon';
+        icon.innerHTML = '<i data-lucide="alert-triangle"></i>';
+        icon.style.background = 'rgba(255,68,68,0.12)';
+        icon.style.borderColor = 'rgba(255,68,68,0.3)';
+        title.textContent = 'KAYO Scan Failed';
+        desc.textContent = err.message;
+        confirmBtn.style.display = 'none';
+        document.querySelector('.mode-modal-cancel').textContent = 'Close';
+        modal.style.display = 'flex';
+        if (typeof lucide !== 'undefined') lucide.createIcons();
     } finally {
         document.getElementById('kayoStartScanBtn').disabled = false;
+        if (unsubProgress) unsubProgress();
+        if (unsubTraffic) unsubTraffic();
     }
 }
 

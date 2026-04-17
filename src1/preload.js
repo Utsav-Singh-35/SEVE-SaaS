@@ -104,7 +104,18 @@ contextBridge.exposeInMainWorld('electronAPI', {
     const listener = (_event, payload) => callback(payload);
     ipcRenderer.on('wipe-progress', listener);
     return () => ipcRenderer.removeListener('wipe-progress', listener);
-  }
+  },
+  kayoScan: (payload) => ipcRenderer.invoke('kayo-scan', payload),
+  onKayoProgress: (callback) => {
+    const listener = (_event, payload) => callback(payload);
+    ipcRenderer.on('kayo-progress', listener);
+    return () => ipcRenderer.removeListener('kayo-progress', listener);
+  },
+  onKayoTraffic: (callback) => {
+    const listener = (_event, payload) => callback(payload);
+    ipcRenderer.on('kayo-traffic', listener);
+    return () => ipcRenderer.removeListener('kayo-traffic', listener);
+  },
 });
 
 // Expose libraries

@@ -1408,3 +1408,59 @@ ipcMain.handle('wipe-drive', async (event, { driveId, level, pattern }) => {
     });
   });
 });
+
+// ─── KAYO IPC Handler — Mode 1: Observe ──────────────────────────────────────
+ipcMain.handle('kayo-scan', async (_evt, { baseUrl, specUrl }) => {
+  return new Promise((resolve) => {
+    try {
+      console.log('[KAYO] kayo-scan called:', { baseUrl, specUrl });
+      // Use system Python (has requests installed) instead of embedded Python
+      const pythonExe = process.env.PYTHON || 'python';
+      const scriptPath = path.join(__dirname, '..', 'kayo_scanner.py');
+
+      const args = [scriptPath, '--base-url', baseUrl];
+      if (specUrl) args.push('--spec-url', specUrl);
+
+      const proc = spawn(pythonExe, args);
+      let resultJson = null;
+      let errorOutput = '';
+
+      proc.stdout.on('data', (d) => {
+        const lines = d.toString().split('\n');
+        lines.forEach(line => {
+          if (!line.trim()) return;
+          try {
+            const parsed = JSON.parse(line);
+            if (parsed.result) {
+              resultJson = parsed.result;
+            } else if (parsed.step !== undefined) {
+              // Forward pipeline step progress to renderer
+              mainWindow.webContents.send('kayo-progress', parsed);
+            } else if (parsed.progress) {
+              mainWindow.webContents.send('kayo-traffic', parsed);
+            }
+          } catch (_) { /* non-JSON line, ignore */ }
+        });
+      });
+
+      proc.stderr.on('data', (d) => {
+        errorOutput += d.toString();
+        console.error('[KAYO] stderr:', d.toString());
+      });
+
+      proc.on('close', (code) => {
+        if (code !== 0 || !resultJson) {
+          console.error('[KAYO] scan failed, code:', code, errorOutput);
+          resolve({ success: false, error: errorOutput || 'KAYO scan failed' });
+          return;
+        }
+        console.log('[KAYO] scan complete:', resultJson.endpointsScanned, 'endpoints,', resultJson.findings?.length, 'findings');
+        resolve(resultJson);
+      });
+
+    } catch (err) {
+      console.error('[KAYO] kayo-scan error:', err);
+      resolve({ success: false, error: err.message });
+    }
+  });
+});
