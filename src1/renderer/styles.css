@@ -1174,6 +1174,174 @@ body {
     position: relative;
 }
 
+/* Nav Group Headers */
+.nav-group-header {
+    padding: 14px 20px 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #ff4444;
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.3s ease;
+    user-select: none;
+    list-style: none;
+}
+
+.nav-group-header:hover {
+    background: rgba(255, 68, 68, 0.05);
+    color: #ff6666;
+}
+
+.nav-group-header .nav-icon {
+    color: #ff4444;
+    width: 18px;
+    height: 18px;
+}
+
+.nav-chevron {
+    width: 16px;
+    height: 16px;
+    color: #666;
+    margin-left: auto;
+    transition: transform 0.3s ease;
+    flex-shrink: 0;
+}
+
+.nav-group-header.collapsed .nav-chevron {
+    transform: rotate(-90deg);
+}
+
+/* Sub Nav Links */
+.nav-sub-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    background: rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    max-height: 400px;
+    transition: max-height 0.3s ease;
+}
+
+.nav-sub-links.collapsed {
+    max-height: 0;
+}
+
+.nav-sub-item {
+    padding: 12px 20px 12px 44px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #777;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 0.95rem;
+    font-weight: 500;
+    border-left: 3px solid transparent;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.nav-sub-item:hover {
+    background: rgba(255, 68, 68, 0.08);
+    color: #fff;
+    border-left-color: rgba(255, 68, 68, 0.5);
+}
+
+.nav-sub-item.active {
+    background: rgba(255, 68, 68, 0.12);
+    color: #fff;
+    border-left-color: #ff4444;
+}
+
+.nav-sub-item .nav-icon {
+    width: 18px;
+    height: 18px;
+    color: #666;
+}
+
+.nav-sub-item:hover .nav-icon,
+.nav-sub-item.active .nav-icon {
+    color: #ff4444;
+}
+
+/* KAYO nav item */
+.nav-item-kayo {
+    background: linear-gradient(135deg, rgba(255, 68, 68, 0.08), rgba(255, 150, 0, 0.08));
+    border-left-color: transparent;
+    position: relative;
+}
+
+.nav-item-kayo:hover {
+    background: linear-gradient(135deg, rgba(255, 68, 68, 0.15), rgba(255, 150, 0, 0.15));
+    border-left-color: #ff9600;
+}
+
+.nav-item-kayo .nav-icon {
+    color: #ff9600;
+}
+
+.nav-badge-new {
+    background: linear-gradient(135deg, #ff4444, #ff9600);
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+}
+
+/* KAYO Section */
+.kayo-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    text-align: center;
+    gap: 24px;
+}
+
+.kayo-icon {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, rgba(255, 68, 68, 0.15), rgba(255, 150, 0, 0.15));
+    border: 2px solid rgba(255, 150, 0, 0.3);
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: kayo-pulse 2s ease-in-out infinite;
+}
+
+.kayo-icon i {
+    width: 48px;
+    height: 48px;
+    color: #ff9600;
+}
+
+.kayo-placeholder h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.kayo-placeholder p {
+    color: #888;
+    font-size: 1.1rem;
+    max-width: 500px;
+}
+
+@keyframes kayo-pulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(255, 150, 0, 0.2); }
+    50% { box-shadow: 0 0 40px rgba(255, 150, 0, 0.4); }
+}
+
 .sidebar-footer {
     padding: 16px 20px;
     border-top: 1px solid rgba(255, 255, 255, 0.1);

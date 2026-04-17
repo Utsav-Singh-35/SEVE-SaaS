@@ -89,41 +89,67 @@
                     <i data-lucide="shield-x" class="nav-icon"></i>
                     <span class="nav-text">Erase Engine</span>
                 </li>
-                <li class="nav-item" data-section="health" data-tooltip="Health Dashboard">
-                    <i data-lucide="heart-pulse" class="nav-icon"></i>
-                    <span class="nav-text">Health Dashboard</span>
+                
+                <!-- Monitoring Group -->
+                <li class="nav-group-header">
+                    <i data-lucide="activity" class="nav-icon"></i>
+                    <span class="nav-text">Monitoring</span>
+                    <i data-lucide="chevron-down" class="nav-chevron"></i>
                 </li>
-                <li class="nav-item" data-section="performance" data-tooltip="Performance">
-                    <i data-lucide="gauge" class="nav-icon"></i>
-                    <span class="nav-text">Performance</span>
+                <ul class="nav-sub-links" id="monitoring-sub">
+                    <li class="nav-sub-item" data-section="health" data-tooltip="Health Dashboard">
+                        <i data-lucide="heart-pulse" class="nav-icon"></i>
+                        <span class="nav-text">Health Dashboard</span>
+                    </li>
+                    <li class="nav-sub-item" data-section="performance" data-tooltip="Performance">
+                        <i data-lucide="gauge" class="nav-icon"></i>
+                        <span class="nav-text">Performance</span>
+                    </li>
+                    <li class="nav-sub-item" data-section="network" data-tooltip="Network Monitor">
+                        <i data-lucide="network" class="nav-icon"></i>
+                        <span class="nav-text">Network Monitor</span>
+                    </li>
+                    <li class="nav-sub-item" data-section="browser-privacy" data-tooltip="Browser Privacy">
+                        <i data-lucide="cookie" class="nav-icon"></i>
+                        <span class="nav-text">Browser Privacy</span>
+                    </li>
+                </ul>
+                
+                <!-- CyberSecurity Group -->
+                <li class="nav-group-header">
+                    <i data-lucide="shield-alert" class="nav-icon"></i>
+                    <span class="nav-text">CyberSecurity</span>
+                    <i data-lucide="chevron-down" class="nav-chevron"></i>
                 </li>
+                <ul class="nav-sub-links" id="cybersecurity-sub">
+                    <li class="nav-sub-item" data-section="forensic" data-tooltip="Forensic Scan">
+                        <i data-lucide="search" class="nav-icon"></i>
+                        <span class="nav-text">Forensic Scan</span>
+                    </li>
+                    <li class="nav-sub-item" data-section="malware" data-tooltip="Malware Detection">
+                        <i data-lucide="bug" class="nav-icon"></i>
+                        <span class="nav-text">Malware Detection</span>
+                    </li>
+                    <li class="nav-sub-item" data-section="exfiltration" data-tooltip="Exfiltration">
+                        <i data-lucide="file-warning" class="nav-icon"></i>
+                        <span class="nav-text">Exfiltration</span>
+                    </li>
+                    <li class="nav-sub-item" data-section="anomaly" data-tooltip="Anomaly Detection">
+                        <i data-lucide="radar" class="nav-icon"></i>
+                        <span class="nav-text">Anomaly Detection</span>
+                    </li>
+                </ul>
+                
+                <!-- KAYO -->
+                <li class="nav-item nav-item-kayo" data-section="kayo" data-tooltip="KAYO">
+                    <i data-lucide="zap" class="nav-icon"></i>
+                    <span class="nav-text">KAYO</span>
+                    <span class="nav-badge-new">NEW</span>
+                </li>
+                
                 <li class="nav-item" data-section="chat" data-tooltip="Chat">
                     <i data-lucide="bot" class="nav-icon"></i>
                     <span class="nav-text">Chat</span>
-                </li>
-                <li class="nav-item" data-section="browser-privacy" data-tooltip="Browser Privacy">
-                    <i data-lucide="cookie" class="nav-icon"></i>
-                    <span class="nav-text">Browser Privacy</span>
-                </li>
-                <li class="nav-item" data-section="forensic" data-tooltip="Forensic Scan">
-                    <i data-lucide="search" class="nav-icon"></i>
-                    <span class="nav-text">Forensic Scan</span>
-                </li>
-                <li class="nav-item" data-section="malware" data-tooltip="Malware Detection">
-                    <i data-lucide="shield-alert" class="nav-icon"></i>
-                    <span class="nav-text">Malware Detection</span>
-                </li>
-                <li class="nav-item" data-section="network" data-tooltip="Network Monitor">
-                    <i data-lucide="network" class="nav-icon"></i>
-                    <span class="nav-text">Network Monitor</span>
-                </li>
-                <li class="nav-item" data-section="exfiltration" data-tooltip="Exfiltration Detection">
-                    <i data-lucide="file-warning" class="nav-icon"></i>
-                    <span class="nav-text">Exfiltration</span>
-                </li>
-                <li class="nav-item" data-section="anomaly" data-tooltip="Anomaly Detection">
-                    <i data-lucide="activity" class="nav-icon"></i>
-                    <span class="nav-text">Anomaly Detection</span>
                 </li>
             </ul>
             <div class="sidebar-footer">
@@ -544,6 +570,21 @@
                 </div>
                 <div class="placeholder-content">
                     <p>Real-time read/write speed analytics coming soon.</p>
+                </div>
+            </section>
+
+            <!-- KAYO Section -->
+            <section id="kayo" class="content-section">
+                <div class="section-header">
+                    <h1>KAYO <span class="highlight">Engine</span></h1>
+                    <p>Superpowered operations — coming soon</p>
+                </div>
+                <div class="kayo-placeholder">
+                    <div class="kayo-icon">
+                        <i data-lucide="zap"></i>
+                    </div>
+                    <h2>KAYO is being forged</h2>
+                    <p>This module will contain next-level capabilities beyond standard security tooling.</p>
                 </div>
             </section>
 

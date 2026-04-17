@@ -318,28 +318,38 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Sidebar Navigation Logic
     const navItems = document.querySelectorAll('.nav-item');
+    const navSubItems = document.querySelectorAll('.nav-sub-item');
     const sections = document.querySelectorAll('.content-section');
+
+    function navigateTo(targetSection) {
+        navItems.forEach(n => n.classList.remove('active'));
+        navSubItems.forEach(n => n.classList.remove('active'));
+        sections.forEach(s => s.classList.remove('active'));
+        const targetEl = document.getElementById(targetSection);
+        if (targetEl) targetEl.classList.add('active');
+        if (targetSection === 'health') setTimeout(() => refreshSystemHealth(), 300);
+    }
 
     navItems.forEach(item => {
         item.addEventListener('click', () => {
-            const targetSection = item.getAttribute('data-section');
-            
-            // Update active nav item
-            navItems.forEach(nav => nav.classList.remove('active'));
             item.classList.add('active');
+            navigateTo(item.getAttribute('data-section'));
+        });
+    });
 
-            // Show target section
-            sections.forEach(section => {
-                section.classList.remove('active');
-                if (section.id === targetSection) {
-                    section.classList.add('active');
-                }
-            });
-            
-            // Auto-refresh health dashboard when navigating to it
-            if (targetSection === 'health') {
-                // Small delay to ensure the section is visible before refreshing
-                setTimeout(() => refreshSystemHealth(), 300);
+    navSubItems.forEach(item => {
+        item.addEventListener('click', () => {
+            item.classList.add('active');
+            navigateTo(item.getAttribute('data-section'));
+        });
+    });
+
+    document.querySelectorAll('.nav-group-header').forEach(header => {
+        header.addEventListener('click', () => {
+            header.classList.toggle('collapsed');
+            const sub = header.nextElementSibling;
+            if (sub && sub.classList.contains('nav-sub-links')) {
+                sub.classList.toggle('collapsed');
             }
         });
     });
