@@ -3916,11 +3916,65 @@ function toggleUserMode() {
     if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
+// ── Fade Transition Engine ─────────────────────────────────────────────────
+const _gm = (() => {
+    let busy = false;
+
+    async function run(ox, oy, callback) {
+        if (busy) { callback(); return; }
+        busy = true;
+
+        const overlay = document.getElementById('glassMosaicGrid');
+        if (!overlay) { callback(); busy = false; return; }
+
+        // Fade in
+        overlay.style.transition = 'opacity 0.45s ease';
+        overlay.style.opacity    = '1';
+        overlay.style.pointerEvents = 'all';
+
+        await new Promise(r => setTimeout(r, 460));
+
+        // Flip mode while covered
+        callback();
+
+        // Fade out
+        overlay.style.transition = 'opacity 0.45s ease';
+        overlay.style.opacity    = '0';
+
+        await new Promise(r => setTimeout(r, 460));
+        overlay.style.pointerEvents = 'none';
+        busy = false;
+    }
+
+    return { run };
+})();
+// ── End Fade Transition ────────────────────────────────────────────────────
+
 function modeModalConfirm() {
-    document.getElementById('modeSwitchModal').style.display = 'none';
-    isDevMode = !isDevMode;
-    applyUserMode();
+    const modal = document.getElementById('modeSwitchModal');
+    const confirmBtn = document.getElementById('modeSwitchConfirmBtn');
+
+    // Get confirm button position as wave origin
+    const rect = confirmBtn ? confirmBtn.getBoundingClientRect() : null;
+    const ox = rect ? rect.left + rect.width  / 2 : window.innerWidth  / 2;
+    const oy = rect ? rect.top  + rect.height / 2 : window.innerHeight / 2;
+
+    // Hide modal immediately
+    modal.style.display = 'none';
     pendingModeSwitch = false;
+
+    // Run glass wave — mode flips at peak
+    _gm.run(ox, oy, () => {
+        isDevMode = !isDevMode;
+        applyUserMode();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        // Navigate to the relevant section while screen is covered
+        if (isDevMode) {
+            document.querySelector('[data-section="kayo"]')?.click();
+        } else {
+            document.querySelector('[data-section="home"]')?.click();
+        }
+    });
 }
 
 function modeModalCancel() {

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glass Mosaic Transition</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    overflow: hidden;
+    background: #ffffff;
+    color: #111;
+    transition: background 0s, color 0s;
+  }
+  body.dark {
+    background: #0d0d0d;
+    color: #fff;
+  }
+
+  /* ── Demo page content ── */
+  .page {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    z-index: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+  .page h1 { font-size: 3.5rem; font-weight: 800; letter-spacing: -1px; }
+  .page p  { font-size: 1rem; opacity: 0.4; }
+
+  /* ── Center button ── */
+  .toggle {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 14px 38px;
+    cursor: pointer;
+    background: rgba(255,255,255,0.15);
+    color: inherit;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 40px;
+    font-size: 15px;
+    font-weight: 600;
+    z-index: 300;
+    letter-spacing: 0.4px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+    transition: opacity 0.3s, background 0.3s;
+  }
+  body.dark .toggle {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.15);
+    color: #fff;
+  }
+  .toggle:hover   { background: rgba(255,255,255,0.25); }
+  .toggle:disabled { opacity: 0.3; cursor: default; }
+
+  /* ── Grid overlay ── */
+  .grid {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 200;
+  }
+
+  /* ── Glass tile ── */
+  .cell {
+    position: absolute;
+    border-radius: 6px;
+    transform: scale(0);
+    transform-origin: center center;
+
+    /* Glassmorphism */
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(18px) saturate(1.6) brightness(1.1);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6) brightness(1.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.25),
+      0 4px 16px rgba(0,0,0,0.12);
+  }
+
+  /* Tint shifts when body is dark — tiles look darker glass */
+  body.dark .cell {
+    background: rgba(0, 0, 0, 0.18);
+    border-color: rgba(255,255,255,0.08);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.08),
+      0 4px 16px rgba(0,0,0,0.4);
+  }
+</style>
+</head>
+<body>
+
+<!-- Demo content -->
+<div class="page">
+  <h1 id="heading">Light Mode</h1>
+  <p>Click the button to transition</p>
+</div>
+
+<button class="toggle" id="toggleBtn">✦ Switch Theme</button>
+<div class="grid" id="grid"></div>
+
+<script>
+  const TILE       = 60      // tile size px
+  const GAP        = 3       // gap between tiles
+  const WAVE_SPEED = 0.0026  // delay per px distance from origin
+  const TILE_IN    = 0.65    // scale-in duration (s)
+  const TILE_OUT   = 0.5     // scale-out duration (s)
+  const HOLD_MS    = 120     // ms to hold before flipping theme
+
+  const grid = document.getElementById('grid')
+  const btn  = document.getElementById('toggleBtn')
+  let cells  = []
+  let isDark = false
+  let busy   = false
+
+  /* ── Build grid ── */
+  function buildGrid() {
+    grid.innerHTML = ''
+    cells = []
+    const cols = Math.ceil(window.innerWidth  / TILE) + 1
+    const rows = Math.ceil(window.innerHeight / TILE) + 1
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const el = document.createElement('div')
+        el.className   = 'cell'
+        el.style.left  = `${c * TILE}px`
+        el.style.top   = `${r * TILE}px`
+        el.style.width = el.style.height = `${TILE - GAP}px`
+        grid.appendChild(el)
+        cells.push(el)
+      }
+    }
+  }
+
+  buildGrid()
+  window.addEventListener('resize', buildGrid)
+
+  /* ── Compute radial delay from a point ── */
+  function getDelays(ox, oy) {
+    return cells.map(el => {
+      const cx   = parseFloat(el.style.left) + TILE / 2
+      const cy   = parseFloat(el.style.top)  + TILE / 2
+      const dist = Math.sqrt((cx - ox) ** 2 + (cy - oy) ** 2)
+      return dist * WAVE_SPEED
+    })
+  }
+
+  /* ── Wave expand (glass tiles appear) ── */
+  function waveIn(delays) {
+    return new Promise(resolve => {
+      const max = Math.max(...delays)
+      cells.forEach((el, i) => {
+        el.style.transition      = `transform ${TILE_IN}s cubic-bezier(0.22,1,0.36,1)`
+        el.style.transitionDelay = `${delays[i]}s`
+        el.style.transform       = 'scale(1)'
+      })
+      setTimeout(resolve, (max + TILE_IN) * 1000)
+    })
+  }
+
+  /* ── Wave collapse (glass tiles disappear radially outward) ── */
+  function waveOut(delays) {
+    return new Promise(resolve => {
+      const max = Math.max(...delays)
+      cells.forEach((el, i) => {
+        el.style.transition      = `transform ${TILE_OUT}s cubic-bezier(0.55,0,1,0.45)`
+        el.style.transitionDelay = `${delays[i]}s`
+        el.style.transform       = 'scale(0)'
+      })
+      setTimeout(resolve, (max + TILE_OUT) * 1000)
+    })
+  }
+
+  /* ── Main transition ── */
+  async function doTransition(e) {
+    if (busy) return
+    busy = true
+    btn.disabled = true
+
+    // Origin = click position (or center if keyboard)
+    const ox = e?.clientX ?? window.innerWidth  / 2
+    const oy = e?.clientY ?? window.innerHeight / 2
+
+    const delays = getDelays(ox, oy)
+
+    // 1. Glass tiles expand outward — current page blurs through them
+    await waveIn(delays)
+
+    // 2. Brief hold at peak coverage
+    await new Promise(r => setTimeout(r, HOLD_MS))
+
+    // 3. Flip theme while fully covered
+    isDark = !isDark
+    document.body.classList.toggle('dark', isDark)
+    document.getElementById('heading').textContent = isDark ? 'Dark Mode' : 'Light Mode'
+
+    // 4. Glass tiles collapse — new theme revealed underneath
+    await waveOut(delays)
+
+    btn.disabled = false
+    busy = false
+  }
+
+  btn.addEventListener('click', doTransition)
+</script>
+</body>
+</html>

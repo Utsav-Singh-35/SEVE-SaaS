@@ -914,10 +914,9 @@ body {
     background: #0d0d12;
     opacity: 0;
     display: flex !important;
-    /* Force flex for sidebar layout */
     overflow: hidden;
     transition: opacity 1s ease;
-    z-index: 0;
+    z-index: 1;
 }
 
 /* Sidebar Styling */
@@ -5482,4 +5481,313 @@ i[data-lucide] {
     background-image: radial-gradient(circle, rgba(255,255,255,0.13) 1.2px, transparent 1.2px);
     background-size: 26px 26px;
     background-attachment: local;
+}
+
+/* ── Mode-Switch Fade Transition ── */
+#glassMosaicGrid {
+    background: rgba(10, 10, 14, 0.85);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+    pointer-events: none;
+}
+
+/* ══════════════════════════════════════════════
+   KAYO SECTION — BLUE THEME OVERRIDES
+   All orange/amber replaced with blue (#3b82f6)
+   ══════════════════════════════════════════════ */
+
+/* Nav item */
+#kayo ~ * .nav-item-kayo,
+.nav-item-kayo {
+    background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(99,179,237,0.08));
+}
+.nav-item-kayo:hover {
+    background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(99,179,237,0.15));
+    border-left-color: #3b82f6;
+}
+.nav-item-kayo .nav-icon { color: #3b82f6; }
+
+/* Pulse animation */
+@keyframes kayo-pulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(59,130,246,0.2); }
+    50%       { box-shadow: 0 0 40px rgba(59,130,246,0.4); }
+}
+
+/* Mode buttons */
+#kayo .kayo-mode-btn:hover {
+    border-color: rgba(59,130,246,0.4);
+    background: rgba(59,130,246,0.05);
+}
+#kayo .kayo-mode-btn.active {
+    border-color: #3b82f6;
+    background: rgba(59,130,246,0.08);
+}
+#kayo .kayo-mode-btn.active i { color: #3b82f6; }
+
+/* Upload button */
+#kayo .kayo-upload-btn:hover {
+    background: rgba(59,130,246,0.1);
+    border-color: rgba(59,130,246,0.4);
+}
+
+/* Pipeline active step */
+#kayo .kayo-pipeline-step.active {
+    background: rgba(59,130,246,0.05);
+    border-left-color: #3b82f6;
+}
+#kayo .kayo-pipeline-step.active .kayo-step-icon {
+    background: rgba(59,130,246,0.15);
+}
+#kayo .kayo-pipeline-step.active .kayo-step-icon i { color: #3b82f6; }
+
+/* Start scan button inside KAYO */
+#kayo .btn-primary {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    box-shadow: 0 6px 20px rgba(59,130,246,0.35);
+}
+#kayo .btn-primary:hover {
+    box-shadow: 0 10px 28px rgba(59,130,246,0.45);
+}
+
+/* Engine section header */
+.kayo-engine-header {
+    border-color: rgba(59,130,246,0.2) !important;
+    background: rgba(59,130,246,0.04) !important;
+}
+.kayo-engine-header .engine-label > span:first-of-type { color: #3b82f6 !important; }
+.kayo-engine-header i { color: #3b82f6 !important; }
+.engine-new-badge {
+    color: #3b82f6 !important;
+    background: rgba(59,130,246,0.15) !important;
+    border-color: rgba(59,130,246,0.35) !important;
+}
+
+/* KAYO title gradient */
+.kayo-title {
+    background: linear-gradient(135deg, #3b82f6, #60a5fa) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+/* Home KAYO cards */
+.kayo-home-card {
+    background: rgba(6,10,20,0.82) !important;
+    border-color: rgba(59,130,246,0.15) !important;
+}
+.kayo-home-card::before {
+    background: linear-gradient(90deg, #3b82f6, #60a5fa) !important;
+}
+.kayo-home-card:hover {
+    background: rgba(59,130,246,0.08) !important;
+    border-color: rgba(59,130,246,0.35) !important;
+    box-shadow: 0 12px 32px rgba(59,130,246,0.1) !important;
+}
+.kayo-home-icon {
+    background: rgba(59,130,246,0.12) !important;
+    border-color: rgba(59,130,246,0.25) !important;
+}
+.kayo-home-icon i { color: #3b82f6 !important; }
+
+/* Home KAYO tags */
+.kayo-home-tags span {
+    background: rgba(59,130,246,0.1) !important;
+    border-color: rgba(59,130,246,0.25) !important;
+    color: #60a5fa !important;
+}
+
+/* Pipeline steps */
+.kayo-pipe-step i { color: #3b82f6 !important; }
+.kayo-pipe-step:hover {
+    background: rgba(59,130,246,0.06) !important;
+    border-color: rgba(59,130,246,0.2) !important;
+}
+
+/* CTA button */
+.btn-hero.btn-kayo {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
+    color: #fff !important;
+    box-shadow: 0 6px 20px rgba(59,130,246,0.3) !important;
+}
+.btn-hero.btn-kayo:hover {
+    box-shadow: 0 12px 32px rgba(59,130,246,0.4) !important;
+}
+
+/* hbadge-kayo */
+.hbadge-kayo {
+    background: rgba(59,130,246,0.12) !important;
+    border-color: rgba(59,130,246,0.35) !important;
+    color: #60a5fa !important;
+}
+
+/* Quick stats KAYO item */
+.stat-item .stat-value[style*="f59e0b"],
+.stat-item .stat-value[style*="KAYO"] { color: #3b82f6 !important; }
+.stat-item i[style*="f59e0b"] { color: #3b82f6 !important; }
+
+/* ══════════════════════════════════════════════════════════
+   KAYO SECTION — COMPLETE BLUE OVERRIDE
+   Replaces every red/orange/amber inside #kayo with blue
+   ══════════════════════════════════════════════════════════ */
+
+/* Section title "Engine" highlight */
+#kayo .highlight { color: #3b82f6 !important; }
+
+/* Section background — remove red tint */
+#kayo {
+    background-image: none !important;
+    background: transparent !important;
+}
+
+/* All cards / panels inside KAYO */
+#kayo .malware-config-card,
+#kayo [class*="config-card"],
+#kayo [class*="card"] {
+    border-color: rgba(59,130,246,0.2) !important;
+}
+#kayo [class*="config-header"] i,
+#kayo [class*="config-header"] { color: #3b82f6 !important; }
+
+/* All inputs inside KAYO */
+#kayo input[type="text"],
+#kayo input[type="url"],
+#kayo input[type="file"],
+#kayo textarea,
+#kayo select {
+    border-color: rgba(59,130,246,0.25) !important;
+    background: rgba(59,130,246,0.04) !important;
+}
+#kayo input[type="text"]:focus,
+#kayo input[type="url"]:focus,
+#kayo textarea:focus {
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 2px rgba(59,130,246,0.2) !important;
+    outline: none !important;
+}
+
+/* All labels / icons inside KAYO */
+#kayo label i,
+#kayo .control-group i,
+#kayo [class*="header"] i { color: #3b82f6 !important; }
+
+/* All primary buttons inside KAYO */
+#kayo .btn-primary,
+#kayo .btn.btn-primary,
+#kayo button.btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important;
+    box-shadow: 0 4px 16px rgba(59,130,246,0.35) !important;
+    border-color: transparent !important;
+}
+#kayo .btn-primary:hover,
+#kayo button.btn-primary:hover {
+    box-shadow: 0 8px 24px rgba(59,130,246,0.5) !important;
+    transform: translateY(-2px);
+}
+
+/* Upload / secondary buttons */
+#kayo .kayo-upload-btn {
+    border-color: rgba(59,130,246,0.3) !important;
+    color: #60a5fa !important;
+}
+#kayo .kayo-upload-btn:hover {
+    background: rgba(59,130,246,0.1) !important;
+    border-color: rgba(59,130,246,0.5) !important;
+}
+
+/* Mode selector buttons */
+#kayo .kayo-mode-btn {
+    border-color: rgba(59,130,246,0.15) !important;
+}
+#kayo .kayo-mode-btn:hover {
+    border-color: rgba(59,130,246,0.4) !important;
+    background: rgba(59,130,246,0.05) !important;
+}
+#kayo .kayo-mode-btn.active {
+    border-color: #3b82f6 !important;
+    background: rgba(59,130,246,0.1) !important;
+    box-shadow: 0 0 0 1px rgba(59,130,246,0.3) !important;
+}
+#kayo .kayo-mode-btn i,
+#kayo .kayo-mode-btn.active i { color: #3b82f6 !important; }
+
+/* Pipeline */
+#kayo .kayo-pipeline-step.active {
+    border-left-color: #3b82f6 !important;
+    background: rgba(59,130,246,0.05) !important;
+}
+#kayo .kayo-pipeline-step.active .kayo-step-icon {
+    background: rgba(59,130,246,0.15) !important;
+}
+#kayo .kayo-pipeline-step.active .kayo-step-icon i { color: #3b82f6 !important; }
+
+/* Severity stats — keep their own colors, just fix any red */
+#kayo .kayo-stat.critical { border-color: rgba(239,68,68,0.3) !important; }
+#kayo .kayo-stat.critical .kayo-stat-value { color: #ef4444 !important; }
+
+/* Any stray red text / borders */
+#kayo *:not(.kayo-stat.critical):not(.kayo-stat.critical *) {
+    border-color: inherit;
+}
+#kayo a,
+#kayo .link { color: #60a5fa !important; }
+
+/* Scrollbar inside KAYO */
+#kayo ::-webkit-scrollbar-thumb { background: #3b82f6 !important; }
+
+/* OR divider */
+#kayo .kayo-or { color: #3b82f6 !important; }
+#kayo .kayo-or-divider::before,
+#kayo .kayo-or-divider::after { background: rgba(59,130,246,0.2) !important; }
+
+/* Override red main-content gradient only when KAYO section is visible */
+#kayo.content-section.active ~ * .main-content,
+.device-outer-shell:has(#kayo.active) .main-content {
+    background: linear-gradient(135deg, #00001a 0%, #050510 25%, #000000 50%, #020210 75%, #000000 100%) !important;
+}
+
+/* Fallback — paint a blue-tinted overlay behind #kayo content */
+#kayo.content-section.active {
+    background: linear-gradient(135deg, #00001a 0%, #050510 40%, #000005 100%) !important;
+    background-image: radial-gradient(circle at 30% 20%, rgba(59,130,246,0.06) 0%, transparent 60%),
+                      radial-gradient(circle at 70% 80%, rgba(99,102,241,0.04) 0%, transparent 60%) !important;
+}
+
+/* ── KAYO Hero Video ── */
+.kayo-hero-video-wrap {
+    position: relative;
+    width: 75%;
+    margin: 0 auto 32px;
+    height: 240px;
+    overflow: hidden;
+    border-radius: 16px;
+}
+
+.kayo-hero-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    opacity: 0.9;
+    filter: brightness(0.7) saturate(0.4) contrast(1.1);
+}
+
+/* Blue color overlay */
+.kayo-hero-blue-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(29, 78, 216, 0.55);
+    mix-blend-mode: color;
+    border-radius: 16px;
+    pointer-events: none;
+}
+
+/* KAYO section header — centered */
+#kayo .section-header {
+    text-align: center;
+}
+#kayo .section-header h1,
+#kayo .section-header p {
+    text-align: center;
 }
