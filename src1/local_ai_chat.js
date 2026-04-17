@@ -4,138 +4,98 @@ const { getClient } = require('./llm_client');
 
 let client = null;
 
-/**
- * Initialize chat session
- */
 async function initChatSession() {
   if (client) return { success: true };
-  
   try {
     client = getClient();
     await client.start();
-    
     const modelPath = path.join(__dirname, '..', 'models', 'phi-2-q4.gguf');
     const loadResult = await client.loadModel(modelPath);
-    
-    if (!loadResult.success) {
-      return { success: false, error: loadResult.error };
-    }
-    
+    if (!loadResult.success) return { success: false, error: loadResult.error };
     return { success: true };
   } catch (err) {
     return { success: false, error: err.message };
   }
 }
 
-/**
- * Send message to AI and get response
- */
 async function sendMessage(message, options = {}) {
   if (!client) {
     const init = await initChatSession();
-    if (!init.success) {
-      return { success: false, error: init.error };
-    }
+    if (!init.success) return { success: false, error: init.error };
   }
-  
+
   try {
     const startTime = Date.now();
-    
-    // Format prompt with SEVE context
-    const formattedPrompt = `You are SEVE AI Assistant - an expert in the SEVE (Secure Erasure & Verification Engine) system.
+    const scanContext = options.scanContext || '';
 
-SEVE is a secure data erasure tool that:
-- Scans drives and detects files
-- Performs military-grade secure deletion (DOD 5220.22-M standard)
-- Generates verification reports and certificates
-- Monitors system health (CPU, memory, disk)
-- Analyzes files for sensitive data
-- Works 100% offline for maximum security
+    let prompt = 'You are SEVE AI Assistant - expert in the SEVE security suite and KAYO web scanner.\n';
+    prompt += 'SEVE: 5-level secure erasure (DOD 5220.22-M), forensic recovery, browser privacy, malware/network/exfiltration/anomaly detection. 100% offline.\n';
+    prompt += 'KAYO: Web app security scanning - ports, SSL, CORS, rate limiting, injection, broken auth, DNS.\n';
+    if (scanContext) {
+      prompt += '\n=== LIVE SESSION DATA ===\n' + scanContext + '\n========================\n';
+    }
+    prompt += '\nUser: ' + message + '\n\nAssistant:';
 
-Your role:
-- Help users understand SEVE features
-- Guide secure erasure procedures
-- Explain system health metrics
-- Assist with file analysis
-- Answer technical questions about data security
-
-User: ${message}
-
-Assistant:`;
-    
-    const result = await client.generate(formattedPrompt, {
+    const result = await client.generate(prompt, {
       maxTokens: options.maxTokens || 200,
       temperature: options.temperature || 0.7
     });
-    
+
     const inferenceTime = Date.now() - startTime;
-    
-    if (!result.success) {
-      return { success: false, error: result.error };
-    }
-    
+    if (!result.success) return { success: false, error: result.error };
+
     return {
       success: true,
       response: result.response,
       inference_time_ms: inferenceTime
     };
   } catch (err) {
-    return {
-      success: false,
-      error: err.message
-    };
+    return { success: false, error: err.message };
   }
 }
 
-/**
- * Analyze file content for sensitive data
- */
 async function analyzeFileContent(filePath, content, snippet) {
-  const prompt = `Analyze this file for sensitive data (passwords, API keys, personal info, etc.):
-
-File: ${filePath}
-Content preview:
-${snippet || content.substring(0, 1000)}
-
-Identify:
-1. Sensitive data found (be specific)
-2. Risk level (low/medium/high/critical)
-3. Recommendation
-
-Be concise and direct.`;
-
-  return await sendMessage(prompt, { maxTokens: 300 });
-}
-
-/**
- * Generate remarks for search results
- */
-async function generateFileRemarks(files) {
-  if (!files || files.length === 0) {
-    return { success: false, error: 'No files provided' };
+  if (!client) {
+    const init = await initChatSession();
+    if (!init.success) return { success: false, error: init.error };
   }
-  
-  const fileList = files.slice(0, 10).map(f => `- ${f.name} (${f.size} bytes)`).join('\n');
-  
-  const prompt = `Analyze these files and provide brief remarks about what might be worth reviewing:
 
-${fileList}
+  try {
+    let prompt = 'Analyze this file for sensitive data (passwords, API keys, personal info, etc.):\n\n';
+    prompt += 'File: ' + filePath + '\nContent preview:\n' + (snippet || content.substring(0, 1000));
+    prompt += '\n\nIdentify:\n1. Type of sensitive data found\n2. Risk level (critical/high/medium/low)\n3. Recommendation\n\nAnalysis:';
 
-Provide 2-3 sentence summary of what these files suggest about the system.`;
-
-  return await sendMessage(prompt, { maxTokens: 200 });
+    const result = await client.generate(prompt, { maxTokens: 150, temperature: 0.3 });
+    if (!result.success) return { success: false, error: result.error };
+    return { success: true, analysis: result.response };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
 }
 
-/**
- * Reset chat session (clear history)
- */
+async function generateFileRemarks(files) {
+  if (!files || files.length === 0) return { success: false, error: 'No files provided' };
+  if (!client) {
+    const init = await initChatSession();
+    if (!init.success) return { success: false, error: init.error };
+  }
+
+  try {
+    const fileList = files.slice(0, 10).map(f => '- ' + (f.name || f.path || 'unknown')).join('\n');
+    let prompt = 'Briefly classify these files for data sensitivity (1 line each):\n' + fileList + '\n\nClassification:';
+    const result = await client.generate(prompt, { maxTokens: 200, temperature: 0.3 });
+    if (!result.success) return { success: false, error: result.error };
+    return { success: true, remarks: result.response };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
 function resetChat() {
-  // llama-node doesn't maintain session state, so nothing to reset
   return { success: true };
 }
 
 module.exports = {
-  initChatSession,
   sendMessage,
   analyzeFileContent,
   generateFileRemarks,

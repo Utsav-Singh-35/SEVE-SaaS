@@ -2275,6 +2275,16 @@ async function refreshSystemHealth() {
         
         // Mark as loaded
         healthDataLoaded = true;
+
+        // Update session context for AI chat
+        if (window.electronAPI.updateSessionContext) {
+            window.electronAPI.updateSessionContext('health', {
+                cpu: metrics.cpu.usage,
+                memory: metrics.memory.usedPercent,
+                disk: metrics.disk.activeTime,
+                score: analysis.score
+            });
+        }
         
     } catch (err) {
         console.error('Health refresh error:', err);
@@ -2470,82 +2480,66 @@ function updateHealthInsights(issues) {
 function updateAIInsights(aiResult, cpuInfo) {
     const container = document.getElementById('healthInsights');
     if (!container) return;
-    
-    // Build CPU info card if available
-    let cpuCard = '';
-    if (cpuInfo && cpuInfo.success && cpuInfo.cpu) {
-        const cpu = cpuInfo.cpu;
-        cpuCard = `
-            <div class="insight-card cpu-info" style="background: rgba(100, 180, 255, 0.08); border-left: 3px solid #64b4ff;">
-                <div class="insight-header">
-                    <span class="insight-severity" style="background: rgba(100, 180, 255, 0.2); color: #64b4ff;">CPU INFO</span>
-                    <div class="insight-title">${cpu.name || 'CPU Specifications'}</div>
-                </div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px;">
-                    ${cpu.cores ? `<div><strong>Cores:</strong> ${cpu.cores}</div>` : ''}
-                    ${cpu.threads ? `<div><strong>Threads:</strong> ${cpu.threads}</div>` : ''}
-                    ${cpu.base_frequency ? `<div><strong>Base Freq:</strong> ${cpu.base_frequency} MHz</div>` : ''}
-                    ${cpu.turbo_frequency ? `<div><strong>Turbo:</strong> ${cpu.turbo_frequency} MHz</div>` : ''}
-                    ${cpu.tdp ? `<div><strong>TDP:</strong> ${cpu.tdp}W</div>` : ''}
-                    ${cpu.max_temp ? `<div><strong>Max Temp:</strong> ${cpu.max_temp}°C</div>` : ''}
-                    ${cpu.cache_size ? `<div><strong>Cache:</strong> ${cpu.cache_size} MB</div>` : ''}
-                    ${cpu.lithography ? `<div><strong>Process:</strong> ${cpu.lithography}nm</div>` : ''}
-                    ${cpu.launch_date ? `<div><strong>Launch:</strong> ${cpu.launch_date}</div>` : ''}
-                    ${cpuInfo.benchmark && cpuInfo.benchmark.rating ? `<div><strong>Benchmark:</strong> ${cpuInfo.benchmark.rating}</div>` : ''}
-                </div>
-            </div>
-        `;
-    }
-    
-    // Handle AI summary result
-    let aiCard = '';
+
     if (!aiResult || !aiResult.success) {
-        const errorMsg = aiResult?.error || 'Unknown error';
-        if (errorMsg.includes('API key not configured') || errorMsg.includes('xxxx')) {
-            aiCard = `
-                <div class="insight-card" style="background: rgba(255, 180, 80, 0.08); border-left: 3px solid #ffb450;">
-                    <div class="insight-header">
-                        <span class="insight-severity" style="background: rgba(255, 180, 80, 0.2); color: #ffb450;">CONFIG</span>
-                        <div class="insight-title">AI Analysis Unavailable</div>
-                    </div>
-                    <div class="insight-description">
-                        OpenRouter API key not configured. Update the <code>OPENROUTER_API_KEY</code> in your <code>.env</code> file to enable AI-powered insights.
-                    </div>
-                    <div style="margin-top: 12px; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 6px; font-family: monospace; font-size: 0.9em;">
-                        OPENROUTER_API_KEY=sk-or-v1-your-actual-key-here
-                    </div>
-                </div>
-            `;
-        } else {
-            aiCard = `
-                <div class="insight-card" style="background: rgba(255, 100, 100, 0.08); border-left: 3px solid #ff6464;">
-                    <div class="insight-header">
-                        <span class="insight-severity" style="background: rgba(255, 100, 100, 0.2); color: #ff6464;">ERROR</span>
-                        <div class="insight-title">AI Analysis Failed</div>
-                    </div>
-                    <div class="insight-description">${errorMsg}</div>
-                </div>
-            `;
-        }
-    } else {
-        // Success - display AI summary
-        aiCard = `
-            <div class="insight-card ai-summary" style="background: rgba(0, 255, 136, 0.08); border-left: 3px solid #00ff88;">
+        container.innerHTML = `
+            <div class="insight-card" style="background:rgba(255,100,100,0.08);border-left:3px solid #ff6464;">
                 <div class="insight-header">
-                    <span class="insight-severity" style="background: rgba(0, 255, 136, 0.2); color: #00ff88;">AI ANALYSIS</span>
-                    <div class="insight-title">System Health Summary</div>
+                    <span class="insight-severity" style="background:rgba(255,100,100,0.2);color:#ff6464;">ERROR</span>
+                    <div class="insight-title">Analysis Failed</div>
                 </div>
-                <div class="insight-description" style="white-space: pre-wrap; line-height: 1.6;">${aiResult.summary}</div>
-                <div style="margin-top: 12px; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 6px; font-size: 0.85em; opacity: 0.7;">
-                    Powered by OpenRouter (Llama 3.1 8B)
-                </div>
-            </div>
-        `;
+                <div class="insight-description">${aiResult?.error || 'Unknown error'}</div>
+            </div>`;
+        return;
     }
-    
-    // Combine CPU info + AI summary
-    container.innerHTML = cpuCard + aiCard;
-    lucide.createIcons();
+
+    // Parse rule-based summary into structured cards
+    const raw = aiResult.summary || '';
+    const lines = raw.split('\n').filter(l => l.trim());
+
+    // First line is always the status summary
+    const statusLine = lines[0] || '';
+    let statusColor = '#00ff88';
+    if (statusLine.includes('CRITICAL')) statusColor = '#ff4444';
+    else if (statusLine.includes('POOR')) statusColor = '#ff9600';
+    else if (statusLine.includes('FAIR')) statusColor = '#ffdc00';
+
+    // Remaining lines are recommendations
+    const recLines = lines.filter(l => /^\d+\./.test(l.trim()));
+
+    const statusCard = `
+        <div class="insight-card" style="background:rgba(255,255,255,0.03);border-left:4px solid ${statusColor};margin-bottom:16px;">
+            <div class="insight-header">
+                <span class="insight-severity" style="background:${statusColor}22;color:${statusColor};font-size:0.75rem;padding:4px 10px;border-radius:6px;font-weight:700;">STATUS</span>
+                <div class="insight-title" style="color:#fff;font-size:1rem;">${statusLine}</div>
+            </div>
+        </div>`;
+
+    const recCards = recLines.map(line => {
+        const text = line.replace(/^\d+\.\s*/, '');
+        let color = '#888';
+        if (text.includes('CRITICAL') || text.includes('🔴')) color = '#ff4444';
+        else if (text.includes('HIGH') || text.includes('⚠️')) color = '#ff9600';
+        else if (text.includes('⚡')) color = '#ffdc00';
+        else if (text.includes('💾') || text.includes('💻')) color = '#64b4ff';
+
+        return `
+            <div class="insight-card" style="background:rgba(255,255,255,0.02);border-left:3px solid ${color};margin-bottom:12px;">
+                <div class="insight-description" style="color:#ccc;line-height:1.6;font-size:0.95rem;">${text}</div>
+            </div>`;
+    }).join('');
+
+    const header = recLines.length > 0 ? `
+        <div style="font-size:0.8rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px;margin:20px 0 12px;">
+            Recommendations
+        </div>` : '';
+
+    container.innerHTML = statusCard + header + (recCards || `
+        <div class="insight-card" style="background:rgba(0,255,136,0.05);border-left:3px solid #00ff88;">
+            <div class="insight-description" style="color:#aaa;">No issues detected. System is operating normally.</div>
+        </div>`);
+
+    if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
 // Auto-refresh health dashboard when navigating to it (only once per session)
@@ -3993,6 +3987,16 @@ async function kayoStartDeploy() {
 
 function kayoRenderResults(result) {
     if (!result || !result.findings) return;
+
+    // Update session context for AI chat
+    if (window.electronAPI.updateSessionContext) {
+        window.electronAPI.updateSessionContext('kayo', {
+            url: result.base_url,
+            findings: result.findings.length,
+            critical: result.findings.filter(f => f.severity === 'critical').length,
+            high: result.findings.filter(f => f.severity === 'high').length,
+        });
+    }
 
     const findings = result.findings || [];
     const critical = findings.filter(f => f.severity === 'critical').length;

@@ -128,57 +128,17 @@ function getModelPath(recommendedModel) {
  * Generate AI summary using local model
  */
 async function generateLocalAISummary(metrics, cpuInfo, analysis) {
-  // Initialize if not already done
-  const initResult = await initLocalAI();
-  if (!initResult.success) {
-    console.log('[Local AI] Falling back to rule-based');
-    const summary = generateRuleBasedSummary(metrics, cpuInfo, analysis);
-    return {
-      success: true,
-      summary: summary,
-      model: 'seve-rule-engine-v1',
-      inference_time_ms: 0,
-      mode: 'fallback'
-    };
-  }
-  
-  try {
-    const startTime = Date.now();
-    
-    // Build prompt
-    const prompt = buildHealthPrompt(metrics, cpuInfo, analysis);
-    
-    // Run inference via Python service
-    const result = await client.generate(prompt, {
-      maxTokens: 200,
-      temperature: 0.7
-    });
-    
-    const inferenceTime = Date.now() - startTime;
-    
-    if (!result.success) {
-      throw new Error(result.error);
-    }
-    
-    return {
-      success: true,
-      summary: result.response,
-      model: 'phi-2-q4',
-      inference_time_ms: inferenceTime,
-      mode: 'local-llm'
-    };
-  } catch (err) {
-    console.error('[Local AI] Inference failed:', err);
-    // Fallback to rule-based
-    const summary = generateRuleBasedSummary(metrics, cpuInfo, analysis);
-    return {
-      success: true,
-      summary: summary,
-      model: 'seve-rule-engine-v1',
-      inference_time_ms: 0,
-      mode: 'fallback'
-    };
-  }
+  // Skip LLM entirely for health summary — rule-based is instant and structured
+  // LLM is reserved for chat where conversational quality matters
+  console.log('[Local AI] Using rule-based engine for health summary (instant)');
+  const summary = generateRuleBasedSummary(metrics, cpuInfo, analysis);
+  return {
+    success: true,
+    summary,
+    model: 'seve-rule-engine-v1',
+    inference_time_ms: 0,
+    mode: 'rule-based'
+  };
 }
 
 /**

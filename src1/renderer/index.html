@@ -1841,6 +1841,15 @@
                 
                 if (result.success) {
                     displayPrivacyResults(result);
+                    // Update AI chat context
+                    if (window.electronAPI.updateSessionContext && result.stats) {
+                        window.electronAPI.updateSessionContext('browserPrivacy', {
+                            total: result.stats.total,
+                            critical: result.stats.critical,
+                            high: result.stats.high,
+                            tracking: result.stats.tracking
+                        });
+                    }
                 } else {
                     alert('Scan failed: ' + result.error);
                 }
@@ -2046,6 +2055,14 @@
                 
                 if (result.success) {
                     displayForensicResults(result);
+                    // Update AI chat context
+                    if (window.electronAPI.updateSessionContext) {
+                        window.electronAPI.updateSessionContext('forensic', {
+                            drive: drive,
+                            filesFound: result.files_found,
+                            sectorsScanned: result.sectors_scanned
+                        });
+                    }
                 } else {
                     alert('Forensic scan failed: ' + result.error + '\n\nMake sure app is running as Administrator.');
                 }

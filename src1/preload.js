@@ -106,6 +106,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return () => ipcRenderer.removeListener('wipe-progress', listener);
   },
   kayoScan: (payload) => ipcRenderer.invoke('kayo-scan', payload),
+  updateSessionContext: (key, data) => ipcRenderer.invoke('update-session-context', { key, data }),
   onKayoProgress: (callback) => {
     const listener = (_event, payload) => callback(payload);
     ipcRenderer.on('kayo-progress', listener);

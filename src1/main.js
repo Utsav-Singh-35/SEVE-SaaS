@@ -154,10 +154,68 @@ ipcMain.handle('generate-ai-summary', async (_evt, { metrics, cpuInfo, analysis 
 });
 
 // IPC handler for chat messages
+// ── Session context store — collects scan results for AI chat awareness ────────
+const sessionContext = {
+  health: null,
+  browserPrivacy: null,
+  forensic: null,
+  malware: [],
+  network: [],
+  exfiltration: [],
+  anomaly: [],
+  kayo: null,
+};
+
+ipcMain.handle('update-session-context', (_evt, { key, data }) => {
+  if (key in sessionContext) {
+    if (Array.isArray(sessionContext[key])) {
+      sessionContext[key].push(data);
+      if (sessionContext[key].length > 20) sessionContext[key].shift(); // cap
+    } else {
+      sessionContext[key] = data;
+    }
+  }
+  return { success: true };
+});
+
+function buildScanContext() {
+  const parts = [];
+  if (sessionContext.health) {
+    const h = sessionContext.health;
+    parts.push('SYSTEM HEALTH: CPU ' + h.cpu + '%, RAM ' + h.memory + '%, Disk ' + h.disk + '%, Score ' + h.score + '/100');
+  }
+  if (sessionContext.browserPrivacy) {
+    const b = sessionContext.browserPrivacy;
+    parts.push('BROWSER PRIVACY: ' + b.total + ' cookies scanned, ' + b.critical + ' critical, ' + b.high + ' high risk');
+  }
+  if (sessionContext.forensic) {
+    const f = sessionContext.forensic;
+    parts.push('FORENSIC SCAN: ' + f.filesFound + ' deleted files found on drive ' + f.drive);
+  }
+  if (sessionContext.malware.length > 0) {
+    parts.push('MALWARE ALERTS: ' + sessionContext.malware.length + ' alerts — ' + sessionContext.malware.slice(-3).map(a => a.type || a.alert).join(', '));
+  }
+  if (sessionContext.network.length > 0) {
+    parts.push('NETWORK ALERTS: ' + sessionContext.network.length + ' suspicious connections detected');
+  }
+  if (sessionContext.exfiltration.length > 0) {
+    parts.push('EXFILTRATION ALERTS: ' + sessionContext.exfiltration.length + ' potential data theft events');
+  }
+  if (sessionContext.anomaly.length > 0) {
+    parts.push('ANOMALY ALERTS: ' + sessionContext.anomaly.length + ' statistical anomalies detected');
+  }
+  if (sessionContext.kayo) {
+    const k = sessionContext.kayo;
+    parts.push('KAYO SCAN (' + k.url + '): ' + k.findings + ' findings — ' + k.critical + ' critical, ' + k.high + ' high');
+  }
+  return parts.join('\n');
+}
+
 ipcMain.handle('ai-chat', async (_evt, { message, options }) => {
   try {
     console.log('[Main] ai-chat called with message:', message);
-    const result = await sendMessage(message, options);
+    const scanContext = buildScanContext();
+    const result = await sendMessage(message, { ...options, scanContext });
     console.log('[Main] ai-chat result:', result);
     return result;
   } catch (err) {
