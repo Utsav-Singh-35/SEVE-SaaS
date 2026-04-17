@@ -266,7 +266,7 @@ fun PlayIntegrityBanner(
         result.error != null ->
             listOf(Color(0xFF2A0000), Color(0xFFE53935), "Integrity Check Failed", result.error)
         result.isAvailable && result.appRecognized ->
-            listOf(Color(0xFF001A00), Color(0xFF4CAF50), "Play Integrity: Passed", "App recognized · Device integrity verified")
+            listOf(Color(0xFF001A00), Color(0xFF4CAF50), "Play Integrity: Token Obtained", "App reachable via Play · Full verdict requires server verification")
         else ->
             listOf(Color(0xFF2A1A00), Color(0xFFFF9800), "Integrity: Partial", "Some checks could not be verified")
     }

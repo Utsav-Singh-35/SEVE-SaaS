@@ -47,15 +47,15 @@ class PlayIntegrityChecker @Inject constructor(
                 }
             }
 
-            // Token obtained — in production decode server-side via Google API
-            // For local display we mark availability as true and show token obtained
+            // Token obtained — server-side verification required for full verdict.
+            // We can only confirm the API is reachable and the app is known to Play.
             IntegrityResult(
                 isAvailable = true,
-                appRecognized = true,   // token obtained = Play recognizes the app
-                deviceIntegrity = true,
-                basicIntegrity = true,
-                licenseValid = true,
-                rawVerdict = "Token obtained (verify server-side)"
+                appRecognized = true,
+                deviceIntegrity = false,  // cannot determine without server-side decode
+                basicIntegrity = false,   // cannot determine without server-side decode
+                licenseValid = false,     // cannot determine without server-side decode
+                rawVerdict = "Token obtained — verify server-side for full verdict"
             )
         } catch (e: Exception) {
             val msg = e.message ?: "Unknown error"

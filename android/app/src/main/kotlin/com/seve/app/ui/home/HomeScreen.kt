@@ -1,7 +1,9 @@
 package com.seve.app.ui.home
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -9,19 +11,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
-import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -38,9 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.seve.app.R
-import com.seve.app.ui.components.SystemInfoCard
 import com.seve.app.ui.scanner.ScannerViewModel
-import androidx.compose.foundation.Canvas
+import kotlinx.coroutines.delay
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -60,12 +52,7 @@ fun HomeScreen(
     val isScanning by viewModel.isScanning.collectAsState()
     val threatScore by viewModel.threatScore.collectAsState()
 
-    // Auto-scan on first open
-    LaunchedEffect(Unit) {
-        viewModel.scanMedia()
-    }
-
-    // Refresh RAM every 3 seconds so it stays current
+    LaunchedEffect(Unit) { viewModel.scanMedia() }
     LaunchedEffect(Unit) {
         while (true) {
             viewModel.refreshSystemInfo()
@@ -76,34 +63,21 @@ fun HomeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(Color(0xFF000000))
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        // Hero Section with Gradient
+        TopHeader()
         HeroCard()
-
-        // Threat Score
-        ThreatScoreCard(
-            score = threatScore,
-            onRefresh = { viewModel.computeThreatScore() }
-        )
-
-        // Security Tools Row (between SEVE and Device Resources)
+        ThreatScoreCard(score = threatScore, onRefresh = { viewModel.computeThreatScore() })
         SecurityToolsRow(
             onBatteryCpu = onNavigateToBatteryCpu,
             onApkScanner = onNavigateToApkScanner,
             onNetworkMonitor = onNavigateToNetworkMonitor
         )
-
-        // System Information with Enhanced Design
-        EnhancedSystemInfoCard(
-            storageInfo = storageInfo,
-            memoryInfo = memoryInfo
-        )
+        EnhancedSystemInfoCard(storageInfo = storageInfo, memoryInfo = memoryInfo)
         
-        // Statistics with Icons
         EnhancedStatsCard(
             mediaFiles = mediaFiles,
             selectedFiles = selectedFiles,
@@ -111,249 +85,8 @@ fun HomeScreen(
             onScan = { viewModel.scanMedia() }
         )
         
-        // Security Features with Icons
         SecurityFeaturesCard()
-        
-        // App Info Card
         AppInfoCard()
-    }
-}
-
-@Composable
-fun SecurityToolsRow(
-    onBatteryCpu: () -> Unit,
-    onApkScanner: () -> Unit,
-    onNetworkMonitor: () -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        ToolCard(
-            emoji = "🔋",
-            label = "Battery\n& CPU",
-            onClick = onBatteryCpu,
-            modifier = Modifier.weight(1f)
-        )
-        ToolCard(
-            emoji = "📦",
-            label = "APK\nScanner",
-            onClick = onApkScanner,
-            modifier = Modifier.weight(1f)
-        )
-        ToolCard(
-            emoji = "🌐",
-            label = "Network\nMonitor",
-            onClick = onNetworkMonitor,
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
-
-@Composable
-fun ToolCard(
-    emoji: String,
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier.clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp, horizontal = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(emoji, style = MaterialTheme.typography.titleLarge)
-            Text(
-                label,
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
-}
-
-@Composable
-fun HeroCard() {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primary
-        ),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.horizontalGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.tertiary
-                        )
-                    )
-                )
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.seve_logo),
-                    contentDescription = "SEVE Logo",
-                    modifier = Modifier.size(36.dp),
-                    contentScale = ContentScale.Fit
-                )
-                Column {
-                    Text(
-                        text = "SEVE",
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                    Text(
-                        text = "Secure Erase Verification Engine",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun EnhancedSystemInfoCard(
-    storageInfo: com.seve.app.domain.system.SystemInfoProvider.StorageInfo?,
-    memoryInfo: com.seve.app.domain.system.SystemInfoProvider.MemoryInfo?
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Phone,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = "Device Resources",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-
-            Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
-            
-            // Storage Info with Icon
-            if (storageInfo != null) {
-                ResourceInfoRow(
-                    icon = Icons.Default.Phone,
-                    label = "Storage",
-                    used = storageInfo.usedFormatted,
-                    total = storageInfo.totalFormatted,
-                    available = storageInfo.availableFormatted,
-                    percentage = storageInfo.usedPercentage,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-            
-            // Memory Info with Icon
-            if (memoryInfo != null) {
-                ResourceInfoRow(
-                    icon = Icons.Default.Home,
-                    label = "RAM",
-                    used = memoryInfo.usedFormatted,
-                    total = memoryInfo.totalFormatted,
-                    available = memoryInfo.availableFormatted,
-                    percentage = memoryInfo.usedPercentage,
-                    color = MaterialTheme.colorScheme.secondary
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun ResourceInfoRow(
-    icon: ImageVector,
-    label: String,
-    used: String,
-    total: String,
-    available: String,
-    percentage: Float,
-    color: Color
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = color
-                )
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontWeight = FontWeight.Medium
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            Text(
-                text = "$used / $total",
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontWeight = FontWeight.Medium
-                ),
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-        LinearProgressIndicator(
-            progress = percentage / 100f,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(8.dp)
-                .clip(RoundedCornerShape(4.dp)),
-            color = color,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant
-        )
-        Text(
-            text = "Available: $available (${String.format("%.1f", 100 - percentage)}% free)",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-        )
     }
 }
 
@@ -381,16 +114,16 @@ fun EnhancedStatsCard(
 
     data class CategoryData(val label: String, val size: Long, val count: Int, val color: Color, val icon: String)
     val categories = listOf(
-        CategoryData("Video",     videoSize, videoCount, Color(0xFF2196F3), "▶"),
-        CategoryData("Images",    imageSize, imageCount, Color(0xFF9C27B0), "🖼"),
-        CategoryData("Audio",     audioSize, audioCount, Color(0xFFFF5722), "♪"),
-        CategoryData("Documents", docSize,   docCount,   Color(0xFFE53935), "📄"),
+        CategoryData("Video",     videoSize, videoCount, Color(0xFFFF0000), "V"),
+        CategoryData("Images",    imageSize, imageCount, Color(0xFF00E5FF), "I"),
+        CategoryData("Audio",     audioSize, audioCount, Color(0xFFFFEA00), "A"),
+        CategoryData("Documents", docSize,   docCount,   Color(0xFFFFFFFF), "D"),
     )
     val hasData = categories.any { it.size > 0 || it.count > 0 }
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)),
+        modifier = Modifier.fillMaxWidth().border(1.dp, Color.White.copy(alpha = 0.05f), RoundedCornerShape(16.dp)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF0A0A0A)),
         shape = RoundedCornerShape(16.dp)
     ) {
         Column(
@@ -404,59 +137,61 @@ fun EnhancedStatsCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Files statistics",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    "FILES STATISTICS",
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Black, letterSpacing = 2.sp),
                     color = Color.White
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     // Size button
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .background(if (showBySize) Color(0xFF2196F3) else Color(0xFF2A2A2A))
+                            .background(if (showBySize) Color(0xFFFF0000) else Color(0xFF1A1A1A))
+                            .border(1.dp, if (showBySize) Color.Transparent else Color.White.copy(alpha = 0.1f), RoundedCornerShape(8.dp))
                             .clickable { showBySize = true }
-                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
-                        Text("Size", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                        Text("SIZE", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Black)
                     }
                     // No of Files button
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .background(if (!showBySize) Color(0xFF2196F3) else Color(0xFF2A2A2A))
+                            .background(if (!showBySize) Color(0xFFFF0000) else Color(0xFF1A1A1A))
+                            .border(1.dp, if (!showBySize) Color.Transparent else Color.White.copy(alpha = 0.1f), RoundedCornerShape(8.dp))
                             .clickable { showBySize = false }
-                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
-                        Text("Files", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                        Text("FILES", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Black)
                     }
                     IconButton(onClick = onScan, enabled = !isScanning, modifier = Modifier.size(32.dp)) {
                         if (isScanning) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color.Red, strokeWidth = 2.dp)
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color(0xFFFF0000), strokeWidth = 2.dp)
                         } else {
-                            Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = Color.White, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = Color(0xFFFF0000), modifier = Modifier.size(20.dp))
                         }
                     }
                 }
             }
 
             // Total row
-            Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(48.dp)) {
                 Column {
-                    Text("Total", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                    Text("TOTAL STORAGE", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.5f), fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     Text(
                         formatBytes(totalSize),
-                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black),
                         color = Color.White
                     )
                 }
                 Column {
-                    Text("Total number of files", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                    Text("TOTAL FILES", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.5f), fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     Text(
                         "$totalCount",
-                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black),
                         color = Color.White
                     )
                 }
@@ -464,9 +199,9 @@ fun EnhancedStatsCard(
 
             if (hasData) {
                 Text(
-                    "Biggest file categories",
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = Color.White
+                    "MAJOR CATEGORIES",
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black, letterSpacing = 2.sp),
+                    color = Color.White.copy(alpha = 0.7f)
                 )
 
                 // Legend + Pie chart side by side
@@ -482,23 +217,25 @@ fun EnhancedStatsCard(
                         categories.forEach { cat ->
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(32.dp)
+                                        .size(36.dp)
                                         .clip(CircleShape)
-                                        .background(cat.color),
+                                        .background(cat.color.copy(alpha = 0.1f))
+                                        .border(1.dp, cat.color.copy(alpha = 0.3f), CircleShape),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(cat.icon, fontSize = 12.sp, color = Color.White)
+                                    Text(cat.icon, fontSize = 14.sp, color = cat.color)
                                 }
                                 Column {
-                                    Text(cat.label, color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                                    Text(cat.label, color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                                     Text(
                                         if (showBySize) formatBytes(cat.size) else "${cat.count} files",
-                                        color = Color.Gray,
-                                        style = MaterialTheme.typography.bodySmall
+                                        color = Color.White.copy(alpha = 0.5f),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Medium
                                     )
                                 }
                             }
@@ -522,10 +259,10 @@ fun EnhancedStatsCard(
                                 Text(
                                     if (showBySize) formatBytes(largest.size) else "${largest.count}",
                                     color = Color.White,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 13.sp
+                                    fontWeight = FontWeight.Black,
+                                    fontSize = 16.sp
                                 )
-                                Text(largest.label, color = Color.Gray, fontSize = 11.sp)
+                                Text(largest.label.uppercase(), color = Color.White.copy(alpha = 0.5f), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                             }
                         }
                     }
@@ -553,18 +290,30 @@ fun PieChart(slices: List<Pair<Color, Float>>) {
         val radius = diameter / 2f
         val topLeft = Offset((size.width - diameter) / 2f, (size.height - diameter) / 2f)
         val arcSize = Size(diameter, diameter)
-        val strokeWidth = radius * 0.38f  // donut thickness
+        val strokeWidth = radius * 0.25f  // thinner donut for sentinel look
+        
+        // Background track
+        drawArc(
+            color = Color.White.copy(alpha = 0.05f),
+            startAngle = 0f,
+            sweepAngle = 360f,
+            useCenter = false,
+            topLeft = topLeft,
+            size = arcSize,
+            style = Stroke(width = strokeWidth)
+        )
+
         var startAngle = -90f
         slices.forEach { (color, value) ->
             val sweep = (value / total) * 360f
             drawArc(
                 color = color,
                 startAngle = startAngle,
-                sweepAngle = sweep - 1f, // 1dp gap between slices
+                sweepAngle = sweep,
                 useCenter = false,
                 topLeft = topLeft,
                 size = arcSize,
-                style = Stroke(width = strokeWidth)
+                style = Stroke(width = strokeWidth, cap = androidx.compose.ui.graphics.StrokeCap.Round)
             )
             startAngle += sweep
         }
@@ -689,115 +438,38 @@ fun EnhancedActionsCard(
 }
 
 @Composable
-fun SecurityFeaturesCard() {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer
-        ),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Lock,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onTertiaryContainer
-                )
-                Text(
-                    text = "Security Features",
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = MaterialTheme.colorScheme.onTertiaryContainer
-                )
-            }
-            
-            Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
-            
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SecurityFeature("DoD 5220.22-M Compliant", "Military-grade security standard")
-                SecurityFeature("3-Pass Overwrite", "Triple overwrite for complete erasure")
-                SecurityFeature("Verification Engine", "Confirms successful deletion")
-                SecurityFeature("100% Offline", "No internet connection required")
-                SecurityFeature("No Data Collection", "Complete privacy protection")
-            }
-        }
-    }
-}
-
-@Composable
-fun SecurityFeature(title: String, description: String) {
+fun TopHeader() {
     Row(
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            imageVector = Icons.Default.CheckCircle,
-            contentDescription = null,
-            modifier = Modifier.size(20.dp),
-            tint = MaterialTheme.colorScheme.primary
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontWeight = FontWeight.Medium
-                ),
-                color = MaterialTheme.colorScheme.onTertiaryContainer
-            )
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.7f)
-            )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(Icons.Default.Lock, contentDescription = null, tint = Color(0xFFFF0000), modifier = Modifier.size(28.dp))
+            Text("SEVE", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            IconButton(onClick = { }) {
+                Icon(Icons.Default.Settings, contentDescription = null, tint = Color(0xFFFF0000))
+            }
         }
     }
 }
 
 @Composable
-fun AppInfoCard() {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
-        ),
-        shape = RoundedCornerShape(16.dp)
+fun HeroCard() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(Brush.linearGradient(colors = listOf(Color(0xFFFF0000), Color(0xFF660000))))
+            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(12.dp))
+            .padding(24.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // SEVE Logo
-            Image(
-                painter = painterResource(id = R.drawable.seve_logo),
-                contentDescription = "SEVE Logo",
-                modifier = Modifier.size(64.dp),
-                contentScale = ContentScale.Fit
-            )
-            Text(
-                text = "SEVE v1.1.3",
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.Medium
-                ),
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = "Secure • Private • Reliable",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-            )
+        Column {
+            Text("SEVE - Secure Erase Verification Engine", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp)
+            Spacer(modifier = Modifier.height(8.dp))
+            Text("Secure your data with absolute confidence", color = Color.White.copy(alpha=0.8f), fontSize = 14.sp, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -808,27 +480,26 @@ fun ThreatScoreCard(score: Int?, onRefresh: () -> Unit) {
 
     val scoreColor = when {
         score == null  -> Color(0xFF9E9E9E)
-        displayScore >= 70 -> Color(0xFFE53935)
+        displayScore >= 70 -> Color(0xFFFF0000)
         displayScore >= 40 -> Color(0xFFFF9800)
         displayScore >= 20 -> Color(0xFFFFEB3B)
         else               -> Color(0xFF4CAF50)
     }
-    val bgColor = when {
-        score == null  -> Color(0xFF1A1A1A)
-        displayScore >= 70 -> Color(0xFF2A0000)
-        displayScore >= 40 -> Color(0xFF2A1A00)
-        displayScore >= 20 -> Color(0xFF1A1A00)
-        else               -> Color(0xFF001A00)
-    }
     val label = when {
         score == null  -> "Analyzing..."
-        displayScore >= 70 -> "Critical Risk"
+        displayScore >= 70 -> "Critical Risk Detected"
         displayScore >= 40 -> "Suspicious"
         displayScore >= 20 -> "Low Risk"
         else               -> "Secure"
     }
+    val desc = when {
+        score == null  -> "Scanning installed apps..."
+        displayScore >= 70 -> "High-risk environment detected. Actions required."
+        displayScore >= 40 -> "Some suspicious apps or files found."
+        displayScore >= 20 -> "Minor risks detected."
+        else               -> "No significant threats found."
+    }
 
-    // Animate the score counter — re-triggers whenever score changes (including null→value on refresh)
     var animatedScore by remember { mutableStateOf(0) }
     LaunchedEffect(score) {
         if (score == null) {
@@ -845,99 +516,229 @@ fun ThreatScoreCard(score: Int?, onRefresh: () -> Unit) {
     }
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = bgColor),
+        modifier = Modifier.fillMaxWidth().border(1.dp, Color.White.copy(alpha = 0.05f), RoundedCornerShape(16.dp)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF0A0A0A)),
         shape = RoundedCornerShape(16.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Circular arc gauge
             Box(
-                modifier = Modifier.size(88.dp),
+                modifier = Modifier.size(140.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
-                    val stroke = 10.dp.toPx()
-                    val inset = stroke / 2f
+                    val stroke = 8.dp.toPx()
                     val arcSize = Size(size.width - stroke, size.height - stroke)
-                    val topLeft = Offset(inset, inset)
-                    // Track arc
+                    val topLeft = Offset(stroke/2f, stroke/2f)
                     drawArc(
-                        color = Color.White.copy(alpha = 0.1f),
-                        startAngle = -220f, sweepAngle = 260f,
+                        color = Color.White.copy(alpha = 0.05f),
+                        startAngle = 0f, sweepAngle = 360f,
                         useCenter = false,
                         topLeft = topLeft, size = arcSize,
                         style = Stroke(width = stroke)
                     )
-                    // Filled arc
-                    val sweep = (animatedScore / 100f) * 260f
+                    val sweep = (animatedScore / 100f) * 360f
                     drawArc(
                         color = scoreColor,
-                        startAngle = -220f, sweepAngle = sweep,
+                        startAngle = -90f, sweepAngle = sweep,
                         useCenter = false,
                         topLeft = topLeft, size = arcSize,
-                        style = Stroke(width = stroke)
+                        style = Stroke(width = stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
                     )
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = "$animatedScore",
-                        color = scoreColor,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 22.sp
-                    )
-                    Text(
-                        text = "/100",
-                        color = Color.Gray,
-                        fontSize = 10.sp
-                    )
+                    Text("$animatedScore", color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.Black)
+                    Text("THREAT INDEX", color = Color.White.copy(alpha = 0.5f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                 }
             }
-
-            // Labels + breakdown
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+            Spacer(modifier = Modifier.height(24.dp))
+            Text(label, color = scoreColor, fontSize = 20.sp, fontWeight = FontWeight.Black)
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(desc, color = Color.White.copy(alpha = 0.6f), fontSize = 14.sp, textAlign = TextAlign.Center)
+            
+            Spacer(modifier = Modifier.height(24.dp))
+            Button(
+                onClick = onRefresh,
+                modifier = Modifier.fillMaxWidth().height(56.dp).border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(12.dp)),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF0000)),
+                shape = RoundedCornerShape(12.dp)
             ) {
-                Text(
-                    text = "Device Threat Score",
-                    color = Color.White.copy(alpha = 0.7f),
-                    style = MaterialTheme.typography.bodySmall
-                )
-                Text(
-                    text = label,
-                    color = scoreColor,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = when {
-                        score == null  -> "Scanning installed apps..."
-                        displayScore >= 70 -> "High-risk apps detected. Review immediately."
-                        displayScore >= 40 -> "Some suspicious apps found."
-                        displayScore >= 20 -> "Minor risks detected."
-                        else               -> "No significant threats found."
-                    },
-                    color = Color.Gray,
-                    style = MaterialTheme.typography.bodySmall
-                )
+                Icon(Icons.Default.Refresh, contentDescription = null, tint = Color.White)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("REFRESH ENGINE", color = Color.White, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+            }
+        }
+    }
+}
+
+@Composable
+fun SecurityToolsRow(
+    onBatteryCpu: () -> Unit,
+    onApkScanner: () -> Unit,
+    onNetworkMonitor: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        ToolCard(icon = Icons.Default.Star, label = "Power", onClick = onBatteryCpu, modifier = Modifier.weight(1f))
+        ToolCard(icon = Icons.Default.Info, label = "Scanner", onClick = onApkScanner, modifier = Modifier.weight(1f))
+        ToolCard(icon = Icons.Default.Home, label = "Network", onClick = onNetworkMonitor, modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+fun ToolCard(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.clickable(onClick = onClick).border(1.dp, Color.White.copy(alpha = 0.05f), RoundedCornerShape(12.dp)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF0A0A0A)),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFFFF0000).copy(alpha=0.1f)).padding(12.dp)
+            ) {
+                Icon(icon, contentDescription = null, tint = Color(0xFFFF0000))
+            }
+            Text(label.uppercase(), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Black)
+        }
+    }
+}
+
+@Composable
+fun EnhancedSystemInfoCard(
+    storageInfo: com.seve.app.domain.system.SystemInfoProvider.StorageInfo?,
+    memoryInfo: com.seve.app.domain.system.SystemInfoProvider.MemoryInfo?
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().border(1.dp, Color.White.copy(alpha = 0.05f), RoundedCornerShape(16.dp)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF0A0A0A)),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Default.Info, contentDescription = null, tint = Color(0xFFFF0000))
+                Text("System Health", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
 
-            // Refresh button
-            IconButton(onClick = onRefresh) {
-                Icon(
-                    Icons.Default.Refresh,
-                    contentDescription = "Refresh threat score",
-                    tint = Color.Gray,
-                    modifier = Modifier.size(20.dp)
+            if (storageInfo != null) {
+                ResourceInfoRow(
+                    icon = Icons.Default.Home,
+                    label = "Storage",
+                    usedText = "${storageInfo.usedFormatted} / ${storageInfo.totalFormatted}",
+                    percentage = storageInfo.usedPercentage,
+                    color = Color(0xFFFF0000)
+                )
+            }
+            
+            if (memoryInfo != null) {
+                ResourceInfoRow(
+                    icon = Icons.Default.Refresh,
+                    label = "Memory (RAM)",
+                    usedText = "${memoryInfo.availableFormatted} Free",
+                    percentage = memoryInfo.usedPercentage,
+                    color = Color(0xFFFF0000)
                 )
             }
         }
+    }
+}
+
+@Composable
+fun ResourceInfoRow(
+    icon: ImageVector,
+    label: String,
+    usedText: String,
+    percentage: Float,
+    color: Color
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(icon, contentDescription = null, tint = Color(0xFFFF0000), modifier = Modifier.size(18.dp))
+                Text(label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            }
+            Text(usedText, color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        }
+        Box(modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFF1A1A1A))) {
+            Box(modifier = Modifier.fillMaxWidth(fraction = percentage / 100f).fillMaxHeight().background(color))
+        }
+    }
+}
+
+@Composable
+fun SecurityFeaturesCard() {
+    Card(
+        modifier = Modifier.fillMaxWidth().border(1.dp, Color.White.copy(alpha = 0.05f), RoundedCornerShape(16.dp)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF0A0A0A)),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFFFF0000))
+                Text("Active Protection", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            }
+            
+            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                SecurityFeature("DoD 5220.22-M Compliant")
+                SecurityFeature("3-Pass Overwrite Enabled")
+                SecurityFeature("Verification Engine Core")
+                SecurityFeature("100% Offline Processing")
+            }
+        }
+    }
+}
+
+@Composable
+fun SecurityFeature(title: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Box(
+            modifier = Modifier.clip(CircleShape).border(1.dp, Color(0xFFFF0000).copy(alpha=0.3f), CircleShape).background(Color(0xFFFF0000).copy(alpha=0.2f)).padding(6.dp)
+        ) {
+            Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color(0xFFFF0000))
+        }
+        Text(title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+fun AppInfoCard() {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(Icons.Default.Lock, contentDescription = null, tint = Color(0xFFFF0000), modifier = Modifier.size(20.dp))
+            Text("SEVE", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Black)
+            Box(modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFF1A1A1A)).border(1.dp, Color.White.copy(alpha=0.1f)).padding(horizontal = 12.dp, vertical = 4.dp)) {
+                Text("v1.1.3", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        Text("SECURE • PRIVATE • RELIABLE", color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
     }
 }

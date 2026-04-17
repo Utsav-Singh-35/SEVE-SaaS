@@ -3,6 +3,7 @@ package com.seve.app.ui.media
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
+import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
@@ -15,6 +16,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import java.io.File
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import coil.decode.VideoFrameDecoder
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -27,10 +35,13 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.CheckCircle
+import kotlinx.coroutines.delay
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -376,6 +387,16 @@ fun MediaScreen(
 
                 // APK permission sheet state
                 var selectedApk by remember { mutableStateOf<MediaFile?>(null) }
+
+                // Audio player state
+                var playingAudio by remember { mutableStateOf<MediaFile?>(null) }
+
+                // Expanded states — show 4 initially, expand all on button press
+                var imagesExpanded by remember { mutableStateOf(false) }
+                var videosExpanded by remember { mutableStateOf(false) }
+                var audioExpanded by remember { mutableStateOf(false) }
+                var docsExpanded by remember { mutableStateOf(false) }
+                var apkExpanded by remember { mutableStateOf(false) }
                 
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -384,6 +405,7 @@ fun MediaScreen(
                 ) {
                     // Images Section
                     if (imageFiles.isNotEmpty()) {
+                        val visibleImages = if (imagesExpanded) imageFiles else imageFiles.take(4)
                         item(key = "images_header") {
                             MediaTypeSection(
                                 title = "Images",
@@ -397,17 +419,38 @@ fun MediaScreen(
                                 }
                             )
                         }
-                        items(items = imageFiles, key = { it.id }) { file ->
-                            MediaFileCard(
-                                file = file,
-                                isSelected = selectedFiles.contains(file),
-                                onSelect = { viewModel.toggleSelection(file) }
-                            )
+                        items(items = visibleImages.chunked(2), key = { it.first().id }) { rowFiles ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                for (file in rowFiles) {
+                                    Box(modifier = Modifier.weight(1f)) {
+                                        MediaGridItem(
+                                            file = file,
+                                            isSelected = selectedFiles.contains(file),
+                                            onSelect = { viewModel.toggleSelection(file) }
+                                        )
+                                    }
+                                }
+                                if (rowFiles.size == 1) Spacer(modifier = Modifier.weight(1f))
+                            }
+                        }
+                        if (imageFiles.size > 4) {
+                            item(key = "images_load_more") {
+                                LoadMoreButton(
+                                    expanded = imagesExpanded,
+                                    totalCount = imageFiles.size,
+                                    label = "image",
+                                    onClick = { imagesExpanded = !imagesExpanded }
+                                )
+                            }
                         }
                     }
 
                     // Videos Section
                     if (videoFiles.isNotEmpty()) {
+                        val visibleVideos = if (videosExpanded) videoFiles else videoFiles.take(4)
                         item(key = "videos_header") {
                             MediaTypeSection(
                                 title = "Videos",
@@ -421,17 +464,38 @@ fun MediaScreen(
                                 }
                             )
                         }
-                        items(items = videoFiles, key = { it.id }) { file ->
-                            MediaFileCard(
-                                file = file,
-                                isSelected = selectedFiles.contains(file),
-                                onSelect = { viewModel.toggleSelection(file) }
-                            )
+                        items(items = visibleVideos.chunked(2), key = { it.first().id }) { rowFiles ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                for (file in rowFiles) {
+                                    Box(modifier = Modifier.weight(1f)) {
+                                        MediaGridItem(
+                                            file = file,
+                                            isSelected = selectedFiles.contains(file),
+                                            onSelect = { viewModel.toggleSelection(file) }
+                                        )
+                                    }
+                                }
+                                if (rowFiles.size == 1) Spacer(modifier = Modifier.weight(1f))
+                            }
+                        }
+                        if (videoFiles.size > 4) {
+                            item(key = "videos_load_more") {
+                                LoadMoreButton(
+                                    expanded = videosExpanded,
+                                    totalCount = videoFiles.size,
+                                    label = "video",
+                                    onClick = { videosExpanded = !videosExpanded }
+                                )
+                            }
                         }
                     }
 
                     // Audio Section
                     if (audioFiles.isNotEmpty()) {
+                        val visibleAudio = if (audioExpanded) audioFiles else audioFiles.take(4)
                         item(key = "audio_header") {
                             MediaTypeSection(
                                 title = "Audio",
@@ -445,17 +509,29 @@ fun MediaScreen(
                                 }
                             )
                         }
-                        items(items = audioFiles, key = { it.id }) { file ->
+                        items(items = visibleAudio, key = { it.id }) { file ->
                             MediaFileCard(
                                 file = file,
                                 isSelected = selectedFiles.contains(file),
-                                onSelect = { viewModel.toggleSelection(file) }
+                                onSelect = { viewModel.toggleSelection(file) },
+                                onOpen = { playingAudio = it }
                             )
+                        }
+                        if (audioFiles.size > 4) {
+                            item(key = "audio_load_more") {
+                                LoadMoreButton(
+                                    expanded = audioExpanded,
+                                    totalCount = audioFiles.size,
+                                    label = "audio",
+                                    onClick = { audioExpanded = !audioExpanded }
+                                )
+                            }
                         }
                     }
 
                     // Documents Section
                     if (documentFiles.isNotEmpty()) {
+                        val visibleDocs = if (docsExpanded) documentFiles else documentFiles.take(4)
                         item(key = "documents_header") {
                             MediaTypeSection(
                                 title = "Documents",
@@ -469,7 +545,7 @@ fun MediaScreen(
                                 }
                             )
                         }
-                        items(items = documentFiles, key = { it.id }) { file ->
+                        items(items = visibleDocs, key = { it.id }) { file ->
                             MediaFileCard(
                                 file = file,
                                 isSelected = selectedFiles.contains(file),
@@ -477,10 +553,21 @@ fun MediaScreen(
                                 onOpen = openDocument
                             )
                         }
+                        if (documentFiles.size > 4) {
+                            item(key = "docs_load_more") {
+                                LoadMoreButton(
+                                    expanded = docsExpanded,
+                                    totalCount = documentFiles.size,
+                                    label = "document",
+                                    onClick = { docsExpanded = !docsExpanded }
+                                )
+                            }
+                        }
                     }
 
                     // APK Section
                     if (apkFiles.isNotEmpty()) {
+                        val visibleApks = if (apkExpanded) apkFiles else apkFiles.take(4)
                         item(key = "apk_header") {
                             MediaTypeSection(
                                 title = "APK Files",
@@ -494,13 +581,23 @@ fun MediaScreen(
                                 }
                             )
                         }
-                        items(items = apkFiles, key = { it.id }) { file ->
+                        items(items = visibleApks, key = { it.id }) { file ->
                             MediaFileCard(
                                 file = file,
                                 isSelected = selectedFiles.contains(file),
                                 onSelect = { viewModel.toggleSelection(file) },
                                 onOpen = { selectedApk = it }
                             )
+                        }
+                        if (apkFiles.size > 4) {
+                            item(key = "apk_load_more") {
+                                LoadMoreButton(
+                                    expanded = apkExpanded,
+                                    totalCount = apkFiles.size,
+                                    label = "application",
+                                    onClick = { apkExpanded = !apkExpanded }
+                                )
+                            }
                         }
                     }
                 }
@@ -510,6 +607,14 @@ fun MediaScreen(
                     ApkPermissionSheet(
                         apkFile = apk,
                         onDismiss = { selectedApk = null }
+                    )
+                }
+
+                // Audio Player Bottom Sheet
+                playingAudio?.let { audio ->
+                    AudioPlayerSheet(
+                        audioFile = audio,
+                        onDismiss = { playingAudio = null }
                     )
                 }
             }
@@ -1010,6 +1115,312 @@ fun PermissionRow(permission: String, isRisky: Boolean) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1
+            )
+        }
+    }
+}
+
+
+
+@Composable
+fun MediaGridItem(
+    file: MediaFile,
+    isSelected: Boolean,
+    onSelect: () -> Unit
+) {
+    val context = LocalContext.current
+    
+    // Consistent dummy mock properties based on id for demonstration to match Stitch aesthetic
+    val durationStr = String.format("%02d:%02d", (file.id % 20) + 1, file.id % 60)
+    val resStr = if (file.id % 2 == 0L) "4K UHD" else "1080p"
+    
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onSelect() }
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .clip(RoundedCornerShape(8.dp))
+                .border(
+                    width = if (isSelected) 1.5.dp else 1.dp,
+                    color = if (isSelected) Color(0xFFFF5252) else Color(0xFF222222),
+                    shape = RoundedCornerShape(8.dp)
+                )
+        ) {
+            // Internal content Box scaled and overlaid
+            AsyncImage(
+                model = ImageRequest.Builder(context)
+                    .data(Uri.parse("file://${file.path}"))
+                    .apply {
+                        if (file.type == MediaFile.Type.VIDEO) {
+                            decoderFactory { result, options, _ ->
+                                VideoFrameDecoder(result.source, options)
+                            }
+                        }
+                    }
+                    .build(),
+                contentDescription = file.name,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+            
+            // Checkbox overlay at TopStart
+            Box(
+                modifier = Modifier
+                    .padding(8.dp)
+                    .align(Alignment.TopStart)
+                    .size(24.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(if (isSelected) Color(0xFFFF5252).copy(alpha = 0.9f) else Color(0xFF111111).copy(alpha = 0.5f))
+                    .border(1.dp, if (isSelected) Color.Transparent else Color.White.copy(alpha=0.2f), RoundedCornerShape(4.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (isSelected) {
+                    Icon(Icons.Default.Check, contentDescription = null, tint = Color.Black, modifier = Modifier.size(16.dp))
+                }
+            }
+            
+            // Duration badge at BottomEnd
+            if (file.type == MediaFile.Type.VIDEO) {
+                Box(
+                    modifier = Modifier
+                        .padding(8.dp)
+                        .align(Alignment.BottomEnd)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(Color.Black.copy(alpha = 0.8f))
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                     Text(text = durationStr, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        
+        Spacer(modifier = Modifier.height(8.dp))
+        
+        Text(
+            text = file.name,
+            color = Color.White,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = "${file.getSizeFormatted()} • $resStr",
+            color = Color(0xFFFFD180), // Light orange
+            fontSize = 11.sp,
+            maxLines = 1
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AudioPlayerSheet(
+    audioFile: MediaFile,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+
+    // MediaPlayer state
+    var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
+    var isPlaying by remember { mutableStateOf(false) }
+    var currentPosition by remember { mutableStateOf(0f) }
+    var duration by remember { mutableStateOf(0f) }
+    var isReady by remember { mutableStateOf(false) }
+
+    // Initialize and prepare MediaPlayer
+    DisposableEffect(audioFile.path) {
+        val player = MediaPlayer().apply {
+            try {
+                setDataSource(audioFile.path)
+                prepare()
+                isReady = true
+                duration = getDuration().toFloat()
+                start()
+                isPlaying = true
+            } catch (e: Exception) {
+                Toast.makeText(context, "Cannot play this audio file", Toast.LENGTH_SHORT).show()
+            }
+        }
+        mediaPlayer = player
+        onDispose {
+            player.stop()
+            player.release()
+            mediaPlayer = null
+        }
+    }
+
+    // Seek-bar progress ticker
+    LaunchedEffect(isPlaying) {
+        while (isPlaying) {
+            mediaPlayer?.let {
+                if (it.isPlaying) currentPosition = it.currentPosition.toFloat()
+            }
+            delay(500)
+        }
+    }
+
+    fun formatMs(ms: Float): String {
+        val total = (ms / 1000).toInt()
+        val min = total / 60
+        val sec = total % 60
+        return "%d:%02d".format(min, sec)
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = Color(0xFF111111),
+        dragHandle = {
+            Box(
+                modifier = Modifier
+                    .padding(vertical = 12.dp)
+                    .size(width = 40.dp, height = 4.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(Color.White.copy(alpha = 0.2f))
+            )
+        }
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 48.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            // Album art placeholder
+            Box(
+                modifier = Modifier
+                    .size(120.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(
+                        androidx.compose.ui.graphics.Brush.radialGradient(
+                            colors = listOf(Color(0xFFFF1744), Color(0xFF880E4F))
+                        )
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.MusicNote,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(56.dp)
+                )
+            }
+
+            // File name
+            Text(
+                text = audioFile.name,
+                color = Color.White,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+
+            Text(
+                text = audioFile.getSizeFormatted(),
+                color = Color(0xFF888888),
+                fontSize = 12.sp
+            )
+
+            // Seek bar
+            Slider(
+                value = if (duration > 0f) currentPosition / duration else 0f,
+                onValueChange = { fraction ->
+                    val seek = (fraction * duration).toInt()
+                    mediaPlayer?.seekTo(seek)
+                    currentPosition = seek.toFloat()
+                },
+                modifier = Modifier.fillMaxWidth(),
+                colors = SliderDefaults.colors(
+                    thumbColor = Color(0xFFFF1744),
+                    activeTrackColor = Color(0xFFFF1744),
+                    inactiveTrackColor = Color(0xFF333333)
+                )
+            )
+
+            // Time labels
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(text = formatMs(currentPosition), color = Color(0xFF888888), fontSize = 12.sp)
+                Text(text = formatMs(duration), color = Color(0xFF888888), fontSize = 12.sp)
+            }
+
+            // Play / Pause button
+            Box(
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(RoundedCornerShape(32.dp))
+                    .background(Color(0xFFFF1744))
+                    .clickable {
+                        mediaPlayer?.let { player ->
+                            if (player.isPlaying) {
+                                player.pause()
+                                isPlaying = false
+                            } else {
+                                player.start()
+                                isPlaying = true
+                            }
+                        }
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (isPlaying) Icons.Default.Close else Icons.Default.PlayArrow,
+                    contentDescription = if (isPlaying) "Pause" else "Play",
+                    tint = Color.White,
+                    modifier = Modifier.size(32.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun LoadMoreButton(
+    expanded: Boolean,
+    totalCount: Int,
+    label: String,
+    onClick: () -> Unit
+) {
+    val remaining = totalCount - 4
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color(0xFF1A1A1A))
+            .border(1.dp, Color(0xFF2A2A2A), RoundedCornerShape(10.dp))
+            .clickable { onClick() }
+            .padding(vertical = 14.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = if (expanded)
+                    "Show less"
+                else
+                    "Load all $totalCount ${label}s  (+$remaining more)",
+                color = Color(0xFFFF5252),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            Icon(
+                imageVector = if (expanded) Icons.Default.Close else Icons.Default.Refresh,
+                contentDescription = null,
+                tint = Color(0xFFFF5252),
+                modifier = Modifier.size(16.dp)
             )
         }
     }

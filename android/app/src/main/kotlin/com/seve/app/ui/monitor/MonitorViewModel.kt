@@ -87,6 +87,15 @@ data class SuspiciousPermissionAlert(
     val isGranted: Boolean
 )
 
+data class PrivacyAccessEvent(
+    val appName: String,
+    val packageName: String,
+    val accessType: String,   // "Microphone", "Camera", "Location"
+    val lastAccessTime: Long, // timestamp
+    val wasInBackground: Boolean,
+    val emoji: String
+)
+
 @HiltViewModel
 class MonitorViewModel @Inject constructor(
     @ApplicationContext private val context: Context
@@ -137,6 +146,11 @@ class MonitorViewModel @Inject constructor(
     private val _devicePublicIp = MutableStateFlow<String?>(null)
     val devicePublicIp: StateFlow<String?> = _devicePublicIp
 
+    private val _privacyAccessEvents = MutableStateFlow<List<PrivacyAccessEvent>>(emptyList())
+    val privacyAccessEvents: StateFlow<List<PrivacyAccessEvent>> = _privacyAccessEvents
+
+    // Track already-notified events to avoid duplicate alerts: "packageName_accessType"
+    private val notifiedPrivacyEvents = mutableSetOf<String>()
     private val dangerousPermissions = setOf(
         "android.permission.READ_SMS",
         "android.permission.SEND_SMS",
@@ -465,9 +479,88 @@ class MonitorViewModel @Inject constructor(
         }
     }
 
-    /** Fetches device public IP via ipify */
-    fun fetchPublicIp() {
+    /** Uses AppOpsManager to read last mic/camera access time per app */
+    fun loadPrivacyAccessHistory() {
         viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val pm = context.packageManager
+                val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+                val usageManager = context.getSystemService(Context.USAGE_STATS_SERVICE)
+                    as android.app.usage.UsageStatsManager
+                val now = System.currentTimeMillis()
+                val twoHoursAgo = now - 2 * 60 * 60 * 1000L
+
+                val opsToCheck = listOf(
+                    AppOpsManager.OPSTR_RECORD_AUDIO to ("Microphone" to "🎤"),
+                    AppOpsManager.OPSTR_CAMERA to ("Camera" to "📷")
+                )
+
+                // Only look at apps active in last 2 hours
+                val usageStats = usageManager.queryUsageStats(
+                    android.app.usage.UsageStatsManager.INTERVAL_DAILY,
+                    twoHoursAgo, now
+                )?.filter { it.lastTimeUsed >= twoHoursAgo }
+                    ?.associateBy { it.packageName } ?: emptyMap()
+
+                val installedApps = pm.getInstalledApplications(
+                    android.content.pm.PackageManager.GET_META_DATA
+                )
+
+                // Group: packageName -> list of (label, emoji) for sensors with MODE_ALLOWED
+                val appSensorMap = mutableMapOf<String, MutableList<Pair<String, String>>>()
+
+                installedApps.forEach { appInfo ->
+                    if (appInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM != 0) return@forEach
+                    if (appInfo.packageName == context.packageName) return@forEach
+                    // Only process apps that were actually active in last 2 hours
+                    val stat = usageStats[appInfo.packageName] ?: return@forEach
+
+                    opsToCheck.forEach { (op, meta) ->
+                        val (label, emoji) = meta
+                        try {
+                            val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                                appOps.unsafeCheckOpNoThrow(op, appInfo.uid, appInfo.packageName)
+                            } else {
+                                @Suppress("DEPRECATION")
+                                appOps.checkOpNoThrow(op, appInfo.uid, appInfo.packageName)
+                            }
+                            if (mode == AppOpsManager.MODE_ALLOWED) {
+                                appSensorMap.getOrPut(appInfo.packageName) { mutableListOf() }
+                                    .add(label to emoji)
+                            }
+                        } catch (_: Exception) {}
+                    }
+                }
+
+                // Build one PrivacyAccessEvent per app (using first sensor's emoji, combined label)
+                val events = appSensorMap.mapNotNull { (pkg, sensors) ->
+                    val stat = usageStats[pkg] ?: return@mapNotNull null
+                    val appName = try {
+                        pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+                    } catch (_: Exception) { pkg }
+
+                    val combinedLabel = sensors.joinToString(" & ") { it.first }
+                    val combinedEmoji = sensors.joinToString(" ") { it.second }
+                    val wasBackground = stat.totalTimeInForeground < 30_000L
+
+                    PrivacyAccessEvent(
+                        appName = appName,
+                        packageName = pkg,
+                        accessType = combinedLabel,
+                        lastAccessTime = stat.lastTimeUsed,
+                        wasInBackground = wasBackground,
+                        emoji = combinedEmoji
+                    )
+                }.sortedByDescending { it.lastAccessTime }
+
+                _privacyAccessEvents.value = events
+
+            } catch (_: Exception) {}
+        }
+    }
+
+    /** Fetches device public IP via ipify */
+    fun fetchPublicIp() {        viewModelScope.launch(Dispatchers.IO) {
             try {
                 val ip = URL("https://api.ipify.org").readText().trim()
                 _devicePublicIp.value = ip

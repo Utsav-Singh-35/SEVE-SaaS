@@ -191,7 +191,7 @@ class SecurityAnalyzer @Inject constructor(
         val behaviorScore = behaviorFlags.sumOf { it.score }
         // Sideloaded apps get +15 base
         val sideloadBonus = if (!isSystemApp && installSource == null) 15 else 0
-        val totalScore = permScore + behaviorScore - sideloadBonus + sideloadBonus // already in flags
+        val totalScore = permScore + behaviorScore + sideloadBonus
 
         val riskLevel = when {
             totalScore >= 60 -> RiskLevel.DANGEROUS

@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.seve.app.service.PrivacyMonitorService
 import com.seve.app.ui.navigation.SeveNavigation
 import com.seve.app.ui.theme.SeveTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -15,9 +16,10 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Dismiss the system splash screen immediately — our video takes over
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        // Start privacy monitor service
+        try { PrivacyMonitorService.start(this) } catch (_: Exception) {}
         setContent {
             SeveTheme {
                 Surface(

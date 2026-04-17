@@ -307,7 +307,7 @@ fun MediaFileCard(
         modifier = Modifier
             .fillMaxWidth()
             .then(
-                if ((file.type == MediaFile.Type.DOCUMENT || file.type == MediaFile.Type.APK) && onOpen != null)
+                if (onOpen != null)
                     Modifier.clickable { onOpen(file) }
                 else Modifier
             ),

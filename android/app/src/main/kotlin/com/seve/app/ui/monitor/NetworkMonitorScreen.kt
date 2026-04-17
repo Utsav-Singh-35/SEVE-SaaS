@@ -30,13 +30,14 @@ fun NetworkMonitorScreen(
     val isLoading by viewModel.isLoadingNetwork.collectAsState()
     val appNetworkUsage by viewModel.appNetworkUsage.collectAsState()
     val isLoadingUsage by viewModel.isLoadingNetworkUsage.collectAsState()
-    val suspiciousAlerts by viewModel.suspiciousAlerts.collectAsState()
     val publicIp by viewModel.devicePublicIp.collectAsState()
+    val privacyEvents by viewModel.privacyAccessEvents.collectAsState()
 
     LaunchedEffect(Unit) {
         viewModel.loadNetworkInfo()
         viewModel.loadAppNetworkUsage()
         viewModel.fetchPublicIp()
+        viewModel.loadPrivacyAccessHistory()
     }
 
     Scaffold(
@@ -53,6 +54,7 @@ fun NetworkMonitorScreen(
                         viewModel.loadNetworkInfo()
                         viewModel.loadAppNetworkUsage()
                         viewModel.fetchPublicIp()
+                        viewModel.loadPrivacyAccessHistory()
                     }) {
                         Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = Color.White)
                     }
@@ -113,40 +115,11 @@ fun NetworkMonitorScreen(
                 }
             }
 
-            // Permission alerts summary
-            if (suspiciousAlerts.isNotEmpty()) {
-                item {
-                    SectionHeader("⚠️ Sensitive Permissions Granted", Color(0xFFFF9800))
-                }
-                item {
-                    val grouped = suspiciousAlerts.groupBy { it.label }
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A)),
-                        shape = RoundedCornerShape(12.dp)) {
-                        Column(modifier = Modifier.fillMaxWidth().padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            grouped.forEach { (label, apps) ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(label, color = Color(0xFFFF9800),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.SemiBold)
-                                    Text("${apps.size} app${if (apps.size > 1) "s" else ""}",
-                                        color = Color.Gray,
-                                        style = MaterialTheme.typography.bodySmall)
-                                }
-                                Text(
-                                    apps.take(3).joinToString(", ") { it.appName } +
-                                        if (apps.size > 3) " +${apps.size - 3} more" else "",
-                                    color = Color.White.copy(alpha = 0.6f),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                                if (grouped.keys.last() != label) Divider(color = Color.White.copy(alpha = 0.05f))
-                            }
-                        }
-                    }
+            // Privacy access history (mic/camera/location via AppOpsManager)
+            if (privacyEvents.isNotEmpty()) {
+                item { SectionHeader("🔍 Recent Privacy Access (24h)", Color(0xFFFF9800)) }
+                items(privacyEvents) { event ->
+                    PrivacyAccessCard(event)
                 }
             }
 
@@ -245,6 +218,55 @@ private fun AppNetworkCard(app: AppNetworkUsage, highlight: Boolean) {
                     style = MaterialTheme.typography.bodySmall)
             }
         }
+    }
+}
+
+@Composable
+private fun PrivacyAccessCard(event: PrivacyAccessEvent) {
+    val timeAgo = timeAgoString(event.lastAccessTime)
+    val bgColor = if (event.wasInBackground) Color(0xFF2A1A00) else Color(0xFF1A1A1A)
+    val accentColor = if (event.wasInBackground) Color(0xFFFF9800) else Color.White
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = bgColor),
+        shape = RoundedCornerShape(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(event.emoji, fontSize = 22.sp)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(event.appName, color = accentColor,
+                    style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                Text("Used ${event.accessType} · $timeAgo",
+                    color = Color.Gray, style = MaterialTheme.typography.bodySmall)
+            }
+            if (event.wasInBackground) {
+                Surface(
+                    color = Color(0xFFFF9800).copy(alpha = 0.15f),
+                    shape = RoundedCornerShape(4.dp)
+                ) {
+                    Text("BACKGROUND", color = Color(0xFFFF9800),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                }
+            }
+        }
+    }
+}
+
+private fun timeAgoString(timestamp: Long): String {
+    val diff = System.currentTimeMillis() - timestamp
+    val minutes = diff / 60_000
+    val hours = diff / 3_600_000
+    return when {
+        minutes < 1 -> "just now"
+        minutes < 60 -> "$minutes min ago"
+        hours < 24 -> "$hours hr ago"
+        else -> "${hours / 24} day ago"
     }
 }
 
