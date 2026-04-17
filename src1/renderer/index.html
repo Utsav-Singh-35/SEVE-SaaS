@@ -192,16 +192,16 @@
             <section id="home" class="content-section active">
                 <!-- Hero Section -->
                 <div class="hero-section">
-                    <!-- Ambient orbs -->
-                    <div class="hero-orb hero-orb-1"></div>
-                    <div class="hero-orb hero-orb-2"></div>
-                    <div class="hero-orb hero-orb-3"></div>
+                    <!-- Background video -->
+                    <video class="hero-video-bg" autoplay muted loop playsinline>
+                        <source src="../../assets/seve-hero.webm" type="video/webm">
+                    </video>
 
-                    <div class="hero-content">
-                        <!-- Top badge row -->
+                    <!-- Centered content -->
+                    <div class="hero-center">
                         <div class="hero-engine-badges" data-reveal>
                             <span class="hbadge hbadge-seve">
-                                <svg viewBox="0 0 500 500" width="14" height="14"><path fill="#ff4444" d="M261.091888,391.127258 C321.260071,351.606262 345.399597,295.680725 338.323944,224.184998 C375.040466,258.539185 390.511200,299.665741 382.803680,348.752899 C374.579498,401.130432 333.506927,445.125366 280.488525,456.542267 C229.133804,467.600952 185.386078,452.335266 148.833405,413.244659 C189.318420,418.516663 226.484344,412.068542 261.091888,391.127258 z"/><path fill="#ff4444" d="M197.850098,331.208954 C223.747833,340.064545 249.880417,341.906036 276.461121,338.360321 C265.031372,363.466034 205.248749,387.926239 165.794724,384.749390 C108.736534,380.155090 58.273186,338.433228 45.268444,281.044617 C32.847763,226.233398 56.284939,175.765244 88.442001,150.219238 C75.942963,240.722992 132.691742,309.689026 197.850098,331.208954 z"/><path fill="#ff4444" d="M117.959267,160.029419 C125.241768,99.977211 171.482941,52.179447 230.816788,43.190086 C281.856415,35.457344 330.043793,59.761002 350.984222,88.500847 C296.543304,81.692787 248.792282,96.163452 209.826309,135.189194 C170.795471,174.279907 156.733246,222.203720 163.817123,277.684814 C129.183121,245.452103 113.344429,206.977158 117.959267,160.029419 z"/><path fill="#ff4444" d="M435.713501,174.305038 C475.662903,232.834366 463.703369,308.998322 413.170044,352.237061 C420.037140,297.266205 405.826019,249.259460 366.782318,210.127106 C327.738953,170.995102 279.860962,156.744736 225.464310,163.465439 C270.090332,107.143478 375.414886,92.405128 435.713501,174.305038 z"/></svg>
+                                <svg viewBox="0 0 500 500" width="13" height="13"><path fill="#ff4444" d="M261.091888,391.127258 C321.260071,351.606262 345.399597,295.680725 338.323944,224.184998 C375.040466,258.539185 390.511200,299.665741 382.803680,348.752899 C374.579498,401.130432 333.506927,445.125366 280.488525,456.542267 C229.133804,467.600952 185.386078,452.335266 148.833405,413.244659 C189.318420,418.516663 226.484344,412.068542 261.091888,391.127258 z"/><path fill="#ff4444" d="M197.850098,331.208954 C223.747833,340.064545 249.880417,341.906036 276.461121,338.360321 C265.031372,363.466034 205.248749,387.926239 165.794724,384.749390 C108.736534,380.155090 58.273186,338.433228 45.268444,281.044617 C32.847763,226.233398 56.284939,175.765244 88.442001,150.219238 C75.942963,240.722992 132.691742,309.689026 197.850098,331.208954 z"/><path fill="#ff4444" d="M117.959267,160.029419 C125.241768,99.977211 171.482941,52.179447 230.816788,43.190086 C281.856415,35.457344 330.043793,59.761002 350.984222,88.500847 C296.543304,81.692787 248.792282,96.163452 209.826309,135.189194 C170.795471,174.279907 156.733246,222.203720 163.817123,277.684814 C129.183121,245.452103 113.344429,206.977158 117.959267,160.029419 z"/><path fill="#ff4444" d="M435.713501,174.305038 C475.662903,232.834366 463.703369,308.998322 413.170044,352.237061 C420.037140,297.266205 405.826019,249.259460 366.782318,210.127106 C327.738953,170.995102 279.860962,156.744736 225.464310,163.465439 C270.090332,107.143478 375.414886,92.405128 435.713501,174.305038 z"/></svg>
                                 SEVE
                             </span>
                             <span class="hbadge-plus">+</span>
@@ -221,12 +221,11 @@
                         </h1>
 
                         <p class="hero-subtitle" data-reveal data-reveal-delay="200">
-                            Two engines. One suite. <strong>SEVE</strong> handles military-grade data destruction &amp; forensics.
-                            <strong style="color:#f59e0b;">KAYO</strong> scans web apps for vulnerabilities with AI.
-                            Zero cloud. Zero compromise.
+                            Two autonomous engines. Fully offline.<br>
+                            Military-grade erasure meets AI vulnerability detection.
                         </p>
 
-                        <!-- USP pills -->
+                        <!-- Pills -->
                         <div class="hero-pills" data-reveal data-reveal-delay="300">
                             <div class="hero-pill">
                                 <i data-lucide="layers"></i>
@@ -268,73 +267,25 @@
                                 Forensic Scan
                             </button>
                         </div>
-                    </div>
 
-                    <!-- Right visual panel -->
-                    <div class="hero-visual" data-reveal data-reveal-delay="150">
-                        <div class="hero-glass-panel">
-                            <!-- Live stats -->
-                            <div class="hgp-header">
-                                <span class="hgp-dot hgp-dot-red"></span>
-                                <span class="hgp-dot hgp-dot-yellow"></span>
-                                <span class="hgp-dot hgp-dot-green"></span>
-                                <span class="hgp-title">Live System Status</span>
-                                <span class="hgp-live"><span class="hgp-pulse"></span>LIVE</span>
+                        <!-- Live stats row -->
+                        <div class="hero-stats-row" data-reveal data-reveal-delay="500">
+                            <div class="hero-stat-chip">
+                                <i data-lucide="shield-alert"></i>
+                                <span class="hero-stat-val" id="threatsDetected">0</span>
+                                <span class="hero-stat-lbl">Threats Detected</span>
                             </div>
-
-                            <div class="hgp-stats">
-                                <div class="hgp-stat">
-                                    <div class="hgp-stat-icon hgp-icon-red"><i data-lucide="shield-alert"></i></div>
-                                    <div class="hgp-stat-body">
-                                        <div class="hgp-stat-value" id="threatsDetected">0</div>
-                                        <div class="hgp-stat-label">Threats Detected</div>
-                                    </div>
-                                    <div class="hgp-stat-bar"><div class="hgp-bar-fill hgp-bar-red" id="threatBar" style="width:0%"></div></div>
-                                </div>
-                                <div class="hgp-stat">
-                                    <div class="hgp-stat-icon hgp-icon-blue"><i data-lucide="scan-line"></i></div>
-                                    <div class="hgp-stat-body">
-                                        <div class="hgp-stat-value" id="filesScanned">0</div>
-                                        <div class="hgp-stat-label">Files Scanned</div>
-                                    </div>
-                                    <div class="hgp-stat-bar"><div class="hgp-bar-fill hgp-bar-blue" id="scanBar" style="width:0%"></div></div>
-                                </div>
-                                <div class="hgp-stat">
-                                    <div class="hgp-stat-icon hgp-icon-green"><i data-lucide="hard-drive"></i></div>
-                                    <div class="hgp-stat-body">
-                                        <div class="hgp-stat-value" id="dataErased">0 GB</div>
-                                        <div class="hgp-stat-label">Data Erased</div>
-                                    </div>
-                                    <div class="hgp-stat-bar"><div class="hgp-bar-fill hgp-bar-green" id="eraseBar" style="width:0%"></div></div>
-                                </div>
+                            <div class="hero-stat-divider"></div>
+                            <div class="hero-stat-chip">
+                                <i data-lucide="scan-line"></i>
+                                <span class="hero-stat-val" id="filesScanned">0</span>
+                                <span class="hero-stat-lbl">Files Scanned</span>
                             </div>
-
-                            <!-- Engine cards -->
-                            <div class="hgp-engines">
-                                <div class="hgp-engine hgp-engine-seve" onclick="document.querySelector('[data-section=erase-engine]').click()">
-                                    <svg viewBox="0 0 500 500" width="20" height="20"><path fill="#ff4444" d="M261.091888,391.127258 C321.260071,351.606262 345.399597,295.680725 338.323944,224.184998 C375.040466,258.539185 390.511200,299.665741 382.803680,348.752899 C374.579498,401.130432 333.506927,445.125366 280.488525,456.542267 C229.133804,467.600952 185.386078,452.335266 148.833405,413.244659 C189.318420,418.516663 226.484344,412.068542 261.091888,391.127258 z"/><path fill="#ff4444" d="M197.850098,331.208954 C223.747833,340.064545 249.880417,341.906036 276.461121,338.360321 C265.031372,363.466034 205.248749,387.926239 165.794724,384.749390 C108.736534,380.155090 58.273186,338.433228 45.268444,281.044617 C32.847763,226.233398 56.284939,175.765244 88.442001,150.219238 C75.942963,240.722992 132.691742,309.689026 197.850098,331.208954 z"/><path fill="#ff4444" d="M117.959267,160.029419 C125.241768,99.977211 171.482941,52.179447 230.816788,43.190086 C281.856415,35.457344 330.043793,59.761002 350.984222,88.500847 C296.543304,81.692787 248.792282,96.163452 209.826309,135.189194 C170.795471,174.279907 156.733246,222.203720 163.817123,277.684814 C129.183121,245.452103 113.344429,206.977158 117.959267,160.029419 z"/><path fill="#ff4444" d="M435.713501,174.305038 C475.662903,232.834366 463.703369,308.998322 413.170044,352.237061 C420.037140,297.266205 405.826019,249.259460 366.782318,210.127106 C327.738953,170.995102 279.860962,156.744736 225.464310,163.465439 C270.090332,107.143478 375.414886,92.405128 435.713501,174.305038 z"/></svg>
-                                    <div>
-                                        <strong>SEVE</strong>
-                                        <span>Data Destruction</span>
-                                    </div>
-                                    <i data-lucide="arrow-right" class="hgp-arrow"></i>
-                                </div>
-                                <div class="hgp-engine hgp-engine-kayo" onclick="document.querySelector('[data-section=kayo]').click()">
-                                    <i data-lucide="globe" style="color:#f59e0b;width:20px;height:20px;flex-shrink:0;"></i>
-                                    <div>
-                                        <strong style="color:#f59e0b;">KAYO</strong>
-                                        <span>Web App Scanner</span>
-                                    </div>
-                                    <i data-lucide="arrow-right" class="hgp-arrow"></i>
-                                </div>
-                            </div>
-
-                            <!-- Compliance strip -->
-                            <div class="hgp-compliance">
-                                <span><i data-lucide="check-circle-2"></i> DOD 5220.22-M</span>
-                                <span><i data-lucide="check-circle-2"></i> NIST SP 800-88</span>
-                                <span><i data-lucide="check-circle-2"></i> GDPR</span>
-                                <span><i data-lucide="check-circle-2"></i> HIPAA</span>
+                            <div class="hero-stat-divider"></div>
+                            <div class="hero-stat-chip">
+                                <i data-lucide="hard-drive"></i>
+                                <span class="hero-stat-val" id="dataErased">0 GB</span>
+                                <span class="hero-stat-lbl">Data Erased</span>
                             </div>
                         </div>
                     </div>
