@@ -595,6 +595,11 @@ ipcMain.handle('start-network-monitor', async (_evt, { duration }) => {
             const data = JSON.parse(line);
             if (data.alert) {
               mainWindow.webContents.send('network-alert', data.alert);
+            } else if (data.connection) {
+              mainWindow.webContents.send('network-connection', data.connection);
+            } else if (data.success !== undefined) {
+              // Final summary from script
+              mainWindow.webContents.send('network-summary', data);
             } else if (data.status) {
               console.log('[Main] Network monitor:', data.status);
             }

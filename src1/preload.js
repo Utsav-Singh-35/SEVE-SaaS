@@ -56,6 +56,16 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('network-alert', listener);
     return () => ipcRenderer.removeListener('network-alert', listener);
   },
+  onNetworkConnection: (callback) => {
+    const listener = (_event, payload) => callback(payload);
+    ipcRenderer.on('network-connection', listener);
+    return () => ipcRenderer.removeListener('network-connection', listener);
+  },
+  onNetworkSummary: (callback) => {
+    const listener = (_event, payload) => callback(payload);
+    ipcRenderer.on('network-summary', listener);
+    return () => ipcRenderer.removeListener('network-summary', listener);
+  },
   onNetworkMonitorStopped: (callback) => {
     const listener = (_event, payload) => callback(payload);
     ipcRenderer.on('network-monitor-stopped', listener);
