@@ -3,166 +3,166 @@
   "total_drives": 1,
   "drives": [
     {
-      "drive": "D:\\",
-      "model": "SAMSUNG MZVLQ512HBLU-00B",
+      "drive": "E:\\",
+      "model": "EG6 KIOXIA 512GB",
       "filesystem": "NTFS/FAT/exFAT",
       "total_space_bytes": 53686038528,
-      "used_space_bytes": 14218100736,
-      "free_space_bytes": 39467937792,
+      "used_space_bytes": 11120463872,
+      "free_space_bytes": 42565574656,
       "total_space_human": "50.00 GB",
-      "used_space_human": "13.24 GB",
-      "free_space_human": "36.76 GB",
-      "usage_percentage": 26.5,
+      "used_space_human": "10.36 GB",
+      "free_space_human": "39.64 GB",
+      "usage_percentage": 20.7,
       "scan_mode": "Filesystem",
       "count_accuracy": "Exact",
-      "scan_duration_seconds": 25.1,
+      "scan_duration_seconds": 61.7,
       "media_type": "HDD",
       "file_analysis": {
-        "total_files": 155047,
-        "total_directories": 22465,
+        "total_files": 381281,
+        "total_directories": 44826,
         "skipped_errors": 0,
         "categories": {
           "Documents": {
-            "count": 543,
-            "size": 73448937
+            "count": 4192,
+            "size": 91024191
           },
           "Media": {
-            "count": 874,
-            "size": 201707475
+            "count": 573,
+            "size": 343948008
           },
           "Archives": {
-            "count": 19,
-            "size": 421908636
+            "count": 42,
+            "size": 296713353
           },
           "Executables": {
-            "count": 798,
-            "size": 4505034350
+            "count": 1281,
+            "size": 2411245354
           },
           "Other": {
-            "count": 152813,
-            "size": 8486587213
+            "count": 375193,
+            "size": 6664474152
           }
         },
         "largest_files": [
           {
-            "name": "CommandAI.exe",
-            "path": "D:\\CommandAI\\CommandAI\\dist\\CommandAI.exe",
-            "readable_path": "D:\\CommandAI\\CommandAI\\dist\\CommandAI.exe",
-            "size": 2878358796
+            "name": "terraform-provider-aws_v5.100.0_x5.exe",
+            "path": "E:\\DeadCode Labs\\01_KAYO\\infrastructure\\terraform\\environments\\production\\.terraform\\providers\\registry.terraform.io\\hashicorp\\aws\\5.100.0\\windows_amd64\\terraform-provider-aws_v5.100.0_x5.exe",
+            "readable_path": "E:\\DeadCode Labs\\01_KAYO\\infrastructure\\terraform\\environments\\production\\.terraform\\providers\\registry.terraform.io\\hashicorp\\aws\\5.100.0\\windows_amd64\\terraform-provider-aws_v5.100.0_x5.exe",
+            "size": 718820352
           },
           {
-            "name": "CommandAI.pkg",
-            "path": "D:\\CommandAI\\CommandAI\\build\\CommandAI\\CommandAI.pkg",
-            "readable_path": "D:\\CommandAI\\CommandAI\\build\\CommandAI\\CommandAI.pkg",
-            "size": 2878016268
-          },
-          {
-            "name": "phi-2-q4.gguf",
-            "path": "D:\\SEVE\\SEVE-SaaS\\models\\phi-2-q4.gguf",
-            "readable_path": "D:\\SEVE\\SEVE-SaaS\\models\\phi-2-q4.gguf",
-            "size": 1789239136
-          },
-          {
-            "name": "SEVE.zip",
-            "path": "D:\\PROJECTS\\SEVE.zip",
-            "readable_path": "D:\\PROJECTS\\SEVE.zip",
-            "size": 264866008
-          },
-          {
-            "name": "SEVE Desktop.exe",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\SEVE Desktop.exe",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\SEVE Desktop.exe",
-            "size": 211147776
-          },
-          {
-            "name": "SEVE Desktop.exe",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\SEVE Desktop.exe",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\SEVE Desktop.exe",
-            "size": 211147776
+            "name": "O-Zone.exe",
+            "path": "E:\\DeadCode Labs\\O-Zone Codebase\\O-Zone EXE\\dist_electron\\win-unpacked\\O-Zone.exe",
+            "readable_path": "E:\\DeadCode Labs\\O-Zone Codebase\\O-Zone EXE\\dist_electron\\win-unpacked\\O-Zone.exe",
+            "size": 211166208
           },
           {
             "name": "electron.exe",
-            "path": "D:\\PROJECTS\\SEVE\\node_modules\\electron\\dist\\electron.exe",
-            "readable_path": "D:\\PROJECTS\\SEVE\\node_modules\\electron\\dist\\electron.exe",
-            "size": 211136512
+            "path": "E:\\DeadCode Labs\\O-Zone Codebase\\O-Zone EXE\\node_modules\\electron\\dist\\electron.exe",
+            "readable_path": "E:\\DeadCode Labs\\O-Zone Codebase\\O-Zone EXE\\node_modules\\electron\\dist\\electron.exe",
+            "size": 211137536
           },
           {
             "name": "electron.exe",
-            "path": "D:\\SEVE\\SEVE-CORE\\node_modules\\electron\\dist\\electron.exe",
-            "readable_path": "D:\\SEVE\\SEVE-CORE\\node_modules\\electron\\dist\\electron.exe",
-            "size": 211136512
+            "path": "E:\\DeadCode Labs\\O-Zone Codebase\\1\\node_modules\\electron\\dist\\electron.exe",
+            "readable_path": "E:\\DeadCode Labs\\O-Zone Codebase\\1\\node_modules\\electron\\dist\\electron.exe",
+            "size": 211137536
+          },
+          {
+            "name": "electron.exe",
+            "path": "E:\\DeadCode Labs\\O-Zone\\node_modules\\electron\\dist\\electron.exe",
+            "readable_path": "E:\\DeadCode Labs\\O-Zone\\node_modules\\electron\\dist\\electron.exe",
+            "size": 211137536
+          },
+          {
+            "name": "01_KAYO.zip",
+            "path": "E:\\DeadCode Labs\\01_KAYO.zip",
+            "readable_path": "E:\\DeadCode Labs\\01_KAYO.zip",
+            "size": 184842572
+          },
+          {
+            "name": "electron.exe",
+            "path": "E:\\DeadCode Labs\\HackX\\node_modules\\electron\\dist\\electron.exe",
+            "readable_path": "E:\\DeadCode Labs\\HackX\\node_modules\\electron\\dist\\electron.exe",
+            "size": 176813568
+          },
+          {
+            "name": "NINE.exe",
+            "path": "E:\\DeadCode Labs\\HackX\\release\\win-unpacked\\NINE.exe",
+            "readable_path": "E:\\DeadCode Labs\\HackX\\release\\win-unpacked\\NINE.exe",
+            "size": 176813056
           }
         ],
         "sensitive_files": [
           {
             "type": "SensitiveName",
-            "name": "AutoExpand.py",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\resources\\python\\Lib\\site-packages\\pythonwin\\pywin\\idle\\AutoExpand.py",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\resources\\python\\Lib\\site-packages\\pythonwin\\pywin\\idle\\AutoExpand.py",
-            "size": 2806
+            "name": "use-nodiscard-clang-unused.cpp",
+            "path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\clang-tools-extra\\test\\clang-tidy\\checkers\\modernize\\use-nodiscard-clang-unused.cpp",
+            "readable_path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\clang-tools-extra\\test\\clang-tidy\\checkers\\modernize\\use-nodiscard-clang-unused.cpp",
+            "size": 1195
           },
           {
             "type": "SensitiveName",
-            "name": "NetValidatePasswordPolicy.py",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\NetValidatePasswordPolicy.py",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\NetValidatePasswordPolicy.py",
-            "size": 3635
+            "name": "use-nodiscard-cxx11.cpp",
+            "path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\clang-tools-extra\\test\\clang-tidy\\checkers\\modernize\\use-nodiscard-cxx11.cpp",
+            "readable_path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\clang-tools-extra\\test\\clang-tidy\\checkers\\modernize\\use-nodiscard-cxx11.cpp",
+            "size": 1184
           },
           {
             "type": "SensitiveName",
-            "name": "account_rights.py",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\security\\account_rights.py",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\security\\account_rights.py",
-            "size": 1555
+            "name": "use-nodiscard-gcc-unused.cpp",
+            "path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\clang-tools-extra\\test\\clang-tidy\\checkers\\modernize\\use-nodiscard-gcc-unused.cpp",
+            "readable_path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\clang-tools-extra\\test\\clang-tidy\\checkers\\modernize\\use-nodiscard-gcc-unused.cpp",
+            "size": 1177
           },
           {
             "type": "SensitiveName",
-            "name": "validate_password.py",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\security\\sspi\\validate_password.py",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\security\\sspi\\validate_password.py",
-            "size": 1164
+            "name": "use-nodiscard-no-macro-inscope-cxx11.cpp",
+            "path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\clang-tools-extra\\test\\clang-tidy\\checkers\\modernize\\use-nodiscard-no-macro-inscope-cxx11.cpp",
+            "readable_path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\clang-tools-extra\\test\\clang-tidy\\checkers\\modernize\\use-nodiscard-no-macro-inscope-cxx11.cpp",
+            "size": 432
           },
           {
             "type": "SensitiveName",
-            "name": "AutoExpand.py",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\resources\\python\\Lib\\site-packages\\pythonwin\\pywin\\idle\\AutoExpand.py",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\resources\\python\\Lib\\site-packages\\pythonwin\\pywin\\idle\\AutoExpand.py",
-            "size": 2806
+            "name": "use-nodiscard-no-macro.cpp",
+            "path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\clang-tools-extra\\test\\clang-tidy\\checkers\\modernize\\use-nodiscard-no-macro.cpp",
+            "readable_path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\clang-tools-extra\\test\\clang-tidy\\checkers\\modernize\\use-nodiscard-no-macro.cpp",
+            "size": 968
           },
           {
             "type": "SensitiveName",
-            "name": "NetValidatePasswordPolicy.py",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\NetValidatePasswordPolicy.py",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\NetValidatePasswordPolicy.py",
-            "size": 3635
+            "name": "use-nodiscard.cpp",
+            "path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\clang-tools-extra\\test\\clang-tidy\\checkers\\modernize\\use-nodiscard.cpp",
+            "readable_path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\clang-tools-extra\\test\\clang-tidy\\checkers\\modernize\\use-nodiscard.cpp",
+            "size": 7773
           },
           {
             "type": "SensitiveName",
-            "name": "account_rights.py",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\security\\account_rights.py",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\security\\account_rights.py",
-            "size": 1555
+            "name": "expand-modular-headers-ppcallbacks.cpp",
+            "path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\clang-tools-extra\\test\\clang-tidy\\infrastructure\\expand-modular-headers-ppcallbacks.cpp",
+            "readable_path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\clang-tools-extra\\test\\clang-tidy\\infrastructure\\expand-modular-headers-ppcallbacks.cpp",
+            "size": 2726
           },
           {
             "type": "SensitiveName",
-            "name": "validate_password.py",
-            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\security\\sspi\\validate_password.py",
-            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\security\\sspi\\validate_password.py",
-            "size": 1164
+            "name": "instrprof-discarded-comdat.cpp",
+            "path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\compiler-rt\\test\\profile\\instrprof-discarded-comdat.cpp",
+            "readable_path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\compiler-rt\\test\\profile\\instrprof-discarded-comdat.cpp",
+            "size": 1351
           },
           {
             "type": "SensitiveName",
-            "name": "interopRequireWildcard.js",
-            "path": "D:\\Assignment\\Assignment\\node_modules\\@babel\\helpers\\lib\\helpers\\interopRequireWildcard.js",
-            "readable_path": "D:\\Assignment\\Assignment\\node_modules\\@babel\\helpers\\lib\\helpers\\interopRequireWildcard.js",
-            "size": 1242
+            "name": "dn_expand.cpp",
+            "path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\compiler-rt\\test\\sanitizer_common\\TestCases\\Linux\\dn_expand.cpp",
+            "readable_path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\compiler-rt\\test\\sanitizer_common\\TestCases\\Linux\\dn_expand.cpp",
+            "size": 2514
           },
           {
             "type": "SensitiveName",
-            "name": "interopRequireWildcard.js.map",
-            "path": "D:\\Assignment\\Assignment\\node_modules\\@babel\\helpers\\lib\\helpers\\interopRequireWildcard.js.map",
-            "readable_path": "D:\\Assignment\\Assignment\\node_modules\\@babel\\helpers\\lib\\helpers\\interopRequireWildcard.js.map",
-            "size": 3018
+            "name": "disable-expansion.F90",
+            "path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\flang\\test\\Preprocessing\\disable-expansion.F90",
+            "readable_path": "E:\\$RECYCLE.BIN\\S-1-5-21-1596488054-4284923363-1026568287-1002\\$RRGFEN4\\flang\\test\\Preprocessing\\disable-expansion.F90",
+            "size": 298
           }
         ]
       }
@@ -170,5 +170,5 @@
   ],
   "user_remarks": {},
   "deletion_report": null,
-  "total_scan_seconds": 25.1
+  "total_scan_seconds": 61.7
 }
