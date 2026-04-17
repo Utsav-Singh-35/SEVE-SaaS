@@ -121,6 +121,11 @@ async function lookupCPU(cpuModel) {
     
   } catch (err) {
     console.error('[CPU Lookup] Error:', err.message);
+    // Reset cached client so next call gets a fresh connection
+    if (cachedClient) {
+      try { await cachedClient.close(); } catch (_) {}
+      cachedClient = null;
+    }
     return {
       success: false,
       error: err.message

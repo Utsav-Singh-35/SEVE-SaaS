@@ -9,6 +9,37 @@ let scanStartMs = 0;
 // Latest clearance report (deletion or wipe) to be used for Machine/PDF report buttons
 let currentClearanceReport = null;
 
+// ── Session State Cache ────────────────────────────────────────────────────────
+// Preserves scan results across tab switches until hard refresh (Refresh button)
+const sessionCache = {
+    forensic: null,
+    malware: null,
+    network: null,
+    exfiltration: null,
+    anomaly: null,
+    browserPrivacy: null,
+    kayo: null,
+};
+
+function cacheSection(key, selector) {
+    const el = document.querySelector(selector);
+    if (el) sessionCache[key] = el.innerHTML;
+}
+
+function restoreSection(key, selector) {
+    const el = document.querySelector(selector);
+    if (el && sessionCache[key] !== null) {
+        el.innerHTML = sessionCache[key];
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        return true;
+    }
+    return false;
+}
+
+function clearSessionCache() {
+    Object.keys(sessionCache).forEach(k => sessionCache[k] = null);
+}
+
 // Default behavior: when wiping free space, write zeros (0x00) rather than random
 
 const FREE_SPACE_PATTERN = 'zeros'; // alternatives we may support later: 'random'
@@ -371,19 +402,46 @@ document.addEventListener('DOMContentLoaded', function() {
     const sections = document.querySelectorAll('.content-section');
 
     function navigateTo(targetSection) {
+        // Save current section's results to cache before switching
+        const sectionCacheMap = {
+            'forensic':       '#forensicResults',
+            'malware':        '#malwareAlerts',
+            'network':        '#networkAlerts',
+            'exfiltration':   '#exfiltrationAlerts',
+            'anomaly':        '#anomalyAlerts',
+            'browser-privacy':'#cookieResults',
+            'kayo':           '#kayoResults',
+        };
+        // Find currently active section and cache it
+        const activeSection = document.querySelector('.content-section.active');
+        if (activeSection) {
+            const activeId = activeSection.id;
+            const cacheKey = activeId === 'browser-privacy' ? 'browserPrivacy' : activeId;
+            const selector = sectionCacheMap[activeId];
+            if (selector) cacheSection(cacheKey, selector);
+        }
+
         navItems.forEach(n => n.classList.remove('active'));
         navSubItems.forEach(n => n.classList.remove('active'));
         sections.forEach(s => s.classList.remove('active'));
         const targetEl = document.getElementById(targetSection);
         if (targetEl) targetEl.classList.add('active');
-        if (targetSection === 'health') setTimeout(() => refreshSystemHealth(), 300);
+
+        // Only auto-refresh health if not yet loaded this session
+        if (targetSection === 'health' && !healthDataLoaded) setTimeout(() => refreshSystemHealth(), 300);
         if (targetSection === 'home') triggerHomeReveal();
     }
 
     navItems.forEach(item => {
         item.addEventListener('click', () => {
+            const targetSection = item.getAttribute('data-section');
+            // Guard: block KAYO access in basic user mode
+            if (targetSection === 'kayo' && !isDevMode) {
+                toggleUserMode(); // prompt to switch to developer mode
+                return;
+            }
             item.classList.add('active');
-            navigateTo(item.getAttribute('data-section'));
+            navigateTo(targetSection);
         });
     });
 
@@ -396,6 +454,23 @@ document.addEventListener('DOMContentLoaded', function() {
 
     document.querySelectorAll('.nav-group-header').forEach(header => {
         header.addEventListener('click', () => {
+            const sidebar = document.getElementById('sidebar');
+            const isSidebarCollapsed = sidebar && sidebar.classList.contains('collapsed');
+
+            // If sidebar is collapsed, expand it first then expand this group
+            if (isSidebarCollapsed) {
+                window.toggleSidebar();
+                // After sidebar expands, open this group
+                setTimeout(() => {
+                    header.classList.remove('collapsed');
+                    const sub = header.nextElementSibling;
+                    if (sub && sub.classList.contains('nav-sub-links')) {
+                        sub.classList.remove('collapsed');
+                    }
+                }, 420); // wait for sidebar transition to finish
+                return;
+            }
+
             header.classList.toggle('collapsed');
             const sub = header.nextElementSibling;
             if (sub && sub.classList.contains('nav-sub-links')) {
@@ -507,8 +582,9 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-// Refresh function
+// Refresh function — clears session cache then reloads
 function refreshPage() {
+    clearSessionCache();
     location.reload();
 }
 

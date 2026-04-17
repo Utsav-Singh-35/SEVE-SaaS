@@ -91,12 +91,12 @@
                 </li>
                 
                 <!-- Monitoring Group -->
-                <li class="nav-group-header">
+                <li class="nav-group-header collapsed">
                     <i data-lucide="activity" class="nav-icon"></i>
                     <span class="nav-text">Monitoring</span>
                     <i data-lucide="chevron-down" class="nav-chevron"></i>
                 </li>
-                <ul class="nav-sub-links" id="monitoring-sub">
+                <ul class="nav-sub-links collapsed" id="monitoring-sub">
                     <li class="nav-sub-item" data-section="health" data-tooltip="Health Dashboard">
                         <i data-lucide="heart-pulse" class="nav-icon"></i>
                         <span class="nav-text">Health Dashboard</span>
@@ -116,12 +116,12 @@
                 </ul>
                 
                 <!-- CyberSecurity Group -->
-                <li class="nav-group-header">
+                <li class="nav-group-header collapsed">
                     <i data-lucide="shield-alert" class="nav-icon"></i>
                     <span class="nav-text">CyberSecurity</span>
                     <i data-lucide="chevron-down" class="nav-chevron"></i>
                 </li>
-                <ul class="nav-sub-links" id="cybersecurity-sub">
+                <ul class="nav-sub-links collapsed" id="cybersecurity-sub">
                     <li class="nav-sub-item" data-section="forensic" data-tooltip="Forensic Scan">
                         <i data-lucide="search" class="nav-icon"></i>
                         <span class="nav-text">Forensic Scan</span>
@@ -1593,6 +1593,14 @@
                     sidebar.classList.add('collapsed');
                     deviceShell.classList.add('sidebar-collapsed');
                     localStorage.setItem('sidebarCollapsed', 'true');
+                    // Auto-collapse nav groups when sidebar collapses
+                    document.querySelectorAll('.nav-group-header').forEach(h => {
+                        h.classList.add('collapsed');
+                        const sub = h.nextElementSibling;
+                        if (sub && sub.classList.contains('nav-sub-links')) {
+                            sub.classList.add('collapsed');
+                        }
+                    });
                     console.log('Sidebar collapsed');
                 }
                 
@@ -2371,6 +2379,9 @@
         let networkMonitoring = false;
         
         document.getElementById('startNetworkBtn')?.addEventListener('click', async function() {
+            if (networkMonitoring) return; // hard guard
+            const btn = this;
+            btn.disabled = true;
             const duration = parseInt(document.getElementById('networkDuration').value);
             
             const result = await window.electronAPI.startNetworkMonitor(duration);
@@ -2378,6 +2389,7 @@
             if (result.success) {
                 networkMonitoring = true;
                 document.getElementById('startNetworkBtn').style.display = 'none';
+                btn.disabled = false;
                 document.getElementById('stopNetworkBtn').style.display = 'inline-flex';
                 document.querySelector('#networkStatus .status-indicator').className = 'status-indicator online';
                 document.querySelector('#networkStatus .status-indicator span').textContent = 'Monitoring Active (' + duration + 's)';
@@ -2394,6 +2406,7 @@
                     document.querySelector('#networkStatus .status-indicator span').textContent = 'Monitoring Complete';
                 });
             } else {
+                btn.disabled = false;
                 alert('Failed to start monitoring: ' + result.error);
             }
         });
@@ -2431,29 +2444,26 @@
         let exfiltrationMonitoring = false;
         
         document.getElementById('startExfiltrationBtn')?.addEventListener('click', async function() {
+            if (exfiltrationMonitoring) return; // hard guard
+            const btn = this;
+            btn.disabled = true;
             const duration = parseInt(document.getElementById('exfiltrationDuration').value);
             
             const result = await window.electronAPI.startExfiltrationDetector(duration);
             
             if (result.success) {
                 exfiltrationMonitoring = true;
+                btn.disabled = false;
                 document.getElementById('startExfiltrationBtn').style.display = 'none';
                 document.getElementById('stopExfiltrationBtn').style.display = 'inline-flex';
                 
-                // Target the specific exfiltration status indicator
                 const statusIndicator = document.querySelector('#exfiltrationStatus .status-indicator');
                 const statusText = document.querySelector('#exfiltrationStatus .status-indicator span');
                 const statusDetails = document.querySelector('#exfiltrationStatus .status-details');
                 
-                if (statusIndicator) {
-                    statusIndicator.className = 'status-indicator online';
-                }
-                if (statusText) {
-                    statusText.textContent = 'Detection Active (' + duration + 's)';
-                }
-                if (statusDetails) {
-                    statusDetails.style.display = 'block';
-                }
+                if (statusIndicator) statusIndicator.className = 'status-indicator online';
+                if (statusText) statusText.textContent = 'Detection Active (' + duration + 's)';
+                if (statusDetails) statusDetails.style.display = 'block';
                 
                 window.electronAPI.onExfiltrationAlert((alert) => {
                     displayExfiltrationAlert(alert);
@@ -2463,18 +2473,12 @@
                     exfiltrationMonitoring = false;
                     document.getElementById('startExfiltrationBtn').style.display = 'inline-flex';
                     document.getElementById('stopExfiltrationBtn').style.display = 'none';
-                    
-                    if (statusIndicator) {
-                        statusIndicator.className = 'status-indicator offline';
-                    }
-                    if (statusText) {
-                        statusText.textContent = 'Detection Complete';
-                    }
-                    if (statusDetails) {
-                        statusDetails.style.display = 'none';
-                    }
+                    if (statusIndicator) statusIndicator.className = 'status-indicator offline';
+                    if (statusText) statusText.textContent = 'Detection Complete';
+                    if (statusDetails) statusDetails.style.display = 'none';
                 });
             } else {
+                btn.disabled = false;
                 alert('Failed to start detection: ' + result.error);
             }
         });
@@ -2621,6 +2625,9 @@
         let anomalyMonitoring = false;
         
         document.getElementById('startAnomalyBtn')?.addEventListener('click', async function() {
+            if (anomalyMonitoring) return; // hard guard
+            const btn = this;
+            btn.disabled = true;
             const baseline = parseInt(document.getElementById('anomalyBaseline').value);
             const monitor = parseInt(document.getElementById('anomalyMonitor').value);
             
@@ -2628,6 +2635,7 @@
             
             if (result.success) {
                 anomalyMonitoring = true;
+                btn.disabled = false;
                 document.getElementById('startAnomalyBtn').style.display = 'none';
                 document.getElementById('stopAnomalyBtn').style.display = 'inline-flex';
                 document.querySelector('#anomalyStatus .status-indicator').className = 'status-indicator online';
@@ -2657,6 +2665,7 @@
                     document.getElementById('anomalyProgress').style.display = 'none';
                 });
             } else {
+                btn.disabled = false;
                 alert('Failed to start analysis: ' + result.error);
             }
         });
