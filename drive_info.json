@@ -1,319 +1,168 @@
 {
   "scanner_version": "2.2 Windows Enhanced",
-  "total_drives": 2,
+  "total_drives": 1,
   "drives": [
     {
-      "drive": "C:\\",
+      "drive": "D:\\",
       "model": "SAMSUNG MZVLQ512HBLU-00B",
       "filesystem": "NTFS/FAT/exFAT",
-      "total_space_bytes": 457532502016,
-      "used_space_bytes": 202089140224,
-      "free_space_bytes": 255443361792,
-      "total_space_human": "426.11 GB",
-      "used_space_human": "188.21 GB",
-      "free_space_human": "237.90 GB",
-      "usage_percentage": 44.2,
+      "total_space_bytes": 53686038528,
+      "used_space_bytes": 14218100736,
+      "free_space_bytes": 39467937792,
+      "total_space_human": "50.00 GB",
+      "used_space_human": "13.24 GB",
+      "free_space_human": "36.76 GB",
+      "usage_percentage": 26.5,
       "scan_mode": "Filesystem",
       "count_accuracy": "Exact",
-      "scan_duration_seconds": 63.8,
+      "scan_duration_seconds": 25.1,
       "media_type": "HDD",
       "file_analysis": {
-        "total_files": 603785,
-        "total_directories": 89446,
+        "total_files": 155047,
+        "total_directories": 22465,
         "skipped_errors": 0,
         "categories": {
           "Documents": {
-            "count": 2023,
-            "size": 79485677
+            "count": 543,
+            "size": 73448937
           },
           "Media": {
-            "count": 1142,
-            "size": 1911852585
+            "count": 874,
+            "size": 201707475
           },
           "Archives": {
-            "count": 1037,
-            "size": 1144761414
+            "count": 19,
+            "size": 421908636
           },
           "Executables": {
-            "count": 2447,
-            "size": 2309309534
+            "count": 798,
+            "size": 4505034350
           },
           "Other": {
-            "count": 597136,
-            "size": 24092802875
+            "count": 152813,
+            "size": 8486587213
           }
         },
         "largest_files": [
           {
-            "name": "pagefile.sys",
-            "path": "C:\\pagefile.sys",
-            "readable_path": "C:\\pagefile.sys",
-            "size": 11762565120
+            "name": "CommandAI.exe",
+            "path": "D:\\CommandAI\\CommandAI\\dist\\CommandAI.exe",
+            "readable_path": "D:\\CommandAI\\CommandAI\\dist\\CommandAI.exe",
+            "size": 2878358796
           },
           {
-            "name": "hiberfil.sys",
-            "path": "C:\\hiberfil.sys",
-            "readable_path": "C:\\hiberfil.sys",
-            "size": 3303178240
+            "name": "CommandAI.pkg",
+            "path": "D:\\CommandAI\\CommandAI\\build\\CommandAI\\CommandAI.pkg",
+            "readable_path": "D:\\CommandAI\\CommandAI\\build\\CommandAI\\CommandAI.pkg",
+            "size": 2878016268
           },
           {
-            "name": "$RPA2ENO.mp4",
-            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RPA2ENO.mp4",
-            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RPA2ENO.mp4",
-            "size": 580853714
+            "name": "phi-2-q4.gguf",
+            "path": "D:\\SEVE\\SEVE-SaaS\\models\\phi-2-q4.gguf",
+            "readable_path": "D:\\SEVE\\SEVE-SaaS\\models\\phi-2-q4.gguf",
+            "size": 1789239136
           },
           {
-            "name": "Utsav_Singh_screenrecording.mp4",
-            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RJTDIHU\\Utsav_Singh_screenrecording.mp4",
-            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RJTDIHU\\Utsav_Singh_screenrecording.mp4",
-            "size": 580853714
-          },
-          {
-            "name": "$RXTEL5F.zip",
-            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RXTEL5F.zip",
-            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RXTEL5F.zip",
-            "size": 361484805
-          },
-          {
-            "name": "swapfile.sys",
-            "path": "C:\\swapfile.sys",
-            "readable_path": "C:\\swapfile.sys",
-            "size": 285212672
-          },
-          {
-            "name": "$RD4KH0U.zip",
-            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RD4KH0U.zip",
-            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RD4KH0U.zip",
+            "name": "SEVE.zip",
+            "path": "D:\\PROJECTS\\SEVE.zip",
+            "readable_path": "D:\\PROJECTS\\SEVE.zip",
             "size": 264866008
           },
           {
-            "name": "$RIPV94A.zip",
-            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RIPV94A.zip",
-            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RIPV94A.zip",
-            "size": 264866008
+            "name": "SEVE Desktop.exe",
+            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\SEVE Desktop.exe",
+            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\SEVE Desktop.exe",
+            "size": 211147776
+          },
+          {
+            "name": "SEVE Desktop.exe",
+            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\SEVE Desktop.exe",
+            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\SEVE Desktop.exe",
+            "size": 211147776
+          },
+          {
+            "name": "electron.exe",
+            "path": "D:\\PROJECTS\\SEVE\\node_modules\\electron\\dist\\electron.exe",
+            "readable_path": "D:\\PROJECTS\\SEVE\\node_modules\\electron\\dist\\electron.exe",
+            "size": 211136512
+          },
+          {
+            "name": "electron.exe",
+            "path": "D:\\SEVE\\SEVE-CORE\\node_modules\\electron\\dist\\electron.exe",
+            "readable_path": "D:\\SEVE\\SEVE-CORE\\node_modules\\electron\\dist\\electron.exe",
+            "size": 211136512
           }
         ],
         "sensitive_files": [
           {
             "type": "SensitiveName",
-            "name": "card.tsx",
-            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\components\\ui\\card.tsx",
-            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\components\\ui\\card.tsx",
-            "size": 1990
+            "name": "AutoExpand.py",
+            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\resources\\python\\Lib\\site-packages\\pythonwin\\pywin\\idle\\AutoExpand.py",
+            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\resources\\python\\Lib\\site-packages\\pythonwin\\pywin\\idle\\AutoExpand.py",
+            "size": 2806
           },
           {
             "type": "SensitiveName",
-            "name": "hover-card.tsx",
-            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\components\\ui\\hover-card.tsx",
-            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\components\\ui\\hover-card.tsx",
-            "size": 1533
+            "name": "NetValidatePasswordPolicy.py",
+            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\NetValidatePasswordPolicy.py",
+            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\NetValidatePasswordPolicy.py",
+            "size": 3635
           },
           {
             "type": "SensitiveName",
-            "name": "_interop_require_wildcard.cjs",
-            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\@swc\\helpers\\cjs\\_interop_require_wildcard.cjs",
-            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\@swc\\helpers\\cjs\\_interop_require_wildcard.cjs",
-            "size": 1298
+            "name": "account_rights.py",
+            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\security\\account_rights.py",
+            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\security\\account_rights.py",
+            "size": 1555
           },
           {
             "type": "SensitiveName",
-            "name": "_interop_require_wildcard.js",
-            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\@swc\\helpers\\esm\\_interop_require_wildcard.js",
-            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\@swc\\helpers\\esm\\_interop_require_wildcard.js",
-            "size": 1287
+            "name": "validate_password.py",
+            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\security\\sspi\\validate_password.py",
+            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$REVKOOK\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\security\\sspi\\validate_password.py",
+            "size": 1164
           },
           {
             "type": "SensitiveName",
-            "name": "_interop_require_wildcard.mjs",
-            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\@swc\\helpers\\src\\_interop_require_wildcard.mjs",
-            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\@swc\\helpers\\src\\_interop_require_wildcard.mjs",
-            "size": 68
+            "name": "AutoExpand.py",
+            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\resources\\python\\Lib\\site-packages\\pythonwin\\pywin\\idle\\AutoExpand.py",
+            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\resources\\python\\Lib\\site-packages\\pythonwin\\pywin\\idle\\AutoExpand.py",
+            "size": 2806
           },
           {
             "type": "SensitiveName",
-            "name": "credential-management.js",
-            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\caniuse-lite\\data\\features\\credential-management.js",
-            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\caniuse-lite\\data\\features\\credential-management.js",
-            "size": 1994
+            "name": "NetValidatePasswordPolicy.py",
+            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\NetValidatePasswordPolicy.py",
+            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\NetValidatePasswordPolicy.py",
+            "size": 3635
           },
           {
             "type": "SensitiveName",
-            "name": "passwordrules.js",
-            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\caniuse-lite\\data\\features\\passwordrules.js",
-            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\caniuse-lite\\data\\features\\passwordrules.js",
-            "size": 2009
+            "name": "account_rights.py",
+            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\security\\account_rights.py",
+            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\security\\account_rights.py",
+            "size": 1555
           },
           {
             "type": "SensitiveName",
-            "name": "cardinal.js",
-            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\d3-shape\\src\\curve\\cardinal.js",
-            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\d3-shape\\src\\curve\\cardinal.js",
-            "size": 1639
-          },
-          {
-            "type": "SensitiveName",
-            "name": "cardinalClosed.js",
-            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\d3-shape\\src\\curve\\cardinalClosed.js",
-            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\d3-shape\\src\\curve\\cardinalClosed.js",
-            "size": 1611
-          },
-          {
-            "type": "SensitiveName",
-            "name": "cardinalOpen.js",
-            "path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\d3-shape\\src\\curve\\cardinalOpen.js",
-            "readable_path": "C:\\$Recycle.Bin\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$R0AQ9A9\\node_modules\\d3-shape\\src\\curve\\cardinalOpen.js",
-            "size": 1297
-          }
-        ]
-      }
-    },
-    {
-      "drive": "D:\\",
-      "model": "EG6 KIOXIA 512GB",
-      "filesystem": "NTFS/FAT/exFAT",
-      "total_space_bytes": 16105074688,
-      "used_space_bytes": 7023034368,
-      "free_space_bytes": 9082040320,
-      "total_space_human": "15.00 GB",
-      "used_space_human": "6.54 GB",
-      "free_space_human": "8.46 GB",
-      "usage_percentage": 43.6,
-      "scan_mode": "Filesystem",
-      "count_accuracy": "Exact",
-<<<<<<< Updated upstream
-      "scan_duration_seconds": 6.8,
-=======
-      "scan_duration_seconds": 4.2,
->>>>>>> Stashed changes
-      "media_type": "HDD",
-      "file_analysis": {
-        "total_files": 92051,
-        "total_directories": 12359,
-        "skipped_errors": 0,
-        "categories": {
-          "Documents": {
-            "count": 458,
-            "size": 37209072
-          },
-          "Media": {
-            "count": 127,
-            "size": 60516153
-          },
-          "Archives": {
-            "count": 927,
-            "size": 4759649132
-          },
-          "Executables": {
-            "count": 294,
-            "size": 76841347
-          },
-          "Other": {
-            "count": 90245,
-            "size": 1766800682
-          }
-        },
-        "largest_files": [
-          {
-            "name": "drive-download-20250927T140839Z-1-002.zip",
-            "path": "D:\\Class\\drive-download-20250927T140839Z-1-002.zip",
-            "readable_path": "D:\\Class\\drive-download-20250927T140839Z-1-002.zip",
-            "size": 2148946059
-          },
-          {
-            "name": "drive-download-20250927T142940Z-1-001.zip",
-            "path": "D:\\Class\\drive-download-20250927T142940Z-1-001.zip",
-            "readable_path": "D:\\Class\\drive-download-20250927T142940Z-1-001.zip",
-            "size": 1546692865
-          },
-          {
-            "name": "drive-download-20250927T140528Z-1-001.zip",
-            "path": "D:\\Class\\drive-download-20250927T140528Z-1-001.zip",
-            "readable_path": "D:\\Class\\drive-download-20250927T140528Z-1-001.zip",
-            "size": 710771254
-          },
-          {
-            "name": "drive-download-20250927T142914Z-1-001.zip",
-            "path": "D:\\Class\\drive-download-20250927T142914Z-1-001.zip",
-            "readable_path": "D:\\Class\\drive-download-20250927T142914Z-1-001.zip",
-            "size": 315934878
-          },
-          {
-            "name": "torch_cpu.dll",
-            "path": "D:\\MH\\venv\\Lib\\site-packages\\torch\\lib\\torch_cpu.dll",
-            "readable_path": "D:\\MH\\venv\\Lib\\site-packages\\torch\\lib\\torch_cpu.dll",
-            "size": 262656512
-          }
-        ],
-        "sensitive_files": [
-          {
-            "type": "SensitiveName",
-            "name": "interopRequireWildcard.js",
-            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@babel\\runtime\\helpers\\esm\\interopRequireWildcard.js",
-            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@babel\\runtime\\helpers\\esm\\interopRequireWildcard.js",
-            "size": 812
+            "name": "validate_password.py",
+            "path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\security\\sspi\\validate_password.py",
+            "readable_path": "D:\\$RECYCLE.BIN\\S-1-5-21-1989293807-3079519184-1796339753-1001\\$RR0C8CB\\win-unpacked\\resources\\python\\Lib\\site-packages\\win32\\Demos\\security\\sspi\\validate_password.py",
+            "size": 1164
           },
           {
             "type": "SensitiveName",
             "name": "interopRequireWildcard.js",
-            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@babel\\runtime\\helpers\\interopRequireWildcard.js",
-            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@babel\\runtime\\helpers\\interopRequireWildcard.js",
-            "size": 994
+            "path": "D:\\Assignment\\Assignment\\node_modules\\@babel\\helpers\\lib\\helpers\\interopRequireWildcard.js",
+            "readable_path": "D:\\Assignment\\Assignment\\node_modules\\@babel\\helpers\\lib\\helpers\\interopRequireWildcard.js",
+            "size": 1242
           },
           {
             "type": "SensitiveName",
-            "name": "typanion.d.ts",
-            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.d.ts",
-            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.d.ts",
-            "size": 90
-          },
-          {
-            "type": "SensitiveName",
-            "name": "typanion.js",
-            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.js",
-            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.js",
-            "size": 492
-          },
-          {
-            "type": "SensitiveName",
-            "name": "typanion.js.map",
-            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.js.map",
-            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.js.map",
-            "size": 2127
-          },
-          {
-            "type": "SensitiveName",
-            "name": "typanion.mjs",
-            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.mjs",
-            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.mjs",
-            "size": 516
-          },
-          {
-            "type": "SensitiveName",
-            "name": "typanion.modern.mjs",
-            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.modern.mjs",
-            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.modern.mjs",
-            "size": 451
-          },
-          {
-            "type": "SensitiveName",
-            "name": "typanion.modern.mjs.map",
-            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.modern.mjs.map",
-            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.modern.mjs.map",
-            "size": 2081
-          },
-          {
-            "type": "SensitiveName",
-            "name": "typanion.module.js",
-            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.module.js",
-            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.module.js",
-            "size": 516
-          },
-          {
-            "type": "SensitiveName",
-            "name": "typanion.module.js.map",
-            "path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.module.js.map",
-            "readable_path": "D:\\kisan\\KrrishiMitr\\node_modules\\@hookform\\resolvers\\typanion\\dist\\typanion.module.js.map",
-            "size": 2156
+            "name": "interopRequireWildcard.js.map",
+            "path": "D:\\Assignment\\Assignment\\node_modules\\@babel\\helpers\\lib\\helpers\\interopRequireWildcard.js.map",
+            "readable_path": "D:\\Assignment\\Assignment\\node_modules\\@babel\\helpers\\lib\\helpers\\interopRequireWildcard.js.map",
+            "size": 3018
           }
         ]
       }
@@ -321,9 +170,5 @@
   ],
   "user_remarks": {},
   "deletion_report": null,
-<<<<<<< Updated upstream
-  "total_scan_seconds": 70.6
-=======
-  "total_scan_seconds": 4.2
->>>>>>> Stashed changes
+  "total_scan_seconds": 25.1
 }

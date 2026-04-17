@@ -192,55 +192,76 @@
             <section id="home" class="content-section active">
                 <!-- Hero Section -->
                 <div class="hero-section">
+                    <!-- Ambient orbs -->
+                    <div class="hero-orb hero-orb-1"></div>
+                    <div class="hero-orb hero-orb-2"></div>
+                    <div class="hero-orb hero-orb-3"></div>
+
                     <div class="hero-content">
-                        <div class="hero-badge">
-                            <i data-lucide="shield-check"></i>
-                            <span>DOD 5220.22-M Certified • 100% Offline</span>
+                        <!-- Top badge row -->
+                        <div class="hero-engine-badges" data-reveal>
+                            <span class="hbadge hbadge-seve">
+                                <svg viewBox="0 0 500 500" width="14" height="14"><path fill="#ff4444" d="M261.091888,391.127258 C321.260071,351.606262 345.399597,295.680725 338.323944,224.184998 C375.040466,258.539185 390.511200,299.665741 382.803680,348.752899 C374.579498,401.130432 333.506927,445.125366 280.488525,456.542267 C229.133804,467.600952 185.386078,452.335266 148.833405,413.244659 C189.318420,418.516663 226.484344,412.068542 261.091888,391.127258 z"/><path fill="#ff4444" d="M197.850098,331.208954 C223.747833,340.064545 249.880417,341.906036 276.461121,338.360321 C265.031372,363.466034 205.248749,387.926239 165.794724,384.749390 C108.736534,380.155090 58.273186,338.433228 45.268444,281.044617 C32.847763,226.233398 56.284939,175.765244 88.442001,150.219238 C75.942963,240.722992 132.691742,309.689026 197.850098,331.208954 z"/><path fill="#ff4444" d="M117.959267,160.029419 C125.241768,99.977211 171.482941,52.179447 230.816788,43.190086 C281.856415,35.457344 330.043793,59.761002 350.984222,88.500847 C296.543304,81.692787 248.792282,96.163452 209.826309,135.189194 C170.795471,174.279907 156.733246,222.203720 163.817123,277.684814 C129.183121,245.452103 113.344429,206.977158 117.959267,160.029419 z"/><path fill="#ff4444" d="M435.713501,174.305038 C475.662903,232.834366 463.703369,308.998322 413.170044,352.237061 C420.037140,297.266205 405.826019,249.259460 366.782318,210.127106 C327.738953,170.995102 279.860962,156.744736 225.464310,163.465439 C270.090332,107.143478 375.414886,92.405128 435.713501,174.305038 z"/></svg>
+                                SEVE
+                            </span>
+                            <span class="hbadge-plus">+</span>
+                            <span class="hbadge hbadge-kayo">
+                                <i data-lucide="globe"></i>
+                                KAYO
+                            </span>
+                            <span class="hbadge hbadge-cert">
+                                <i data-lucide="shield-check"></i>
+                                DOD 5220.22-M
+                            </span>
                         </div>
-                        <h1 class="hero-title">
-                            5-Level Erasure. <span class="highlight-glow">AI-Powered.</span> Cryptographically Verified.
+
+                        <h1 class="hero-title" data-reveal data-reveal-delay="100">
+                            Erase. Scan.<br>
+                            <span class="hero-title-gradient">Secure Everything.</span>
                         </h1>
-                        <p class="hero-subtitle">
-                            Military-grade data destruction with built-in offline AI analysis. 
-                            Generates tamper-proof cryptographic certificates. No cloud. No internet. No compromise.
+
+                        <p class="hero-subtitle" data-reveal data-reveal-delay="200">
+                            Two engines. One suite. <strong>SEVE</strong> handles military-grade data destruction &amp; forensics.
+                            <strong style="color:#f59e0b;">KAYO</strong> scans web apps for vulnerabilities with AI.
+                            Zero cloud. Zero compromise.
                         </p>
-                        
-                        <!-- USP Highlights -->
-                        <div class="usp-grid">
-                            <div class="usp-item">
+
+                        <!-- USP pills -->
+                        <div class="hero-pills" data-reveal data-reveal-delay="300">
+                            <div class="hero-pill">
                                 <i data-lucide="layers"></i>
-                                <div>
-                                    <strong>5-Level Architecture</strong>
-                                    <span>Adaptive erasure (L1-L5) based on drive type</span>
-                                </div>
+                                <span>5-Level Erasure</span>
                             </div>
-                            <div class="usp-item">
+                            <div class="hero-pill hero-pill-kayo">
+                                <i data-lucide="globe"></i>
+                                <span>KAYO Scanner</span>
+                            </div>
+                            <div class="hero-pill">
                                 <i data-lucide="brain"></i>
-                                <div>
-                                    <strong>Built-in AI</strong>
-                                    <span>Offline LLM (Phi-2) for intelligent analysis</span>
-                                </div>
+                                <span>Offline AI</span>
                             </div>
-                            <div class="usp-item">
+                            <div class="hero-pill">
                                 <i data-lucide="wifi-off"></i>
-                                <div>
-                                    <strong>Fully Offline</strong>
-                                    <span>Zero cloud dependency, bootable USB ready</span>
-                                </div>
+                                <span>100% Offline</span>
                             </div>
-                            <div class="usp-item">
+                            <div class="hero-pill">
                                 <i data-lucide="file-check-2"></i>
-                                <div>
-                                    <strong>Cryptographic Proof</strong>
-                                    <span>Tamper-resistant certificates with signatures</span>
-                                </div>
+                                <span>Crypto Certs</span>
+                            </div>
+                            <div class="hero-pill">
+                                <i data-lucide="search"></i>
+                                <span>Forensics</span>
                             </div>
                         </div>
-                        
-                        <div class="hero-actions">
+
+                        <div class="hero-actions" data-reveal data-reveal-delay="400">
                             <button class="btn-hero btn-primary" onclick="document.querySelector('[data-section=erase-engine]').click()">
                                 <i data-lucide="zap"></i>
-                                Start 5-Level Erase
+                                Start SEVE Erase
+                            </button>
+                            <button class="btn-hero btn-kayo" onclick="document.querySelector('[data-section=kayo]').click()">
+                                <i data-lucide="globe"></i>
+                                Launch KAYO
                             </button>
                             <button class="btn-hero btn-secondary" onclick="document.querySelector('[data-section=forensic]').click()">
                                 <i data-lucide="search"></i>
@@ -248,19 +269,72 @@
                             </button>
                         </div>
                     </div>
-                    <div class="hero-visual">
-                        <div class="threat-counter">
-                            <div class="counter-item">
-                                <div class="counter-value" id="threatsDetected">0</div>
-                                <div class="counter-label">Threats Detected</div>
+
+                    <!-- Right visual panel -->
+                    <div class="hero-visual" data-reveal data-reveal-delay="150">
+                        <div class="hero-glass-panel">
+                            <!-- Live stats -->
+                            <div class="hgp-header">
+                                <span class="hgp-dot hgp-dot-red"></span>
+                                <span class="hgp-dot hgp-dot-yellow"></span>
+                                <span class="hgp-dot hgp-dot-green"></span>
+                                <span class="hgp-title">Live System Status</span>
+                                <span class="hgp-live"><span class="hgp-pulse"></span>LIVE</span>
                             </div>
-                            <div class="counter-item">
-                                <div class="counter-value" id="filesScanned">0</div>
-                                <div class="counter-label">Files Scanned</div>
+
+                            <div class="hgp-stats">
+                                <div class="hgp-stat">
+                                    <div class="hgp-stat-icon hgp-icon-red"><i data-lucide="shield-alert"></i></div>
+                                    <div class="hgp-stat-body">
+                                        <div class="hgp-stat-value" id="threatsDetected">0</div>
+                                        <div class="hgp-stat-label">Threats Detected</div>
+                                    </div>
+                                    <div class="hgp-stat-bar"><div class="hgp-bar-fill hgp-bar-red" id="threatBar" style="width:0%"></div></div>
+                                </div>
+                                <div class="hgp-stat">
+                                    <div class="hgp-stat-icon hgp-icon-blue"><i data-lucide="scan-line"></i></div>
+                                    <div class="hgp-stat-body">
+                                        <div class="hgp-stat-value" id="filesScanned">0</div>
+                                        <div class="hgp-stat-label">Files Scanned</div>
+                                    </div>
+                                    <div class="hgp-stat-bar"><div class="hgp-bar-fill hgp-bar-blue" id="scanBar" style="width:0%"></div></div>
+                                </div>
+                                <div class="hgp-stat">
+                                    <div class="hgp-stat-icon hgp-icon-green"><i data-lucide="hard-drive"></i></div>
+                                    <div class="hgp-stat-body">
+                                        <div class="hgp-stat-value" id="dataErased">0 GB</div>
+                                        <div class="hgp-stat-label">Data Erased</div>
+                                    </div>
+                                    <div class="hgp-stat-bar"><div class="hgp-bar-fill hgp-bar-green" id="eraseBar" style="width:0%"></div></div>
+                                </div>
                             </div>
-                            <div class="counter-item">
-                                <div class="counter-value" id="dataErased">0 GB</div>
-                                <div class="counter-label">Data Erased</div>
+
+                            <!-- Engine cards -->
+                            <div class="hgp-engines">
+                                <div class="hgp-engine hgp-engine-seve" onclick="document.querySelector('[data-section=erase-engine]').click()">
+                                    <svg viewBox="0 0 500 500" width="20" height="20"><path fill="#ff4444" d="M261.091888,391.127258 C321.260071,351.606262 345.399597,295.680725 338.323944,224.184998 C375.040466,258.539185 390.511200,299.665741 382.803680,348.752899 C374.579498,401.130432 333.506927,445.125366 280.488525,456.542267 C229.133804,467.600952 185.386078,452.335266 148.833405,413.244659 C189.318420,418.516663 226.484344,412.068542 261.091888,391.127258 z"/><path fill="#ff4444" d="M197.850098,331.208954 C223.747833,340.064545 249.880417,341.906036 276.461121,338.360321 C265.031372,363.466034 205.248749,387.926239 165.794724,384.749390 C108.736534,380.155090 58.273186,338.433228 45.268444,281.044617 C32.847763,226.233398 56.284939,175.765244 88.442001,150.219238 C75.942963,240.722992 132.691742,309.689026 197.850098,331.208954 z"/><path fill="#ff4444" d="M117.959267,160.029419 C125.241768,99.977211 171.482941,52.179447 230.816788,43.190086 C281.856415,35.457344 330.043793,59.761002 350.984222,88.500847 C296.543304,81.692787 248.792282,96.163452 209.826309,135.189194 C170.795471,174.279907 156.733246,222.203720 163.817123,277.684814 C129.183121,245.452103 113.344429,206.977158 117.959267,160.029419 z"/><path fill="#ff4444" d="M435.713501,174.305038 C475.662903,232.834366 463.703369,308.998322 413.170044,352.237061 C420.037140,297.266205 405.826019,249.259460 366.782318,210.127106 C327.738953,170.995102 279.860962,156.744736 225.464310,163.465439 C270.090332,107.143478 375.414886,92.405128 435.713501,174.305038 z"/></svg>
+                                    <div>
+                                        <strong>SEVE</strong>
+                                        <span>Data Destruction</span>
+                                    </div>
+                                    <i data-lucide="arrow-right" class="hgp-arrow"></i>
+                                </div>
+                                <div class="hgp-engine hgp-engine-kayo" onclick="document.querySelector('[data-section=kayo]').click()">
+                                    <i data-lucide="globe" style="color:#f59e0b;width:20px;height:20px;flex-shrink:0;"></i>
+                                    <div>
+                                        <strong style="color:#f59e0b;">KAYO</strong>
+                                        <span>Web App Scanner</span>
+                                    </div>
+                                    <i data-lucide="arrow-right" class="hgp-arrow"></i>
+                                </div>
+                            </div>
+
+                            <!-- Compliance strip -->
+                            <div class="hgp-compliance">
+                                <span><i data-lucide="check-circle-2"></i> DOD 5220.22-M</span>
+                                <span><i data-lucide="check-circle-2"></i> NIST SP 800-88</span>
+                                <span><i data-lucide="check-circle-2"></i> GDPR</span>
+                                <span><i data-lucide="check-circle-2"></i> HIPAA</span>
                             </div>
                         </div>
                     </div>
@@ -268,11 +342,26 @@
 
                 <!-- Features Grid -->
                 <div class="features-section">
-                    <h2 class="section-title">5-Level Erasure Architecture</h2>
-                    <p class="section-subtitle">Adaptive data destruction based on drive type and security requirements</p>
+
+                    <!-- ── SEVE ENGINE ── -->
+                    <div class="engine-section-header seve-engine-header" data-reveal>
+                        <div class="engine-label">
+                            <svg class="engine-logo-mini" viewBox="0 0 500 500" width="22" height="22">
+                                <path fill="#ff4444" d="M261.091888,391.127258 C321.260071,351.606262 345.399597,295.680725 338.323944,224.184998 C375.040466,258.539185 390.511200,299.665741 382.803680,348.752899 C374.579498,401.130432 333.506927,445.125366 280.488525,456.542267 C229.133804,467.600952 185.386078,452.335266 148.833405,413.244659 C189.318420,418.516663 226.484344,412.068542 261.091888,391.127258 z"/>
+                                <path fill="#ff4444" d="M197.850098,331.208954 C223.747833,340.064545 249.880417,341.906036 276.461121,338.360321 C265.031372,363.466034 205.248749,387.926239 165.794724,384.749390 C108.736534,380.155090 58.273186,338.433228 45.268444,281.044617 C32.847763,226.233398 56.284939,175.765244 88.442001,150.219238 C75.942963,240.722992 132.691742,309.689026 197.850098,331.208954 z"/>
+                                <path fill="#ff4444" d="M117.959267,160.029419 C125.241768,99.977211 171.482941,52.179447 230.816788,43.190086 C281.856415,35.457344 330.043793,59.761002 350.984222,88.500847 C296.543304,81.692787 248.792282,96.163452 209.826309,135.189194 C170.795471,174.279907 156.733246,222.203720 163.817123,277.684814 C129.183121,245.452103 113.344429,206.977158 117.959267,160.029419 z"/>
+                                <path fill="#ff4444" d="M435.713501,174.305038 C475.662903,232.834366 463.703369,308.998322 413.170044,352.237061 C420.037140,297.266205 405.826019,249.259460 366.782318,210.127106 C327.738953,170.995102 279.860962,156.744736 225.464310,163.465439 C270.090332,107.143478 375.414886,92.405128 435.713501,174.305038 z"/>
+                            </svg>
+                            <span>SEVE</span>
+                            <span class="engine-tag">Secure Erase &amp; Verification Engine</span>
+                        </div>
+                    </div>
+
+                    <h2 class="section-title" data-reveal>5-Level Erasure Architecture</h2>
+                    <p class="section-subtitle" data-reveal>Adaptive data destruction based on drive type and security requirements</p>
                     
                     <div class="levels-grid">
-                        <div class="level-card level-1">
+                        <div class="level-card level-1" data-reveal data-reveal-delay="0">
                             <div class="level-header">
                                 <span class="level-number">L1</span>
                                 <h3>Quick Erase</h3>
@@ -283,7 +372,7 @@
                             </div>
                         </div>
                         
-                        <div class="level-card level-2">
+                        <div class="level-card level-2" data-reveal data-reveal-delay="80">
                             <div class="level-header">
                                 <span class="level-number">L2</span>
                                 <h3>Standard Erase</h3>
@@ -294,7 +383,7 @@
                             </div>
                         </div>
                         
-                        <div class="level-card level-3">
+                        <div class="level-card level-3" data-reveal data-reveal-delay="160">
                             <div class="level-header">
                                 <span class="level-number">L3</span>
                                 <h3>Safe Clear</h3>
@@ -305,7 +394,7 @@
                             </div>
                         </div>
                         
-                        <div class="level-card level-4">
+                        <div class="level-card level-4" data-reveal data-reveal-delay="240">
                             <div class="level-header">
                                 <span class="level-number">L4</span>
                                 <h3>DOD Standard</h3>
@@ -316,7 +405,7 @@
                             </div>
                         </div>
                         
-                        <div class="level-card level-5">
+                        <div class="level-card level-5" data-reveal data-reveal-delay="320">
                             <div class="level-header">
                                 <span class="level-number">L5</span>
                                 <h3>Gutmann Method</h3>
@@ -328,71 +417,151 @@
                         </div>
                     </div>
                     
-                    <h2 class="section-title" style="margin-top: 80px;">Security Arsenal</h2>
+                    <h2 class="section-title" style="margin-top: 60px;" data-reveal>Security Arsenal</h2>
+                    <p class="section-subtitle" data-reveal>Real-time monitoring, forensics &amp; privacy tools</p>
                     <div class="features-grid">
-                        <div class="feature-card" onclick="document.querySelector('[data-section=browser-privacy]').click()">
+                        <div class="feature-card" data-reveal data-reveal-delay="0" onclick="document.querySelector('[data-section=browser-privacy]').click()">
                             <div class="feature-icon">
                                 <i data-lucide="cookie"></i>
                             </div>
                             <h3>Browser Privacy</h3>
-                            <p>Scan & clear tracking cookies, detect privacy risks</p>
+                            <p>Scan &amp; clear tracking cookies, detect privacy risks across Chrome &amp; Edge</p>
                             <div class="feature-badge">Active</div>
                         </div>
                         
-                        <div class="feature-card" onclick="document.querySelector('[data-section=forensic]').click()">
+                        <div class="feature-card" data-reveal data-reveal-delay="80" onclick="document.querySelector('[data-section=forensic]').click()">
                             <div class="feature-icon">
                                 <i data-lucide="search"></i>
                             </div>
                             <h3>Forensic Scanner</h3>
-                            <p>Recover deleted files from unallocated disk space</p>
+                            <p>Recover deleted files from unallocated disk space — 15+ file formats</p>
                             <div class="feature-badge">Active</div>
                         </div>
                         
-                        <div class="feature-card" onclick="document.querySelector('[data-section=malware]').click()">
+                        <div class="feature-card" data-reveal data-reveal-delay="160" onclick="document.querySelector('[data-section=malware]').click()">
                             <div class="feature-icon">
                                 <i data-lucide="shield-alert"></i>
                             </div>
                             <h3>Malware Detection</h3>
-                            <p>Real-time monitoring for self-replicating threats</p>
+                            <p>Real-time watchdog monitoring for ransomware &amp; self-replicating threats</p>
                             <div class="feature-badge">Active</div>
                         </div>
                         
-                        <div class="feature-card" onclick="document.querySelector('[data-section=network]').click()">
+                        <div class="feature-card" data-reveal data-reveal-delay="240" onclick="document.querySelector('[data-section=network]').click()">
                             <div class="feature-icon">
                                 <i data-lucide="network"></i>
                             </div>
                             <h3>Network Monitor</h3>
-                            <p>Detect data leaks via outgoing traffic analysis</p>
+                            <p>Detect data leaks via outgoing TCP/UDP traffic frequency analysis</p>
                             <div class="feature-badge">Active</div>
                         </div>
                         
-                        <div class="feature-card" onclick="document.querySelector('[data-section=exfiltration]').click()">
+                        <div class="feature-card" data-reveal data-reveal-delay="320" onclick="document.querySelector('[data-section=exfiltration]').click()">
                             <div class="feature-icon">
                                 <i data-lucide="file-warning"></i>
                             </div>
                             <h3>Exfiltration Detection</h3>
-                            <p>Correlate file access with network transmission</p>
+                            <p>Correlate high file I/O reads with active network connections per process</p>
                             <div class="feature-badge">Active</div>
                         </div>
                         
-                        <div class="feature-card" onclick="document.querySelector('[data-section=anomaly]').click()">
+                        <div class="feature-card" data-reveal data-reveal-delay="400" onclick="document.querySelector('[data-section=anomaly]').click()">
                             <div class="feature-icon">
                                 <i data-lucide="activity"></i>
                             </div>
                             <h3>Anomaly Detection</h3>
-                            <p>Baseline analysis & statistical threat detection</p>
+                            <p>3-sigma statistical baseline analysis across CPU, memory, disk &amp; network</p>
                             <div class="feature-badge">Active</div>
                         </div>
+                    </div>
+
+                    <!-- ── KAYO ENGINE ── -->
+                    <div class="engine-section-header kayo-engine-header" style="margin-top: 80px;" data-reveal>
+                        <div class="engine-label">
+                            <i data-lucide="globe" style="color:#f59e0b;width:22px;height:22px;"></i>
+                            <span style="color:#f59e0b;">KAYO</span>
+                            <span class="engine-tag">Kernel Aware Yielding Orchestrator</span>
+                            <span class="engine-new-badge">NEW</span>
+                        </div>
+                    </div>
+
+                    <h2 class="section-title kayo-title" data-reveal>AI-Powered Web App Security Scanner</h2>
+                    <p class="section-subtitle" data-reveal>Simulate real traffic, detect vulnerabilities, and get AI-generated fix recommendations</p>
+
+                    <div class="kayo-home-grid">
+                        <div class="kayo-home-card" data-reveal data-reveal-delay="0" onclick="document.querySelector('[data-section=kayo]').click()">
+                            <div class="kayo-home-icon"><i data-lucide="globe"></i></div>
+                            <div class="kayo-home-content">
+                                <h3>Mode 1 — Observe</h3>
+                                <p>Scan any live website or API via URL or OpenAPI / Swagger spec. No deployment needed.</p>
+                                <div class="kayo-home-tags">
+                                    <span>URL Scan</span><span>OpenAPI</span><span>Swagger</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="kayo-home-card" data-reveal data-reveal-delay="100" onclick="document.querySelector('[data-section=kayo]').click()">
+                            <div class="kayo-home-icon"><i data-lucide="rocket"></i></div>
+                            <div class="kayo-home-content">
+                                <h3>Mode 2 — Deploy + Observe</h3>
+                                <p>Upload a GitHub repo or ZIP, auto-deploy to cloud, then monitor live traffic for threats.</p>
+                                <div class="kayo-home-tags">
+                                    <span>GitHub</span><span>ZIP Upload</span><span>Auto-Deploy</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="kayo-home-card kayo-pipeline-card" data-reveal data-reveal-delay="200">
+                            <div class="kayo-home-icon"><i data-lucide="zap"></i></div>
+                            <div class="kayo-home-content">
+                                <h3>4-Step AI Pipeline</h3>
+                                <div class="kayo-pipeline-steps">
+                                    <div class="kayo-pipe-step"><i data-lucide="radio"></i><span>Traffic Simulation</span></div>
+                                    <div class="kayo-pipe-step"><i data-lucide="file-text"></i><span>Log Generation</span></div>
+                                    <div class="kayo-pipe-step"><i data-lucide="shield-alert"></i><span>Threat Detection</span></div>
+                                    <div class="kayo-pipe-step"><i data-lucide="brain"></i><span>AI Analysis &amp; Fixes</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="kayo-home-card kayo-severity-card" data-reveal data-reveal-delay="300">
+                            <div class="kayo-home-icon"><i data-lucide="bar-chart-2"></i></div>
+                            <div class="kayo-home-content">
+                                <h3>Severity Dashboard</h3>
+                                <p>Results classified across Critical, High, Medium, Low with per-endpoint breakdown and AI-generated remediation.</p>
+                                <div class="kayo-home-tags">
+                                    <span class="tag-critical">Critical</span>
+                                    <span class="tag-high">High</span>
+                                    <span class="tag-medium">Medium</span>
+                                    <span class="tag-low">Low</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="kayo-cta-row">
+                        <button class="btn-hero btn-kayo" onclick="document.querySelector('[data-section=kayo]').click()">
+                            <i data-lucide="globe"></i>
+                            Open KAYO Engine
+                        </button>
+                        <span class="kayo-cta-note">Available in Developer Mode</span>
                     </div>
                 </div>
 
                 <!-- Quick Stats -->
-                <div class="quick-stats">
+                <div class="quick-stats" data-reveal>
                     <div class="stat-item">
                         <i data-lucide="layers"></i>
                         <div class="stat-content">
                             <div class="stat-value">5-Level</div>
                             <div class="stat-label">Adaptive Erasure Architecture</div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i data-lucide="globe" style="color:#f59e0b;"></i>
+                        <div class="stat-content">
+                            <div class="stat-value" style="color:#f59e0b;">KAYO</div>
+                            <div class="stat-label">Web App Security Scanner</div>
                         </div>
                     </div>
                     <div class="stat-item">

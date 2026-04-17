@@ -284,6 +284,19 @@ async function initHomePageCounters() {
             // Animate data erased (start at 0, will update after actual erasure)
             const dataEl = document.getElementById('dataErased');
             dataEl.textContent = '0 GB';
+
+            // Animate progress bars in the glass panel
+            setTimeout(() => {
+                const threatBar = document.getElementById('threatBar');
+                const scanBar   = document.getElementById('scanBar');
+                const eraseBar  = document.getElementById('eraseBar');
+                // threat bar: scale processes to 0-100% (cap at 500 processes = 100%)
+                if (threatBar) threatBar.style.width = Math.min((threatsCount / 500) * 100, 100) + '%';
+                // scan bar: scale estimated files to 0-100% (cap at 50000 = 100%)
+                if (scanBar)   scanBar.style.width   = Math.min((estimatedFiles / 50000) * 100, 100) + '%';
+                // erase bar stays 0 until actual erase
+                if (eraseBar)  eraseBar.style.width  = '0%';
+            }, 400);
             
             // Update system uptime
             const uptimeEl = document.getElementById('systemUptime');
@@ -305,8 +318,41 @@ async function initHomePageCounters() {
 }
 
 // Initialize on load
+// ── Scroll Reveal ──────────────────────────────────────────────────────────
+function initScrollReveal() {
+    const els = document.querySelectorAll('[data-reveal]');
+    if (!els.length) return;
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const delay = parseInt(entry.target.getAttribute('data-reveal-delay') || '0', 10);
+                setTimeout(() => entry.target.classList.add('revealed'), delay);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    els.forEach(el => observer.observe(el));
+}
+
+// Re-run reveal when switching to home section
+function triggerHomeReveal() {
+    document.querySelectorAll('#home [data-reveal]').forEach(el => {
+        el.classList.remove('revealed');
+    });
+    setTimeout(() => {
+        document.querySelectorAll('#home [data-reveal]').forEach(el => {
+            const delay = parseInt(el.getAttribute('data-reveal-delay') || '0', 10);
+            setTimeout(() => el.classList.add('revealed'), delay);
+        });
+    }, 50);
+}
+// ── End Scroll Reveal ──────────────────────────────────────────────────────
+
 document.addEventListener('DOMContentLoaded', function() {
     initBackgroundAnimation();
+    initScrollReveal();
     
     // Initialize Lucide icons
     if (typeof lucide !== 'undefined' && lucide.createIcons) {
@@ -331,6 +377,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const targetEl = document.getElementById(targetSection);
         if (targetEl) targetEl.classList.add('active');
         if (targetSection === 'health') setTimeout(() => refreshSystemHealth(), 300);
+        if (targetSection === 'home') triggerHomeReveal();
     }
 
     navItems.forEach(item => {
