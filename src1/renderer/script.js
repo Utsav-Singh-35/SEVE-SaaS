@@ -4064,7 +4064,8 @@ function renderStressResult(r) {
         <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:24px;">
             <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">
                 <span style="font-size:1.5rem;font-weight:800;color:${verdictColor};">${r.verdict}</span>
-                <span style="color:#888;font-size:0.9rem;">${r.total_requests} requests over ${r.duration_s}s at ${r.concurrency} concurrency</span>
+                <span style="color:#888;font-size:0.9rem;">${r.total_requests} requests over ${r.actual_duration_s || r.duration_s}s at ${r.concurrency} concurrency</span>
+                ${r.actual_duration_s && r.actual_duration_s > r.duration_s + 5 ? `<span style="color:#ff9600;font-size:0.8rem;">⚠️ Ran ${r.actual_duration_s}s (${r.actual_duration_s - r.duration_s}s over — server was slow to respond)</span>` : ''}
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;">
                 <div><div style="color:#888;font-size:0.75rem;text-transform:uppercase;">Avg RPS</div><div style="color:#fff;font-size:1.3rem;font-weight:700;">${r.rps_avg}</div></div>

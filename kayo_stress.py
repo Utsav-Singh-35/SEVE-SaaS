@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """
 KAYO Stress Tester — DoS Resilience Check
-Sends controlled flood traffic to YOUR OWN endpoint to find its breaking point.
-NOT for use against third-party systems.
 """
 import sys
 import json
@@ -14,33 +12,29 @@ from urllib.request import urlopen, Request
 from urllib.error import URLError, HTTPError
 
 def worker(url, results, stop_event, timeout=5):
-    # Ensure URL has scheme
     if not url.startswith("http"):
         url = "https://" + url
     while not stop_event.is_set():
         start = time.time()
+        status = 0
         try:
             req = Request(url, headers={"User-Agent": "KAYO-StressTest/1.0"})
             with urlopen(req, timeout=timeout) as resp:
                 status = resp.status
-                resp.read()  # consume body
+                resp.read()
         except HTTPError as e:
             status = e.code
-        except URLError:
-            status = 0
         except Exception:
             status = 0
         latency = round((time.time() - start) * 1000)
-        # Only count if it actually took time (real network attempt)
         if latency > 0:
             results.append({"status": status, "latency_ms": latency, "ts": time.time()})
 
 def run_stress(url, concurrency=20, duration=30, timeout=5):
-    # Normalize URL
     if not url.startswith("http"):
         url = "https://" + url
 
-    # Sanity check — verify URL is reachable before flooding
+    # Sanity check
     print(json.dumps({"status": "checking", "url": url}), flush=True)
     try:
         req = Request(url, headers={"User-Agent": "KAYO-StressTest/1.0"})
@@ -51,31 +45,41 @@ def run_stress(url, concurrency=20, duration=30, timeout=5):
         baseline_status = e.code
     except Exception as e:
         print(json.dumps({"success": False,
-                          "error": f"Cannot reach {url}: {str(e)}. Check URL and try again."}), flush=True)
+                          "error": f"Cannot reach {url}: {str(e)}"}), flush=True)
         return
 
-    print(json.dumps({"status": "starting", "url": url, "baseline_status": baseline_status,
+    print(json.dumps({"status": "starting", "url": url,
+                      "baseline_status": baseline_status,
                       "concurrency": concurrency, "duration": duration}), flush=True)
 
     results = []
     stop_event = threading.Event()
-    threads = [threading.Thread(target=worker, args=(url, results, stop_event, timeout), daemon=True)
-               for _ in range(concurrency)]
+    threads = [
+        threading.Thread(target=worker,
+                         args=(url, results, stop_event, timeout),
+                         daemon=True)
+        for _ in range(concurrency)
+    ]
 
     start_time = time.time()
     for t in threads:
         t.start()
 
-    # Emit progress every 3 seconds
+    # Progress reporter runs on main thread every 2s
     last_count = 0
-    while time.time() - start_time < duration:
-        time.sleep(3)
-        elapsed = round(time.time() - start_time, 1)
-        current = len(results)
-        rps = round((current - last_count) / 3, 1)
-        last_count = current
+    last_ts = start_time
 
-        recent = results[-50:] if results else []
+    while True:
+        time.sleep(2)
+        now = time.time()
+        elapsed = round(now - start_time, 1)
+        current = len(results)
+        interval = now - last_ts
+        rps = round((current - last_count) / interval, 1) if interval > 0 else 0
+        last_count = current
+        last_ts = now
+
+        recent = results[-100:] if results else []
         errors = sum(1 for r in recent if r["status"] == 0 or r["status"] >= 500)
         error_rate = round(errors / len(recent) * 100, 1) if recent else 0
         avg_lat = round(statistics.mean(r["latency_ms"] for r in recent), 1) if recent else 0
@@ -89,11 +93,17 @@ def run_stress(url, concurrency=20, duration=30, timeout=5):
             "avg_latency_ms": avg_lat
         }), flush=True)
 
-    stop_event.set()
-    for t in threads:
-        t.join(timeout=2)
+        # Stop after duration — signal threads
+        if elapsed >= duration and not stop_event.is_set():
+            stop_event.set()
 
-    # Final analysis
+        # Hard exit: duration + timeout + 5s grace
+        if elapsed >= duration + timeout + 5:
+            break
+
+    # Don't join threads — they may be hanging on slow responses
+    # Just collect whatever results we have
+
     total = len(results)
     if total == 0:
         print(json.dumps({"success": False, "error": "No responses received"}), flush=True)
@@ -104,11 +114,11 @@ def run_stress(url, concurrency=20, duration=30, timeout=5):
     errors = sum(1 for s in statuses if s == 0 or s >= 500)
     success_rate = round((total - errors) / total * 100, 1)
 
-    # Find breaking point — when error rate exceeded 10%
+    # Find breaking point
     breaking_point = None
     window = 20
     for i in range(window, len(results), window):
-        chunk = results[i-window:i]
+        chunk = results[i - window:i]
         chunk_errors = sum(1 for r in chunk if r["status"] == 0 or r["status"] >= 500)
         if chunk_errors / window > 0.1:
             elapsed_at_break = chunk[0]["ts"] - start_time
@@ -118,13 +128,16 @@ def run_stress(url, concurrency=20, duration=30, timeout=5):
             }
             break
 
+    actual_duration = round(time.time() - start_time, 1)
+
     result = {
         "success": True,
         "url": url,
         "duration_s": duration,
+        "actual_duration_s": actual_duration,
         "concurrency": concurrency,
         "total_requests": total,
-        "rps_avg": round(total / duration, 1),
+        "rps_avg": round(total / actual_duration, 1),
         "success_rate_pct": success_rate,
         "error_count": errors,
         "latency": {
@@ -143,6 +156,7 @@ def run_stress(url, concurrency=20, duration=30, timeout=5):
     }
 
     print(json.dumps({"result": result}), flush=True)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
