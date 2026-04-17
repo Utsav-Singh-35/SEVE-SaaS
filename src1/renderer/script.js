@@ -4255,6 +4255,95 @@ async function kayoViewHistoryResult(id) {
     document.getElementById('kayoResults').scrollIntoView({ behavior: 'smooth' });
 }
 
+// ── KAYO Backend Discovery ────────────────────────────────────────────────────
+
+async function kayoDiscoverBackend() {
+    const urlInput = document.getElementById('kayoBaseUrl');
+    const url = urlInput.value.trim();
+    if (!url) { alert('Enter a frontend URL first'); return; }
+
+    // Show discovery modal
+    const modal = document.getElementById('modeSwitchModal');
+    const icon = document.getElementById('modeSwitchIcon');
+    const title = document.getElementById('modeSwitchTitle');
+    const desc = document.getElementById('modeSwitchDesc');
+    const confirmBtn = document.getElementById('modeSwitchConfirmBtn');
+
+    icon.className = 'mode-modal-icon';
+    icon.innerHTML = '<i data-lucide="search"></i>';
+    icon.style.background = 'rgba(255,150,0,0.12)';
+    icon.style.borderColor = 'rgba(255,150,0,0.3)';
+    title.textContent = 'Discovering Backend...';
+    desc.textContent = 'Scanning JS bundles for hardcoded API URLs...';
+    confirmBtn.style.display = 'none';
+    document.querySelector('.mode-modal-cancel').textContent = 'Cancel';
+    modal.style.display = 'flex';
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+
+    // Subscribe to progress
+    let unsub = null;
+    if (window.electronAPI.onKayoDiscoveryProgress) {
+        unsub = window.electronAPI.onKayoDiscoveryProgress(d => {
+            if (d.step) desc.textContent = d.step.replace(/_/g, ' ') + (d.count !== undefined ? ` (${d.count})` : '') + (d.url ? `: ${d.url}` : '');
+            if (d.found === true) desc.textContent = `✅ Found backend: ${d.url}`;
+        });
+    }
+
+    try {
+        const result = await window.electronAPI.kayoDiscoverBackend({ url });
+        if (unsub) unsub();
+        modal.style.display = 'none';
+
+        if (!result.success || result.backends_found === 0) {
+            // No backend found — show info
+            icon.innerHTML = '<i data-lucide="info"></i>';
+            title.textContent = 'No Backend Found';
+            desc.textContent = `Could not auto-discover a backend API from ${url}. Enter the backend URL manually.`;
+            confirmBtn.style.display = 'none';
+            document.querySelector('.mode-modal-cancel').textContent = 'OK';
+            modal.style.display = 'flex';
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            return;
+        }
+
+        if (result.backends_found === 1) {
+            // Auto-fill the single backend
+            urlInput.value = result.backends[0].url;
+            // Show brief confirmation
+            icon.innerHTML = '<i data-lucide="check-circle"></i>';
+            icon.style.background = 'rgba(0,255,136,0.12)';
+            icon.style.borderColor = 'rgba(0,255,136,0.3)';
+            title.textContent = 'Backend Discovered!';
+            desc.textContent = `Found: ${result.backends[0].url}\n\nURL has been filled in. Ready to scan.`;
+            confirmBtn.style.display = 'inline-flex';
+            confirmBtn.textContent = 'Scan Now';
+            confirmBtn.className = 'mode-modal-confirm';
+            confirmBtn.onclick = () => { modal.style.display = 'none'; kayoStartScan(); };
+            document.querySelector('.mode-modal-cancel').textContent = 'Close';
+            modal.style.display = 'flex';
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        } else {
+            // Multiple backends — let user pick
+            icon.innerHTML = '<i data-lucide="list"></i>';
+            title.textContent = `${result.backends_found} Backends Found`;
+            desc.innerHTML = result.backends.map((b, i) =>
+                `<div style="margin:8px 0;padding:10px;background:rgba(255,255,255,0.05);border-radius:8px;cursor:pointer;border:1px solid rgba(255,255,255,0.1);"
+                      onclick="document.getElementById('kayoBaseUrl').value='${b.url}';document.getElementById('modeSwitchModal').style.display='none';">
+                    <div style="color:#fff;font-weight:600;">${b.url}</div>
+                    <div style="color:#888;font-size:0.8rem;">Status: ${b.status}</div>
+                </div>`
+            ).join('');
+            confirmBtn.style.display = 'none';
+            document.querySelector('.mode-modal-cancel').textContent = 'Cancel';
+            modal.style.display = 'flex';
+        }
+    } catch (err) {
+        if (unsub) unsub();
+        modal.style.display = 'none';
+        console.error('[KAYO Discovery]', err);
+    }
+}
+
 function kayoSetMode(mode) {
     document.getElementById('kayoMode1').style.display = mode === 1 ? 'block' : 'none';
     document.getElementById('kayoMode2').style.display = mode === 2 ? 'block' : 'none';

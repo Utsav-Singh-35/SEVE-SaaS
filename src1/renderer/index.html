@@ -764,6 +764,12 @@
                             <div class="control-group">
                                 <label><i data-lucide="link"></i> Base URL</label>
                                 <input type="text" id="kayoBaseUrl" class="malware-path-input" placeholder="https://your-app.com" />
+                                <small style="color:#888;margin-top:4px;display:block;">
+                                    Enter frontend or backend URL — 
+                                    <span style="color:#ff9600;cursor:pointer;" onclick="kayoDiscoverBackend()">
+                                        <i data-lucide="search" style="width:12px;height:12px;"></i> Auto-discover backend
+                                    </span>
+                                </small>
                             </div>
                             <div class="control-group">
                                 <label><i data-lucide="file-json"></i> OpenAPI / Swagger Spec (optional)</label>

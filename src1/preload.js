@@ -116,6 +116,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return () => ipcRenderer.removeListener('wipe-progress', listener);
   },
   kayoScan: (payload) => ipcRenderer.invoke('kayo-scan', payload),
+  kayoDiscoverBackend: (payload) => ipcRenderer.invoke('kayo-discover-backend', payload),
+  onKayoDiscoveryProgress: (cb) => { const l = (_e, d) => cb(d); ipcRenderer.on('kayo-discovery-progress', l); return () => ipcRenderer.removeListener('kayo-discovery-progress', l); },
   kayoStressStart: (p) => ipcRenderer.invoke('kayo-stress-start', p),
   kayoStressStop: () => ipcRenderer.invoke('kayo-stress-stop'),
   onKayoStressProgress: (cb) => { const l = (_e, d) => cb(d); ipcRenderer.on('kayo-stress-progress', l); return () => ipcRenderer.removeListener('kayo-stress-progress', l); },

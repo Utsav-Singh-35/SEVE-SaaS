@@ -1492,6 +1492,37 @@ ipcMain.handle('wipe-drive', async (event, { driveId, level, pattern }) => {
   });
 });
 
+// ─── KAYO Backend Discovery ───────────────────────────────────────────────────
+ipcMain.handle('kayo-discover-backend', async (_evt, { url }) => {
+  return new Promise((resolve) => {
+    try {
+      const pythonExe = process.env.PYTHON || 'python';
+      const scriptPath = path.join(__dirname, '..', 'kayo_backend_discovery.py');
+      const proc = spawn(pythonExe, [scriptPath, '--url', url]);
+      let resultJson = null;
+      let errorOutput = '';
+
+      proc.stdout.on('data', d => {
+        d.toString().split('\n').forEach(line => {
+          if (!line.trim()) return;
+          try {
+            const msg = JSON.parse(line);
+            if (msg.result) resultJson = msg.result;
+            else mainWindow.webContents.send('kayo-discovery-progress', msg);
+          } catch (_) {}
+        });
+      });
+      proc.stderr.on('data', d => { errorOutput += d.toString(); });
+      proc.on('close', () => {
+        if (resultJson) resolve(resultJson);
+        else resolve({ success: false, error: errorOutput || 'Discovery failed' });
+      });
+    } catch (err) {
+      resolve({ success: false, error: err.message });
+    }
+  });
+});
+
 // ─── KAYO Stress Test ─────────────────────────────────────────────────────────
 let kayoStressProc = null;
 
