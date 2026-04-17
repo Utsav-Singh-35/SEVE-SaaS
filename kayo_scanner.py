@@ -497,7 +497,152 @@ def check_http_methods(base_url, timeout=6):
     return findings
 
 
-# ── Module 8: Content-Type Sniffing ───────────────────────────────────────────
+def check_broken_auth(traffic_results, base_url, timeout=6):
+    """
+    Test auth-required endpoints with and without tokens.
+    Also checks for JWT weaknesses and X-Powered-By disclosure.
+    """
+    findings = []
+    session_no_auth = requests.Session()
+    session_no_auth.headers.update({"User-Agent": "KAYO-Security-Scanner/1.0"})
+
+    for r in traffic_results:
+        path = r.get("path", "")
+        status = r.get("status_code")
+        headers = {k.lower(): v for k, v in r.get("response_headers", {}).items()}
+
+        # X-Powered-By disclosure (broader than Server header)
+        powered_by = headers.get("x-powered-by", "")
+        if powered_by:
+            findings.append({
+                "severity": "low", "endpoint": path or "/",
+                "type": "Technology Disclosure",
+                "description": f"X-Powered-By header reveals: '{powered_by}'",
+                "fix": "Remove X-Powered-By header. In Express: app.disable('x-powered-by'). In PHP: expose_php = Off.",
+            })
+
+        # X-AspNet-Version disclosure
+        aspnet = headers.get("x-aspnet-version", "") or headers.get("x-aspnetmvc-version", "")
+        if aspnet:
+            findings.append({
+                "severity": "low", "endpoint": path or "/",
+                "type": "Technology Disclosure",
+                "description": f"ASP.NET version exposed: '{aspnet}'",
+                "fix": "Remove X-AspNet-Version header in web.config: <httpRuntime enableVersionHeader='false'/>",
+            })
+
+    # Test auth bypass on endpoints that returned 401/403 during scan
+    auth_endpoints = [
+        r for r in traffic_results
+        if r.get("status_code") in [401, 403] and r.get("method") == "GET"
+    ]
+
+    bypass_headers = [
+        {"X-Original-URL": "/"},
+        {"X-Rewrite-URL": "/"},
+        {"X-Forwarded-For": "127.0.0.1"},
+        {"X-Custom-IP-Authorization": "127.0.0.1"},
+        {"X-Forwarded-Host": "localhost"},
+    ]
+
+    for ep in auth_endpoints[:5]:  # cap at 5 to avoid slowness
+        url = ep["url"]
+        for bypass in bypass_headers:
+            try:
+                r = session_no_auth.get(url, headers=bypass, timeout=timeout, verify=False)
+                if r.status_code == 200:
+                    header_name = list(bypass.keys())[0]
+                    findings.append({
+                        "severity": "critical", "endpoint": ep.get("path", url),
+                        "type": "Auth Bypass via Header Injection",
+                        "description": f"Endpoint returned 200 when '{header_name}: {list(bypass.values())[0]}' header was added. Authentication bypassed.",
+                        "fix": f"Remove trust in '{header_name}' header for access control. Never use client-supplied headers for authorization decisions.",
+                    })
+                    break
+            except Exception:
+                pass
+
+    # Deduplicate
+    seen = set()
+    unique = []
+    for f in findings:
+        key = (f["endpoint"], f["type"])
+        if key not in seen:
+            seen.add(key)
+            unique.append(f)
+    return unique
+
+
+def check_error_leakage_fuzz(base_url, endpoints, timeout=6):
+    """
+    Send malformed inputs to endpoints to trigger error messages.
+    Checks for stack traces, SQL errors, framework details in error responses.
+    """
+    findings = []
+    session = requests.Session()
+    session.headers.update({"User-Agent": "KAYO-Security-Scanner/1.0"})
+
+    fuzz_payloads = [
+        "' OR 1=1--",
+        "<script>x</script>",
+        "{{7*7}}",
+        "../../../../etc/passwd",
+        "%00",
+        "undefined",
+        "null",
+        "NaN",
+    ]
+
+    error_signatures = [
+        (r"traceback \(most recent call last\)", "Python stack trace"),
+        (r"at [A-Za-z]+\.[A-Za-z]+\(.*\.java:\d+\)", "Java stack trace"),
+        (r"System\.Exception|NullReferenceException", ".NET exception"),
+        (r"mysql_fetch|You have an error in your SQL syntax", "MySQL error"),
+        (r"ORA-\d{5}", "Oracle DB error"),
+        (r"pg_query\(\)|PostgreSQL.*ERROR", "PostgreSQL error"),
+        (r"MongoError|MongoServerError", "MongoDB error"),
+        (r"SQLSTATE\[", "PDO SQL error"),
+        (r"Warning: .* on line \d+", "PHP warning"),
+        (r"Fatal error: .* in .* on line", "PHP fatal error"),
+        (r"express.*Error|Cannot (GET|POST|PUT|DELETE)", "Express.js error"),
+        (r"django\.core\.exceptions|django\.db", "Django error"),
+    ]
+
+    # Only fuzz endpoints that accept parameters (GET with query or POST)
+    fuzz_targets = [ep for ep in endpoints if ep.get("method") in ["GET", "POST"]][:5]
+
+    for ep in fuzz_targets:
+        for payload in fuzz_payloads[:3]:  # 3 payloads per endpoint
+            try:
+                url = ep["url"]
+                if ep["method"] == "GET":
+                    url = url + ("&" if "?" in url else "?") + f"q={requests.utils.quote(payload)}"
+                    r = session.get(url, timeout=timeout, verify=False)
+                else:
+                    r = session.post(url, json={"input": payload}, timeout=timeout, verify=False)
+
+                body = r.text[:3000]
+                for pattern, error_type in error_signatures:
+                    if re.search(pattern, body, re.IGNORECASE):
+                        findings.append({
+                            "severity": "high", "endpoint": ep.get("path", "/"),
+                            "type": "Error Information Leakage (Fuzz)",
+                            "description": f"Fuzzing with '{payload[:30]}' triggered {error_type} in response.",
+                            "fix": "Implement global error handler. Return generic 500 responses. Never expose internal errors to clients.",
+                        })
+                        break
+            except Exception:
+                pass
+
+    # Deduplicate
+    seen = set()
+    unique = []
+    for f in findings:
+        key = (f["endpoint"], f["type"])
+        if key not in seen:
+            seen.add(key)
+            unique.append(f)
+    return unique
 
 def check_content_type_sniffing(traffic_results):
     findings = []
@@ -688,6 +833,12 @@ def main():
 
     print(json.dumps({"step": 3, "message": "Checking content-type sniffing..."}), flush=True)
     all_findings += check_content_type_sniffing(traffic)
+
+    print(json.dumps({"step": 3, "message": "Testing auth bypass vectors..."}), flush=True)
+    all_findings += check_broken_auth(traffic, base_url, timeout=args.timeout)
+
+    print(json.dumps({"step": 3, "message": "Fuzzing for error leakage..."}), flush=True)
+    all_findings += check_error_leakage_fuzz(base_url, endpoints, timeout=args.timeout)
 
     # Step 4: Result
     reachable = [r for r in traffic if r.get("status_code") is not None]

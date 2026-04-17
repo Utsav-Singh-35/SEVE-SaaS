@@ -3984,7 +3984,168 @@ function modeModalCancel() {
 }
 
 // ============================================================
-// KAYO Stress Test
+// KAYO Observability (merged Stress Test + Uptime Monitor)
+// ============================================================
+
+let obsMonitorRunning = false;
+let obsStressRunning = false;
+let obsMonitorUnsubs = [];
+let obsStressUnsubs = [];
+
+function obsGetUrl() {
+    return document.getElementById('obsUrl')?.value.trim() || '';
+}
+
+async function obsMonitorStart() {
+    if (obsMonitorRunning) return;
+    const url = obsGetUrl();
+    if (!url) { alert('Enter a target URL'); return; }
+
+    obsMonitorRunning = true;
+    document.getElementById('obsMonitorBtn').disabled = true;
+    document.getElementById('obsMonitorStopBtn').style.display = 'inline-flex';
+    document.getElementById('obsMonitorFeed').style.display = 'block';
+    document.getElementById('obsMonitorEvents').innerHTML = '';
+
+    const statusDot = document.querySelector('#obsMonitorStatus .status-indicator');
+    const statusText = document.querySelector('#obsMonitorStatus .status-indicator span');
+    if (statusDot) statusDot.className = 'status-indicator online';
+    if (statusText) statusText.textContent = 'Establishing baseline...';
+
+    const interval = parseInt(document.getElementById('obsInterval').value) || 30;
+
+    obsMonitorUnsubs.push(window.electronAPI.onKayoMonitorStatus(d => {
+        if (statusText) {
+            if (d.status === 'monitoring') statusText.textContent = `Monitoring — baseline ${d.baseline_latency_ms}ms`;
+            else if (d.status === 'establishing_baseline') statusText.textContent = 'Establishing baseline...';
+        }
+    }));
+    obsMonitorUnsubs.push(window.electronAPI.onKayoMonitorEvent(event => {
+        obsAddMonitorEvent(event);
+    }));
+    obsMonitorUnsubs.push(window.electronAPI.onKayoMonitorStopped(() => {
+        obsMonitorRunning = false;
+        document.getElementById('obsMonitorBtn').disabled = false;
+        document.getElementById('obsMonitorStopBtn').style.display = 'none';
+        if (statusDot) statusDot.className = 'status-indicator offline';
+        if (statusText) statusText.textContent = 'Monitor Stopped';
+        obsMonitorUnsubs.forEach(u => u()); obsMonitorUnsubs = [];
+    }));
+
+    await window.electronAPI.kayoMonitorStart({ url, interval });
+}
+
+async function obsMonitorStop() {
+    await window.electronAPI.kayoMonitorStop();
+}
+
+function obsAddMonitorEvent(event) {
+    const feed = document.getElementById('obsMonitorEvents');
+    if (!feed) return;
+    const healthColor = event.health === 'healthy' ? '#00ff88' : event.health === 'degraded' ? '#ffdc00' : '#ff4444';
+    const healthIcon = event.health === 'healthy' ? '✅' : event.health === 'degraded' ? '⚠️' : '🔴';
+    const div = document.createElement('div');
+    div.style.cssText = `padding:12px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-left:3px solid ${healthColor};border-radius:8px;display:flex;align-items:center;gap:16px;`;
+    div.innerHTML = `
+        <span>${healthIcon}</span>
+        <span style="color:#888;font-size:0.8rem;flex-shrink:0;">${event.time}</span>
+        <span style="color:${healthColor};font-weight:600;flex-shrink:0;">${event.status || 'ERR'}</span>
+        <span style="color:#aaa;font-size:0.85rem;">${event.latency_ms}ms</span>
+        ${event.alert ? `<span style="color:${healthColor};font-size:0.85rem;flex:1;">${event.alert.message}</span>` : '<span style="color:#555;font-size:0.85rem;flex:1;">OK</span>'}
+    `;
+    feed.insertBefore(div, feed.firstChild);
+    while (feed.children.length > 50) feed.removeChild(feed.lastChild);
+}
+
+async function obsStressStart() {
+    if (obsStressRunning) return;
+    const url = obsGetUrl();
+    if (!url) { alert('Enter a target URL'); return; }
+
+    obsStressRunning = true;
+    document.getElementById('obsStressBtn').disabled = true;
+    document.getElementById('obsStressStopBtn').style.display = 'inline-flex';
+    document.getElementById('obsStressProgress').style.display = 'block';
+    document.getElementById('obsStressResult').style.display = 'none';
+
+    const concurrency = parseInt(document.getElementById('obsConcurrency').value) || 20;
+    const duration = parseInt(document.getElementById('obsDuration').value) || 30;
+
+    obsStressUnsubs.push(window.electronAPI.onKayoStressProgress(d => {
+        document.getElementById('obsRps').textContent = d.rps;
+        document.getElementById('obsTotal').textContent = d.total_requests;
+        document.getElementById('obsErrorRate').textContent = d.error_rate_pct + '%';
+        document.getElementById('obsLatency').textContent = d.avg_latency_ms + 'ms';
+    }));
+    obsStressUnsubs.push(window.electronAPI.onKayoStressResult(result => {
+        obsRenderStressResult(result);
+    }));
+    obsStressUnsubs.push(window.electronAPI.onKayoStressDone(() => {
+        obsStressRunning = false;
+        document.getElementById('obsStressBtn').disabled = false;
+        document.getElementById('obsStressStopBtn').style.display = 'none';
+        obsStressUnsubs.forEach(u => u()); obsStressUnsubs = [];
+    }));
+
+    await window.electronAPI.kayoStressStart({ url, concurrency, duration });
+}
+
+async function obsStressStop() {
+    await window.electronAPI.kayoStressStop();
+}
+
+function obsRenderStressResult(r) {
+    const verdictColor = r.verdict === 'RESILIENT' ? '#00ff88' : r.verdict === 'DEGRADED' ? '#ffdc00' : '#ff4444';
+    const el = document.getElementById('obsStressResult');
+    el.style.display = 'block';
+    el.innerHTML = `
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:20px;">
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap;">
+                <span style="font-size:1.4rem;font-weight:800;color:${verdictColor};">${r.verdict}</span>
+                <span style="color:#888;font-size:0.85rem;">${r.total_requests} requests · ${r.actual_duration_s || r.duration_s}s · ${r.concurrency} concurrent</span>
+                ${r.actual_duration_s && r.actual_duration_s > r.duration_s + 5 ? `<span style="color:#ff9600;font-size:0.8rem;">⚠️ ${r.actual_duration_s - r.duration_s}s over — server slow</span>` : ''}
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;">
+                <div><div style="color:#888;font-size:0.7rem;text-transform:uppercase;">Avg RPS</div><div style="color:#fff;font-size:1.2rem;font-weight:700;">${r.rps_avg}</div></div>
+                <div><div style="color:#888;font-size:0.7rem;text-transform:uppercase;">Success Rate</div><div style="color:${r.success_rate_pct >= 99 ? '#00ff88' : '#ff4444'};font-size:1.2rem;font-weight:700;">${r.success_rate_pct}%</div></div>
+                <div><div style="color:#888;font-size:0.7rem;text-transform:uppercase;">Avg Latency</div><div style="color:#fff;font-size:1.2rem;font-weight:700;">${r.latency.avg_ms}ms</div></div>
+                <div><div style="color:#888;font-size:0.7rem;text-transform:uppercase;">P95</div><div style="color:#fff;font-size:1.2rem;font-weight:700;">${r.latency.p95_ms}ms</div></div>
+                <div><div style="color:#888;font-size:0.7rem;text-transform:uppercase;">P99</div><div style="color:#fff;font-size:1.2rem;font-weight:700;">${r.latency.p99_ms}ms</div></div>
+                <div><div style="color:#888;font-size:0.7rem;text-transform:uppercase;">Errors</div><div style="color:${r.error_count > 0 ? '#ff4444' : '#00ff88'};font-size:1.2rem;font-weight:700;">${r.error_count}</div></div>
+            </div>
+            ${r.breaking_point ? `<div style="margin-top:12px;padding:10px;background:rgba(255,68,68,0.08);border:1px solid rgba(255,68,68,0.3);border-radius:8px;color:#ff8888;font-size:0.9rem;">
+                ⚠️ Breaking point at ${r.breaking_point.at_second}s — error rate hit ${r.breaking_point.error_rate_pct}%
+            </div>` : ''}
+        </div>`;
+}
+
+function obsClear() {
+    if (obsMonitorRunning) obsMonitorStop();
+    if (obsStressRunning) obsStressStop();
+    obsMonitorRunning = false; obsStressRunning = false;
+    obsMonitorUnsubs.forEach(u => u()); obsMonitorUnsubs = [];
+    obsStressUnsubs.forEach(u => u()); obsStressUnsubs = [];
+    document.getElementById('obsMonitorBtn').disabled = false;
+    document.getElementById('obsMonitorStopBtn').style.display = 'none';
+    document.getElementById('obsStressBtn').disabled = false;
+    document.getElementById('obsStressStopBtn').style.display = 'none';
+    document.getElementById('obsStressProgress').style.display = 'none';
+    document.getElementById('obsStressResult').style.display = 'none';
+    document.getElementById('obsMonitorFeed').style.display = 'none';
+    document.getElementById('obsMonitorEvents').innerHTML = '';
+    ['obsRps','obsTotal','obsErrorRate','obsLatency'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = id.includes('Rate') ? '0%' : id.includes('Latency') ? '0ms' : '0';
+    });
+    const statusDot = document.querySelector('#obsMonitorStatus .status-indicator');
+    const statusText = document.querySelector('#obsMonitorStatus .status-indicator span');
+    if (statusDot) statusDot.className = 'status-indicator offline';
+    if (statusText) statusText.textContent = 'Monitor Inactive';
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+// ============================================================
+// KAYO Stress Test (legacy — kept for backward compat)
 // ============================================================
 
 let stressRunning = false;
@@ -4472,19 +4633,32 @@ async function kayoStartDeploy() {
 let kayoLastEndpoints = [];
 
 function kayoPopulateEndpointDropdowns(endpoints) {
-    ['stressEndpointSelect', 'monitorEndpointSelect'].forEach(id => {
-        const sel = document.getElementById(id);
-        if (!sel) return;
-        sel.innerHTML = '<option value="">— Select endpoint —</option>';
+    // Unified observability dropdown
+    const sel = document.getElementById('obsEndpointSelect');
+    if (sel) {
+        sel.innerHTML = '<option value="">— Select from scanned endpoints —</option>';
         endpoints.forEach(ep => {
             const opt = document.createElement('option');
             opt.value = ep.url;
-            // Flag slow endpoints as likely failure points
             const slow = ep.latency_ms > 500 ? ` ⚠️ ${ep.latency_ms}ms` : '';
-            opt.textContent = `${ep.method} ${ep.url.replace(/^https?:\/\/[^/]+/, '')}${slow}`;
+            opt.textContent = `${ep.method} ${ep.url.replace(/^https?:\/\/[^/]+/, '') || '/'}${slow}`;
             sel.appendChild(opt);
         });
         sel.style.display = 'block';
+    }
+    // Keep legacy dropdowns working if they exist
+    ['stressEndpointSelect', 'monitorEndpointSelect'].forEach(id => {
+        const s = document.getElementById(id);
+        if (!s) return;
+        s.innerHTML = '<option value="">— Select endpoint —</option>';
+        endpoints.forEach(ep => {
+            const opt = document.createElement('option');
+            opt.value = ep.url;
+            const slow = ep.latency_ms > 500 ? ` ⚠️ ${ep.latency_ms}ms` : '';
+            opt.textContent = `${ep.method} ${ep.url.replace(/^https?:\/\/[^/]+/, '') || '/'}${slow}`;
+            s.appendChild(opt);
+        });
+        s.style.display = 'block';
     });
 }
 
@@ -4508,7 +4682,10 @@ function kayoRenderResults(result) {
         });
     }
 
-    // Pre-fill stress test and monitor with scanned URL
+    // Pre-fill observability panel with scanned URL
+    const obsUrlEl = document.getElementById('obsUrl');
+    if (obsUrlEl && !obsUrlEl.value) obsUrlEl.value = result.base_url || '';
+    // Legacy fields
     const stressUrlEl = document.getElementById('stressUrl');
     const monitorUrlEl = document.getElementById('monitorUrl');
     if (stressUrlEl && !stressUrlEl.value) stressUrlEl.value = result.base_url || '';
@@ -4576,5 +4753,29 @@ function kayoRenderResults(result) {
 
 function kayoShowFix(encodedFinding) {
     const f = JSON.parse(decodeURIComponent(encodedFinding));
-    alert(`AI Recommendation for: ${f.type}\n\n${f.fix || 'No fix available yet.'}`);
+    // Show inline fix panel below the row instead of alert
+    const existingPanel = document.getElementById('kayoFixPanel');
+    if (existingPanel) existingPanel.remove();
+
+    const panel = document.createElement('tr');
+    panel.id = 'kayoFixPanel';
+    panel.innerHTML = `
+        <td colspan="5" style="padding:16px 20px;background:rgba(0,255,136,0.05);border-left:3px solid #00ff88;">
+            <div style="display:flex;align-items:flex-start;gap:16px;">
+                <i data-lucide="lightbulb" style="width:20px;height:20px;color:#00ff88;flex-shrink:0;margin-top:2px;"></i>
+                <div style="flex:1;">
+                    <div style="color:#00ff88;font-weight:700;margin-bottom:6px;">${f.type} — Fix</div>
+                    <div style="color:#ccc;font-size:0.9rem;line-height:1.6;">${f.fix || 'No fix available.'}</div>
+                </div>
+                <button onclick="document.getElementById('kayoFixPanel').remove()" style="background:none;border:none;color:#888;cursor:pointer;font-size:1.2rem;padding:0;">✕</button>
+            </div>
+        </td>`;
+
+    // Insert after the clicked row
+    const tbody = document.getElementById('kayoFindingsBody');
+    if (tbody) {
+        tbody.appendChild(panel);
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    if (typeof lucide !== 'undefined') lucide.createIcons();
 }
