@@ -3670,3 +3670,169 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }, 2000);
 });
+
+// ============================================================
+// KAYO — Kernel Aware Yielding Orchestrator
+// ============================================================
+
+function kayoSetMode(mode) {
+    document.getElementById('kayoMode1').style.display = mode === 1 ? 'block' : 'none';
+    document.getElementById('kayoMode2').style.display = mode === 2 ? 'block' : 'none';
+    document.getElementById('kayoMode1Btn').classList.toggle('active', mode === 1);
+    document.getElementById('kayoMode2Btn').classList.toggle('active', mode === 2);
+}
+
+function kayoSetStep(stepNum, state) {
+    // state: 'active' | 'done' | 'idle'
+    for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById(`kayoStep${i}`);
+        if (!el) continue;
+        el.classList.remove('active', 'done');
+        const statusIcon = el.querySelector('.kayo-step-status i');
+        if (i < stepNum) {
+            el.classList.add('done');
+            if (statusIcon) { statusIcon.setAttribute('data-lucide', 'check-circle'); }
+        } else if (i === stepNum) {
+            el.classList.add('active');
+            if (statusIcon) { statusIcon.setAttribute('data-lucide', 'loader'); }
+        } else {
+            if (statusIcon) { statusIcon.setAttribute('data-lucide', 'clock'); }
+        }
+    }
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+async function kayoStartScan() {
+    const baseUrl = document.getElementById('kayoBaseUrl').value.trim();
+    if (!baseUrl) {
+        alert('Please enter a base URL to scan.');
+        return;
+    }
+
+    const specUrl = document.getElementById('kayoSpecUrl').value.trim();
+    const specFile = document.getElementById('kayoSpecFile').files[0];
+
+    // Show pipeline
+    document.getElementById('kayoPipeline').style.display = 'flex';
+    document.getElementById('kayoResults').style.display = 'none';
+    document.getElementById('kayoStartScanBtn').disabled = true;
+
+    try {
+        // Step 1: Traffic Simulation
+        kayoSetStep(1, 'active');
+        const scanResult = await window.electronAPI.kayoScan({
+            baseUrl,
+            specUrl: specUrl || null,
+            mode: 1
+        });
+
+        // Step 2: Log Generation
+        kayoSetStep(2, 'active');
+        await new Promise(r => setTimeout(r, 500));
+
+        // Step 3: Threat Detection
+        kayoSetStep(3, 'active');
+        await new Promise(r => setTimeout(r, 500));
+
+        // Step 4: AI Analysis
+        kayoSetStep(4, 'active');
+        await new Promise(r => setTimeout(r, 500));
+
+        // All done
+        kayoSetStep(5, 'done'); // marks all as done
+        kayoRenderResults(scanResult);
+
+    } catch (err) {
+        console.error('[KAYO] Scan failed:', err);
+        document.getElementById('kayoPipeline').style.display = 'none';
+        alert('KAYO scan failed: ' + err.message);
+    } finally {
+        document.getElementById('kayoStartScanBtn').disabled = false;
+    }
+}
+
+async function kayoStartDeploy() {
+    const githubUrl = document.getElementById('kayoGithubUrl').value.trim();
+    const zipFile = document.getElementById('kayoZipFile').files[0];
+
+    if (!githubUrl && !zipFile) {
+        alert('Please provide a GitHub URL or upload a ZIP file.');
+        return;
+    }
+
+    document.getElementById('kayoPipeline').style.display = 'flex';
+    document.getElementById('kayoResults').style.display = 'none';
+    kayoSetStep(1, 'active');
+
+    try {
+        const deployResult = await window.electronAPI.kayoDeploy({
+            githubUrl: githubUrl || null,
+            mode: 2
+        });
+        kayoSetStep(5, 'done');
+        kayoRenderResults(deployResult);
+    } catch (err) {
+        console.error('[KAYO] Deploy failed:', err);
+        alert('KAYO deploy failed: ' + err.message);
+    }
+}
+
+function kayoRenderResults(result) {
+    if (!result || !result.findings) return;
+
+    const findings = result.findings || [];
+    const critical = findings.filter(f => f.severity === 'critical').length;
+    const high = findings.filter(f => f.severity === 'high').length;
+    const medium = findings.filter(f => f.severity === 'medium').length;
+    const low = findings.filter(f => f.severity === 'low').length;
+
+    document.getElementById('kayoCriticalCount').textContent = critical;
+    document.getElementById('kayoHighCount').textContent = high;
+    document.getElementById('kayoMediumCount').textContent = medium;
+    document.getElementById('kayoLowCount').textContent = low;
+    document.getElementById('kayoEndpointsCount').textContent = result.endpointsScanned || 0;
+
+    const severityColors = {
+        critical: '#ff4444',
+        high: '#ff9600',
+        medium: '#ffdc00',
+        low: '#00ff88',
+        info: '#64b4ff'
+    };
+
+    const tbody = document.getElementById('kayoFindingsBody');
+    tbody.innerHTML = findings.length === 0
+        ? `<tr><td colspan="5" style="text-align:center;padding:40px;color:#888;">No threats detected</td></tr>`
+        : findings.map(f => `
+            <tr>
+                <td>
+                    <span style="
+                        background: ${severityColors[f.severity] || '#888'}22;
+                        color: ${severityColors[f.severity] || '#888'};
+                        border: 1px solid ${severityColors[f.severity] || '#888'}44;
+                        padding: 4px 12px;
+                        border-radius: 6px;
+                        font-size: 0.8rem;
+                        font-weight: 700;
+                        text-transform: uppercase;
+                    ">${f.severity}</span>
+                </td>
+                <td style="font-family:monospace;font-size:0.85rem;color:#aaa;">${f.endpoint || '—'}</td>
+                <td style="color:#fff;font-weight:600;">${f.type || '—'}</td>
+                <td style="color:#aaa;font-size:0.9rem;">${f.description || '—'}</td>
+                <td>
+                    <button class="forensic-table-btn btn-view" onclick="kayoShowFix('${encodeURIComponent(JSON.stringify(f))}')">
+                        <i data-lucide="lightbulb"></i> Fix
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+
+    document.getElementById('kayoResults').style.display = 'block';
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function kayoShowFix(encodedFinding) {
+    const f = JSON.parse(decodeURIComponent(encodedFinding));
+    alert(`AI Recommendation for: ${f.type}\n\n${f.fix || 'No fix available yet.'}`);
+}

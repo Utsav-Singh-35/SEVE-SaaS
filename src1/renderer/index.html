@@ -577,14 +577,174 @@
             <section id="kayo" class="content-section">
                 <div class="section-header">
                     <h1>KAYO <span class="highlight">Engine</span></h1>
-                    <p>Superpowered operations — coming soon</p>
+                    <p>Kernel Aware Yielding Orchestrator — AI-powered web application security scanner</p>
                 </div>
-                <div class="kayo-placeholder">
-                    <div class="kayo-icon">
-                        <i data-lucide="zap"></i>
+
+                <!-- Mode Selector -->
+                <div class="kayo-mode-selector">
+                    <button class="kayo-mode-btn active" id="kayoMode1Btn" onclick="kayoSetMode(1)">
+                        <i data-lucide="globe"></i>
+                        <div>
+                            <strong>Mode 1 — Observe</strong>
+                            <span>Scan existing website via URL or OpenAPI spec</span>
+                        </div>
+                    </button>
+                    <button class="kayo-mode-btn" id="kayoMode2Btn" onclick="kayoSetMode(2)">
+                        <i data-lucide="rocket"></i>
+                        <div>
+                            <strong>Mode 2 — Deploy + Observe</strong>
+                            <span>Upload repo, auto-deploy to cloud, then monitor</span>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Mode 1: Observe -->
+                <div id="kayoMode1" class="kayo-mode-panel">
+                    <div class="malware-config-card">
+                        <div class="malware-config-header">
+                            <i data-lucide="globe"></i>
+                            <h3>Target Configuration</h3>
+                        </div>
+                        <div class="malware-controls">
+                            <div class="control-group">
+                                <label><i data-lucide="link"></i> Base URL</label>
+                                <input type="text" id="kayoBaseUrl" class="malware-path-input" placeholder="https://your-app.com" />
+                            </div>
+                            <div class="control-group">
+                                <label><i data-lucide="file-json"></i> OpenAPI / Swagger Spec (optional)</label>
+                                <div class="kayo-spec-input">
+                                    <input type="text" id="kayoSpecUrl" class="malware-path-input" placeholder="https://your-app.com/openapi.json or paste URL" />
+                                    <span class="kayo-or">or</span>
+                                    <label class="kayo-upload-btn">
+                                        <i data-lucide="upload"></i> Upload JSON
+                                        <input type="file" id="kayoSpecFile" accept=".json,.yaml,.yml" style="display:none;">
+                                    </label>
+                                </div>
+                                <small style="color:#888;margin-top:6px;display:block;">Supports openapi.json, swagger.json, swagger.yaml</small>
+                            </div>
+                            <div class="malware-action-buttons">
+                                <button class="btn btn-primary" id="kayoStartScanBtn" onclick="kayoStartScan()">
+                                    <i data-lucide="zap"></i> Start KAYO Scan
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                    <h2>KAYO is being forged</h2>
-                    <p>This module will contain next-level capabilities beyond standard security tooling.</p>
+                </div>
+
+                <!-- Mode 2: Deploy + Observe -->
+                <div id="kayoMode2" class="kayo-mode-panel" style="display:none;">
+                    <div class="malware-config-card">
+                        <div class="malware-config-header">
+                            <i data-lucide="rocket"></i>
+                            <h3>Deployment Source</h3>
+                        </div>
+                        <div class="malware-controls">
+                            <div class="control-group">
+                                <label><i data-lucide="github"></i> GitHub Repository URL</label>
+                                <input type="text" id="kayoGithubUrl" class="malware-path-input" placeholder="https://github.com/user/repo" />
+                            </div>
+                            <div class="kayo-or-divider"><span>OR</span></div>
+                            <div class="control-group">
+                                <label><i data-lucide="archive"></i> Upload ZIP</label>
+                                <label class="kayo-upload-btn kayo-upload-large">
+                                    <i data-lucide="upload-cloud"></i>
+                                    <span>Drop ZIP here or click to upload</span>
+                                    <input type="file" id="kayoZipFile" accept=".zip" style="display:none;">
+                                </label>
+                            </div>
+                            <div class="malware-action-buttons">
+                                <button class="btn btn-primary" onclick="kayoStartDeploy()">
+                                    <i data-lucide="rocket"></i> Deploy + Scan
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pipeline Status (shared) -->
+                <div id="kayoPipeline" class="kayo-pipeline" style="display:none;">
+                    <div class="kayo-pipeline-step" id="kayoStep1">
+                        <div class="kayo-step-icon"><i data-lucide="radio"></i></div>
+                        <div class="kayo-step-content">
+                            <strong>Traffic Simulation</strong>
+                            <span>Hitting endpoints, logging responses...</span>
+                        </div>
+                        <div class="kayo-step-status"><i data-lucide="loader"></i></div>
+                    </div>
+                    <div class="kayo-pipeline-step" id="kayoStep2">
+                        <div class="kayo-step-icon"><i data-lucide="file-text"></i></div>
+                        <div class="kayo-step-content">
+                            <strong>Log Generation</strong>
+                            <span>Response codes, latency, payload anomalies...</span>
+                        </div>
+                        <div class="kayo-step-status"><i data-lucide="clock"></i></div>
+                    </div>
+                    <div class="kayo-pipeline-step" id="kayoStep3">
+                        <div class="kayo-step-icon"><i data-lucide="shield-alert"></i></div>
+                        <div class="kayo-step-content">
+                            <strong>Threat Detection</strong>
+                            <span>Injection patterns, broken auth, unusual responses...</span>
+                        </div>
+                        <div class="kayo-step-status"><i data-lucide="clock"></i></div>
+                    </div>
+                    <div class="kayo-pipeline-step" id="kayoStep4">
+                        <div class="kayo-step-icon"><i data-lucide="brain"></i></div>
+                        <div class="kayo-step-content">
+                            <strong>AI Analysis</strong>
+                            <span>Explaining risks and generating fix recommendations...</span>
+                        </div>
+                        <div class="kayo-step-status"><i data-lucide="clock"></i></div>
+                    </div>
+                </div>
+
+                <!-- Results Dashboard -->
+                <div id="kayoResults" style="display:none; margin-top:32px;">
+                    <!-- Summary Stats -->
+                    <div class="kayo-stats-row">
+                        <div class="kayo-stat critical">
+                            <div class="kayo-stat-value" id="kayoCriticalCount">0</div>
+                            <div class="kayo-stat-label">Critical</div>
+                        </div>
+                        <div class="kayo-stat high">
+                            <div class="kayo-stat-value" id="kayoHighCount">0</div>
+                            <div class="kayo-stat-label">High</div>
+                        </div>
+                        <div class="kayo-stat medium">
+                            <div class="kayo-stat-value" id="kayoMediumCount">0</div>
+                            <div class="kayo-stat-label">Medium</div>
+                        </div>
+                        <div class="kayo-stat low">
+                            <div class="kayo-stat-value" id="kayoLowCount">0</div>
+                            <div class="kayo-stat-label">Low</div>
+                        </div>
+                        <div class="kayo-stat info">
+                            <div class="kayo-stat-value" id="kayoEndpointsCount">0</div>
+                            <div class="kayo-stat-label">Endpoints Scanned</div>
+                        </div>
+                    </div>
+
+                    <!-- Findings Table -->
+                    <div class="forensic-table-wrapper" style="margin-top:24px;">
+                        <div style="padding:20px 24px; border-bottom:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:space-between;">
+                            <h3 style="margin:0; color:#fff; display:flex; align-items:center; gap:12px;">
+                                <i data-lucide="shield-alert" style="color:#ff4444;"></i>
+                                Security Findings
+                            </h3>
+                        </div>
+                        <table class="forensic-deleted-table">
+                            <thead>
+                                <tr>
+                                    <th>SEVERITY</th>
+                                    <th>ENDPOINT</th>
+                                    <th>THREAT TYPE</th>
+                                    <th>DESCRIPTION</th>
+                                    <th>AI FIX</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kayoFindingsBody">
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
 

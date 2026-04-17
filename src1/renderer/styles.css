@@ -1342,6 +1342,292 @@ body {
     50% { box-shadow: 0 0 40px rgba(255, 150, 0, 0.4); }
 }
 
+/* KAYO Mode Selector */
+.kayo-mode-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.kayo-mode-btn {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 24px;
+    background: rgba(255,255,255,0.03);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    color: #888;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+}
+
+.kayo-mode-btn i {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    color: #666;
+}
+
+.kayo-mode-btn > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.kayo-mode-btn strong {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    display: block;
+}
+
+.kayo-mode-btn span {
+    color: #888;
+    font-size: 0.85rem;
+}
+
+.kayo-mode-btn:hover {
+    border-color: rgba(255,150,0,0.4);
+    background: rgba(255,150,0,0.05);
+}
+
+.kayo-mode-btn.active {
+    border-color: #ff9600;
+    background: rgba(255,150,0,0.08);
+    color: #fff;
+}
+
+.kayo-mode-btn.active i {
+    color: #ff9600;
+}
+
+/* KAYO Spec Input */
+.kayo-spec-input {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.kayo-or {
+    color: #666;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+
+.kayo-upload-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.kayo-upload-btn:hover {
+    background: rgba(255,150,0,0.1);
+    border-color: rgba(255,150,0,0.4);
+    color: #ff9600;
+}
+
+.kayo-upload-btn i {
+    width: 16px;
+    height: 16px;
+}
+
+.kayo-upload-large {
+    width: 100%;
+    justify-content: center;
+    padding: 32px;
+    flex-direction: column;
+    gap: 12px;
+    border-style: dashed;
+    font-size: 1rem;
+}
+
+.kayo-upload-large i {
+    width: 32px;
+    height: 32px;
+}
+
+.kayo-or-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: #555;
+    font-size: 0.9rem;
+    margin: 8px 0;
+}
+
+.kayo-or-divider::before,
+.kayo-or-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+}
+
+/* KAYO Pipeline */
+.kayo-pipeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-top: 32px;
+}
+
+.kayo-pipeline-step {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    transition: all 0.3s ease;
+}
+
+.kayo-pipeline-step:last-child {
+    border-bottom: none;
+}
+
+.kayo-pipeline-step.active {
+    background: rgba(255,150,0,0.05);
+    border-left: 3px solid #ff9600;
+}
+
+.kayo-pipeline-step.done {
+    background: rgba(0,255,136,0.03);
+    border-left: 3px solid #00ff88;
+}
+
+.kayo-step-icon {
+    width: 44px;
+    height: 44px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.kayo-step-icon i {
+    width: 22px;
+    height: 22px;
+    color: #888;
+}
+
+.kayo-pipeline-step.active .kayo-step-icon {
+    background: rgba(255,150,0,0.15);
+}
+
+.kayo-pipeline-step.active .kayo-step-icon i {
+    color: #ff9600;
+}
+
+.kayo-pipeline-step.done .kayo-step-icon {
+    background: rgba(0,255,136,0.1);
+}
+
+.kayo-pipeline-step.done .kayo-step-icon i {
+    color: #00ff88;
+}
+
+.kayo-step-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.kayo-step-content strong {
+    color: #fff;
+    font-size: 1rem;
+}
+
+.kayo-step-content span {
+    color: #888;
+    font-size: 0.85rem;
+}
+
+.kayo-step-status i {
+    width: 20px;
+    height: 20px;
+    color: #555;
+}
+
+.kayo-pipeline-step.active .kayo-step-status i {
+    color: #ff9600;
+    animation: spin 1s linear infinite;
+}
+
+.kayo-pipeline-step.done .kayo-step-status i {
+    color: #00ff88;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* KAYO Stats Row */
+.kayo-stats-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+}
+
+.kayo-stat {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.kayo-stat-value {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+    font-family: 'Space Grotesk', monospace;
+}
+
+.kayo-stat-label {
+    font-size: 0.8rem;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.kayo-stat.critical { border-color: rgba(255,68,68,0.3); }
+.kayo-stat.critical .kayo-stat-value { color: #ff4444; }
+.kayo-stat.high { border-color: rgba(255,150,0,0.3); }
+.kayo-stat.high .kayo-stat-value { color: #ff9600; }
+.kayo-stat.medium { border-color: rgba(255,220,0,0.3); }
+.kayo-stat.medium .kayo-stat-value { color: #ffdc00; }
+.kayo-stat.low { border-color: rgba(0,255,136,0.3); }
+.kayo-stat.low .kayo-stat-value { color: #00ff88; }
+.kayo-stat.info { border-color: rgba(100,180,255,0.3); }
+.kayo-stat.info .kayo-stat-value { color: #64b4ff; }
+
+@media (max-width: 1024px) {
+    .kayo-mode-selector { grid-template-columns: 1fr; }
+    .kayo-stats-row { grid-template-columns: repeat(3, 1fr); }
+    .kayo-spec-input { flex-direction: column; align-items: flex-start; }
+}
+
 .sidebar-footer {
     padding: 16px 20px;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
