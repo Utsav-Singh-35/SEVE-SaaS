@@ -4138,6 +4138,22 @@ async function monitorStop() {
     await window.electronAPI.kayoMonitorStop();
 }
 
+function monitorClear() {
+    if (monitorRunning) monitorStop();
+    monitorRunning = false;
+    monitorUnsubs.forEach(u => u());
+    monitorUnsubs = [];
+    document.getElementById('monitorStartBtn').disabled = false;
+    document.getElementById('monitorStopBtn').style.display = 'none';
+    document.getElementById('monitorFeed').style.display = 'none';
+    document.getElementById('monitorEvents').innerHTML = '';
+    const statusDot = document.querySelector('#monitorStatus .status-indicator');
+    const statusText = document.querySelector('#monitorStatus .status-indicator span');
+    if (statusDot) statusDot.className = 'status-indicator offline';
+    if (statusText) statusText.textContent = 'Monitor Inactive';
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
 function addMonitorEvent(event) {
     const feed = document.getElementById('monitorEvents');
     if (!feed) return;
