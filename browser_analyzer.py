@@ -18,11 +18,41 @@ COOKIE_PATHS = [
     Path.home() / 'AppData/Local/Microsoft/Edge/User Data/Default/Cookies',
 ]
 
+BROWSER_PROCESSES = ['chrome.exe', 'msedge.exe', 'chromium.exe', 'brave.exe']
+
 def find_cookie_path():
     for p in COOKIE_PATHS:
         if p.exists():
             return p
     return None
+
+def kill_browsers():
+    """Kill Chrome/Edge processes so the cookie DB is released."""
+    import subprocess
+    killed = []
+    for proc in BROWSER_PROCESSES:
+        r = subprocess.run(
+            ['taskkill', '/F', '/IM', proc, '/T'],
+            capture_output=True
+        )
+        if r.returncode == 0:
+            killed.append(proc.replace('.exe', ''))
+    if killed:
+        time.sleep(1.5)   # wait for file handles to be released
+    return killed
+
+def browsers_running():
+    """Return list of browser process names currently running."""
+    import subprocess
+    running = []
+    for proc in BROWSER_PROCESSES:
+        r = subprocess.run(
+            ['tasklist', '/FI', f'IMAGENAME eq {proc}', '/NH'],
+            capture_output=True
+        )
+        if proc.lower() in r.stdout.decode(errors='replace').lower():
+            running.append(proc.replace('.exe', ''))
+    return running
 
 def open_cookie_db_readonly(cookie_path):
     """
@@ -201,9 +231,13 @@ def classify_cookie(cookie):
         'category': category
     }
 
-def scan_and_classify():
+def scan_and_classify(auto_kill=False):
     """Scan browser and classify all cookies"""
     try:
+        # Auto-kill browsers if requested or if lock detected
+        if auto_kill:
+            kill_browsers()
+
         cookies = get_chrome_cookies()
 
         if not cookies:
@@ -231,7 +265,30 @@ def scan_and_classify():
 
         return {'success': True, 'cookies': classified, 'stats': stats}
 
-    except (FileNotFoundError, PermissionError, ValueError) as e:
+    except PermissionError:
+        # First attempt failed — try killing browsers and retry once
+        if not auto_kill:
+            running = browsers_running()
+            if running:
+                kill_browsers()
+                return scan_and_classify(auto_kill=True)
+            # Browsers not detected but still locked — return clear error
+            return {
+                'success': False,
+                'error': 'Cookie database is locked. Close all Chrome/Edge windows and try again.',
+                'browsers_running': [],
+                'cookies': [],
+                'stats': {'total': 0, 'critical': 0, 'high': 0,
+                          'medium': 0, 'low': 0, 'tracking': 0, 'authentication': 0}
+            }
+        return {
+            'success': False,
+            'error': 'Cookie database is still locked after closing browsers. Please wait a moment and try again.',
+            'cookies': [],
+            'stats': {'total': 0, 'critical': 0, 'high': 0,
+                      'medium': 0, 'low': 0, 'tracking': 0, 'authentication': 0}
+        }
+    except (FileNotFoundError, ValueError) as e:
         return {
             'success': False, 'error': str(e), 'cookies': [],
             'stats': {'total': 0, 'critical': 0, 'high': 0,
@@ -320,6 +377,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--clear', action='store_true', help='Clear tracking cookies')
     parser.add_argument('--clear-all', action='store_true', help='Clear ALL cookies')
+    parser.add_argument('--kill-browsers', action='store_true', help='Kill browsers before scanning')
     args = parser.parse_args()
     
     if args.clear_all:
@@ -327,6 +385,6 @@ if __name__ == '__main__':
     elif args.clear:
         result = clear_tracking_cookies()
     else:
-        result = scan_and_classify()
+        result = scan_and_classify(auto_kill=args.kill_browsers)
     
     print(json.dumps(result, indent=2))

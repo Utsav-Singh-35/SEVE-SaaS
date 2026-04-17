@@ -3210,3 +3210,50 @@
         font-size: 1.1rem;
     }
 }
+
+/* ── Browser scan error box ── */
+.browser-scan-error-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 14px;
+    padding: 20px 20px 20px 20px;
+    margin-top: 16px;
+    position: relative;
+}
+.bse-icon {
+    width: 40px; height: 40px;
+    background: rgba(239,68,68,0.15);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.bse-icon i { width: 20px; height: 20px; color: #ef4444; }
+.bse-body { flex: 1; }
+.bse-body strong { color: #fff; font-size: 0.95rem; display: block; margin-bottom: 6px; }
+.bse-body p { color: #aaa; font-size: 0.85rem; line-height: 1.5; margin: 0 0 12px; }
+.bse-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.bse-steps span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: #888;
+}
+.bse-steps i { width: 14px; height: 14px; color: #f59e0b; flex-shrink: 0; }
+.bse-close {
+    position: absolute;
+    top: 12px; right: 12px;
+    background: none; border: none;
+    cursor: pointer; color: #555;
+    padding: 4px;
+    transition: color 0.2s;
+}
+.bse-close:hover { color: #fff; }
+.bse-close i { width: 16px; height: 16px; }
