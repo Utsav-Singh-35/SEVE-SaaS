@@ -338,7 +338,16 @@ def check_dns(host, timeout=4):
         try:
             socket.setdefaulttimeout(timeout)
             socket.gethostbyname(fqdn)
-            live_subs.append(fqdn)
+            # Verify it's not just a wildcard catch-all by checking HTTP response
+            import urllib.request
+            req = urllib.request.Request(f"https://{fqdn}", headers={"User-Agent": "KAYO/1.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                body = r.read(200).decode("utf-8", "ignore")
+                # Skip if it returns a generic "not found" or Vercel/CDN default page
+                skip_phrases = ["vercel", "this domain", "not found", "no such app",
+                                 "doesn't exist", "404", "coming soon"]
+                if not any(p in body.lower() for p in skip_phrases):
+                    live_subs.append(fqdn)
         except Exception:
             pass
 
@@ -521,23 +530,33 @@ def detect_threats(traffic_results, base_url):
         body = r.get("response_body", "").lower()
 
         if status == 200 and any(p in path for p in ["/.env", "/config", "/.git"]):
-            findings.append({
-                "severity": "critical", "endpoint": path,
-                "type": "Sensitive File Exposure",
-                "description": f"Sensitive file {path} is publicly accessible (HTTP {status}).",
-                "fix": "Restrict access to config/env files via server rules.",
-            })
+            body_raw = r.get("response_body", "")
+            # Only flag if response looks like actual config data, not an HTML page
+            is_html = body_raw.strip().lower().startswith("<!doctype") or "<html" in body_raw[:200].lower()
+            if not is_html:
+                findings.append({
+                    "severity": "critical", "endpoint": path,
+                    "type": "Sensitive File Exposure",
+                    "description": f"Sensitive file {path} is publicly accessible (HTTP {status}).",
+                    "fix": "Restrict access to config/env files via server rules.",
+                })
 
         if status == 200 and any(p in path for p in ["/admin", "/dashboard", "/wp-admin"]):
-            findings.append({
-                "severity": "high", "endpoint": path,
-                "type": "Admin Panel Exposed",
-                "description": f"Admin interface at {path} is publicly accessible.",
-                "fix": "Restrict admin routes to authenticated users. Add IP allowlisting.",
-            })
+            body_raw = r.get("response_body", "")
+            is_html_spa = body_raw.strip().lower().startswith("<!doctype") or "<html" in body_raw[:200].lower()
+            # Only flag if it's NOT a generic SPA catch-all (check for admin-specific content)
+            has_admin_content = any(kw in body_raw.lower() for kw in ["admin panel", "dashboard", "manage", "administrator"])
+            if not is_html_spa or has_admin_content:
+                findings.append({
+                    "severity": "high", "endpoint": path,
+                    "type": "Admin Panel Exposed",
+                    "description": f"Admin interface at {path} is publicly accessible.",
+                    "fix": "Restrict admin routes to authenticated users. Add IP allowlisting.",
+                })
 
         for header in SENSITIVE_HEADERS:
-            if header not in headers and status and status < 400:
+            # Only report missing headers on the root path to avoid noise
+            if header not in headers and status and status < 400 and path in ("/", ""):
                 findings.append({
                     "severity": "medium", "endpoint": path,
                     "type": "Missing Security Header",
