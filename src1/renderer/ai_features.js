@@ -78,7 +78,7 @@ async function analyzePerformance(metrics) {
         const prompt = buildPerformancePrompt(metrics);
         
         const result = await window.electronAPI.aiChat(prompt, {
-            maxTokens: 400,
+            maxTokens: 150,
             temperature: 0.7
         });
 

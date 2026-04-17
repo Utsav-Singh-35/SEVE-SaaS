@@ -7,8 +7,10 @@ class LLMClient {
   constructor() {
     this.process = null;
     this.ready = false;
-    this.pendingCallbacks = new Map(); // id -> { resolve, reject, onToken }
+    this.pendingCallbacks = new Map();
     this.commandId = 0;
+    this._queue = [];        // serialise commands — no parallel inference
+    this._running = false;
   }
 
   async start() {
@@ -80,6 +82,27 @@ class LLMClient {
   async sendCommand(action, params = {}, onToken = null) {
     if (!this.ready || !this.process) throw new Error('LLM service not ready');
 
+    // Serialise — queue if another command is running
+    return new Promise((resolve, reject) => {
+      this._queue.push({ action, params, onToken, resolve, reject });
+      this._drain();
+    });
+  }
+
+  _drain() {
+    if (this._running || this._queue.length === 0) return;
+    this._running = true;
+    const { action, params, onToken, resolve, reject } = this._queue.shift();
+    this._sendNow(action, params, onToken)
+      .then(resolve)
+      .catch(reject)
+      .finally(() => {
+        this._running = false;
+        this._drain(); // process next in queue
+      });
+  }
+
+  async _sendNow(action, params = {}, onToken = null) {
     return new Promise((resolve, reject) => {
       const id = this.commandId++;
       const command = { action, ...params, _id: id };

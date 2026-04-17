@@ -79,11 +79,13 @@ function checkSystemRequirements() {
  * Extract approximate CPU year from model string (heuristic)
  */
 function extractCPUYear(cpuModel) {
-  // Intel: i3-4xxx = 4th gen = 2013, i7-9xxx = 9th gen = 2018
-  const intelMatch = cpuModel.match(/i[3579]-(\d)(\d{3})/);
+  // Intel: i5-10310U = 10th gen = 2020, i7-9700K = 9th gen = 2018
+  // Pattern: i[3579]-NNXXX where N is gen number (can be 1-2 digits)
+  const intelMatch = cpuModel.match(/i[3579]-(\d{1,2})\d{3}/);
   if (intelMatch) {
     const gen = parseInt(intelMatch[1]);
-    return 2010 + gen; // Rough approximation
+    // Gen 1=2010, 2=2011, ..., 10=2019, 11=2020, 12=2021, 13=2022, 14=2023
+    return 2009 + gen;
   }
   
   // AMD: Ryzen 5 3600 = 3rd gen = 2019
@@ -93,7 +95,7 @@ function extractCPUYear(cpuModel) {
     return 2017 + gen;
   }
   
-  return null; // Unknown, assume modern
+  return null; // Unknown, assume modern — don't block
 }
 
 /**
