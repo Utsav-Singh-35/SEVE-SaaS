@@ -1492,6 +1492,84 @@ ipcMain.handle('wipe-drive', async (event, { driveId, level, pattern }) => {
   });
 });
 
+// ─── KAYO Stress Test ─────────────────────────────────────────────────────────
+let kayoStressProc = null;
+
+ipcMain.handle('kayo-stress-start', async (_evt, { url, concurrency, duration }) => {
+  if (kayoStressProc) return { success: false, error: 'Stress test already running' };
+  try {
+    const pythonExe = process.env.PYTHON || 'python';
+    const scriptPath = path.join(__dirname, '..', 'kayo_stress.py');
+    kayoStressProc = spawn(pythonExe, [
+      scriptPath, '--url', url,
+      '--concurrency', String(concurrency || 20),
+      '--duration', String(duration || 30)
+    ]);
+    kayoStressProc.stdout.on('data', d => {
+      d.toString().split('\n').forEach(line => {
+        if (!line.trim()) return;
+        try {
+          const msg = JSON.parse(line);
+          if (msg.result) mainWindow.webContents.send('kayo-stress-result', msg.result);
+          else if (msg.progress) mainWindow.webContents.send('kayo-stress-progress', msg);
+          else if (msg.status) mainWindow.webContents.send('kayo-stress-status', msg);
+        } catch (_) {}
+      });
+    });
+    kayoStressProc.stderr.on('data', d => console.error('[KAYO Stress]', d.toString()));
+    kayoStressProc.on('close', () => {
+      kayoStressProc = null;
+      mainWindow.webContents.send('kayo-stress-done');
+    });
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
+
+ipcMain.handle('kayo-stress-stop', () => {
+  if (kayoStressProc) { kayoStressProc.kill(); kayoStressProc = null; }
+  return { success: true };
+});
+
+// ─── KAYO Uptime Monitor ──────────────────────────────────────────────────────
+let kayoMonitorProc = null;
+
+ipcMain.handle('kayo-monitor-start', async (_evt, { url, interval }) => {
+  if (kayoMonitorProc) return { success: false, error: 'Monitor already running' };
+  try {
+    const pythonExe = process.env.PYTHON || 'python';
+    const scriptPath = path.join(__dirname, '..', 'kayo_monitor.py');
+    kayoMonitorProc = spawn(pythonExe, [
+      scriptPath, '--url', url,
+      '--interval', String(interval || 30)
+    ]);
+    kayoMonitorProc.stdout.on('data', d => {
+      d.toString().split('\n').forEach(line => {
+        if (!line.trim()) return;
+        try {
+          const msg = JSON.parse(line);
+          if (msg.event) mainWindow.webContents.send('kayo-monitor-event', msg.event);
+          else mainWindow.webContents.send('kayo-monitor-status', msg);
+        } catch (_) {}
+      });
+    });
+    kayoMonitorProc.stderr.on('data', d => console.error('[KAYO Monitor]', d.toString()));
+    kayoMonitorProc.on('close', () => {
+      kayoMonitorProc = null;
+      mainWindow.webContents.send('kayo-monitor-stopped');
+    });
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
+
+ipcMain.handle('kayo-monitor-stop', () => {
+  if (kayoMonitorProc) { kayoMonitorProc.kill(); kayoMonitorProc = null; }
+  return { success: true };
+});
+
 // ─── KAYO Scan History ────────────────────────────────────────────────────────
 const KAYO_HISTORY_FILE = path.join(__dirname, '..', 'kayo_history.json');
 

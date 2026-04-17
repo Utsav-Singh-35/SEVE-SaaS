@@ -3984,6 +3984,157 @@ function modeModalCancel() {
 }
 
 // ============================================================
+// KAYO Stress Test
+// ============================================================
+
+let stressRunning = false;
+let stressUnsubs = [];
+
+async function stressStart() {
+    if (stressRunning) return;
+    const url = document.getElementById('stressUrl').value.trim();
+    if (!url) { alert('Enter a target URL'); return; }
+
+    stressRunning = true;
+    document.getElementById('stressStartBtn').disabled = true;
+    document.getElementById('stressStopBtn').style.display = 'inline-flex';
+    document.getElementById('stressProgress').style.display = 'block';
+    document.getElementById('stressResult').style.display = 'none';
+
+    const concurrency = parseInt(document.getElementById('stressConcurrency').value) || 20;
+    const duration = parseInt(document.getElementById('stressDuration').value) || 30;
+
+    stressUnsubs.push(window.electronAPI.onKayoStressProgress(d => {
+        document.getElementById('stressRps').textContent = d.rps;
+        document.getElementById('stressTotal').textContent = d.total_requests;
+        document.getElementById('stressErrorRate').textContent = d.error_rate_pct + '%';
+        document.getElementById('stressLatency').textContent = d.avg_latency_ms + 'ms';
+    }));
+
+    stressUnsubs.push(window.electronAPI.onKayoStressResult(result => {
+        renderStressResult(result);
+    }));
+
+    stressUnsubs.push(window.electronAPI.onKayoStressDone(() => {
+        stressRunning = false;
+        document.getElementById('stressStartBtn').disabled = false;
+        document.getElementById('stressStopBtn').style.display = 'none';
+        stressUnsubs.forEach(u => u());
+        stressUnsubs = [];
+    }));
+
+    await window.electronAPI.kayoStressStart({ url, concurrency, duration });
+}
+
+async function stressStop() {
+    await window.electronAPI.kayoStressStop();
+}
+
+function renderStressResult(r) {
+    const verdictColor = r.verdict === 'RESILIENT' ? '#00ff88' : r.verdict === 'DEGRADED' ? '#ffdc00' : '#ff4444';
+    const el = document.getElementById('stressResult');
+    el.style.display = 'block';
+    el.innerHTML = `
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:24px;">
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">
+                <span style="font-size:1.5rem;font-weight:800;color:${verdictColor};">${r.verdict}</span>
+                <span style="color:#888;font-size:0.9rem;">${r.total_requests} requests over ${r.duration_s}s at ${r.concurrency} concurrency</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;">
+                <div><div style="color:#888;font-size:0.75rem;text-transform:uppercase;">Avg RPS</div><div style="color:#fff;font-size:1.3rem;font-weight:700;">${r.rps_avg}</div></div>
+                <div><div style="color:#888;font-size:0.75rem;text-transform:uppercase;">Success Rate</div><div style="color:${r.success_rate_pct >= 99 ? '#00ff88' : '#ff4444'};font-size:1.3rem;font-weight:700;">${r.success_rate_pct}%</div></div>
+                <div><div style="color:#888;font-size:0.75rem;text-transform:uppercase;">Avg Latency</div><div style="color:#fff;font-size:1.3rem;font-weight:700;">${r.latency.avg_ms}ms</div></div>
+                <div><div style="color:#888;font-size:0.75rem;text-transform:uppercase;">P95 Latency</div><div style="color:#fff;font-size:1.3rem;font-weight:700;">${r.latency.p95_ms}ms</div></div>
+                <div><div style="color:#888;font-size:0.75rem;text-transform:uppercase;">P99 Latency</div><div style="color:#fff;font-size:1.3rem;font-weight:700;">${r.latency.p99_ms}ms</div></div>
+                <div><div style="color:#888;font-size:0.75rem;text-transform:uppercase;">Errors</div><div style="color:${r.error_count > 0 ? '#ff4444' : '#00ff88'};font-size:1.3rem;font-weight:700;">${r.error_count}</div></div>
+            </div>
+            ${r.breaking_point ? `<div style="margin-top:16px;padding:12px;background:rgba(255,68,68,0.08);border:1px solid rgba(255,68,68,0.3);border-radius:8px;color:#ff8888;">
+                ⚠️ Breaking point detected at ${r.breaking_point.at_second}s — error rate hit ${r.breaking_point.error_rate_pct}%
+            </div>` : ''}
+        </div>`;
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+// ============================================================
+// KAYO Uptime Monitor
+// ============================================================
+
+let monitorRunning = false;
+let monitorUnsubs = [];
+
+async function monitorStart() {
+    if (monitorRunning) return;
+    const url = document.getElementById('monitorUrl').value.trim();
+    if (!url) { alert('Enter a URL to monitor'); return; }
+
+    monitorRunning = true;
+    document.getElementById('monitorStartBtn').disabled = true;
+    document.getElementById('monitorStopBtn').style.display = 'inline-flex';
+    document.getElementById('monitorFeed').style.display = 'block';
+    document.getElementById('monitorEvents').innerHTML = '';
+
+    const statusDot = document.querySelector('#monitorStatus .status-indicator');
+    const statusText = document.querySelector('#monitorStatus .status-indicator span');
+    if (statusDot) statusDot.className = 'status-indicator online';
+    if (statusText) statusText.textContent = 'Establishing baseline...';
+
+    const interval = parseInt(document.getElementById('monitorInterval').value) || 30;
+
+    monitorUnsubs.push(window.electronAPI.onKayoMonitorStatus(d => {
+        if (statusText) {
+            if (d.status === 'monitoring') {
+                statusText.textContent = `Monitoring — baseline ${d.baseline_latency_ms}ms`;
+            } else if (d.status === 'establishing_baseline') {
+                statusText.textContent = 'Establishing baseline...';
+            }
+        }
+    }));
+
+    monitorUnsubs.push(window.electronAPI.onKayoMonitorEvent(event => {
+        addMonitorEvent(event);
+    }));
+
+    monitorUnsubs.push(window.electronAPI.onKayoMonitorStopped(() => {
+        monitorRunning = false;
+        document.getElementById('monitorStartBtn').disabled = false;
+        document.getElementById('monitorStopBtn').style.display = 'none';
+        if (statusDot) statusDot.className = 'status-indicator offline';
+        if (statusText) statusText.textContent = 'Monitor Stopped';
+        monitorUnsubs.forEach(u => u());
+        monitorUnsubs = [];
+    }));
+
+    await window.electronAPI.kayoMonitorStart({ url, interval });
+}
+
+async function monitorStop() {
+    await window.electronAPI.kayoMonitorStop();
+}
+
+function addMonitorEvent(event) {
+    const feed = document.getElementById('monitorEvents');
+    if (!feed) return;
+
+    const healthColor = event.health === 'healthy' ? '#00ff88' : event.health === 'degraded' ? '#ffdc00' : '#ff4444';
+    const healthIcon = event.health === 'healthy' ? '✅' : event.health === 'degraded' ? '⚠️' : '🔴';
+
+    const div = document.createElement('div');
+    div.style.cssText = `padding:12px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-left:3px solid ${healthColor};border-radius:8px;display:flex;align-items:center;gap:16px;`;
+    div.innerHTML = `
+        <span style="font-size:1.1rem;">${healthIcon}</span>
+        <span style="color:#888;font-size:0.8rem;flex-shrink:0;">${event.time}</span>
+        <span style="color:${healthColor};font-weight:600;flex-shrink:0;">${event.status || 'ERR'}</span>
+        <span style="color:#aaa;font-size:0.85rem;">${event.latency_ms}ms</span>
+        ${event.alert ? `<span style="color:${healthColor};font-size:0.85rem;flex:1;">${event.alert.message}</span>` : '<span style="color:#555;font-size:0.85rem;flex:1;">OK</span>'}
+    `;
+
+    feed.insertBefore(div, feed.firstChild);
+
+    // Cap at 50 events
+    while (feed.children.length > 50) feed.removeChild(feed.lastChild);
+}
+
+// ============================================================
 // KAYO — Kernel Aware Yielding Orchestrator
 // ============================================================
 

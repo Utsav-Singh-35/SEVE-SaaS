@@ -816,6 +816,106 @@
                     </div>
                 </div>
 
+                <!-- ── Stress Test Panel ── -->
+                <div class="malware-config-card" style="margin-top:32px;">
+                    <div class="malware-config-header">
+                        <i data-lucide="zap"></i>
+                        <h3>DoS Resilience Test</h3>
+                        <span style="margin-left:auto;font-size:0.8rem;color:#888;font-weight:400;">Only use against your own endpoints</span>
+                    </div>
+                    <div class="malware-controls">
+                        <div class="forensic-controls-row">
+                            <div class="control-group">
+                                <label><i data-lucide="link"></i> Target URL</label>
+                                <input type="text" id="stressUrl" class="malware-path-input" placeholder="https://your-api.com/endpoint">
+                            </div>
+                            <div class="control-group">
+                                <label><i data-lucide="users"></i> Concurrency</label>
+                                <input type="number" id="stressConcurrency" class="malware-path-input" value="20" min="1" max="100">
+                            </div>
+                            <div class="control-group">
+                                <label><i data-lucide="timer"></i> Duration (s)</label>
+                                <input type="number" id="stressDuration" class="malware-path-input" value="30" min="10" max="120">
+                            </div>
+                            <div class="malware-action-buttons" style="margin-top:28px;">
+                                <button id="stressStartBtn" class="btn btn-primary" onclick="stressStart()">
+                                    <i data-lucide="zap"></i> Start Test
+                                </button>
+                                <button id="stressStopBtn" class="btn btn-danger" style="display:none;" onclick="stressStop()">
+                                    <i data-lucide="stop-circle"></i> Stop
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live progress -->
+                    <div id="stressProgress" style="display:none;margin-top:20px;">
+                        <div class="kayo-stats-row" style="grid-template-columns:repeat(4,1fr);">
+                            <div class="kayo-stat info">
+                                <div class="kayo-stat-value" id="stressRps">0</div>
+                                <div class="kayo-stat-label">Req/sec</div>
+                            </div>
+                            <div class="kayo-stat low">
+                                <div class="kayo-stat-value" id="stressTotal">0</div>
+                                <div class="kayo-stat-label">Total Requests</div>
+                            </div>
+                            <div class="kayo-stat high">
+                                <div class="kayo-stat-value" id="stressErrorRate">0%</div>
+                                <div class="kayo-stat-label">Error Rate</div>
+                            </div>
+                            <div class="kayo-stat medium">
+                                <div class="kayo-stat-value" id="stressLatency">0ms</div>
+                                <div class="kayo-stat-label">Avg Latency</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Final result -->
+                    <div id="stressResult" style="display:none;margin-top:20px;"></div>
+                </div>
+
+                <!-- ── Uptime Monitor Panel ── -->
+                <div class="malware-config-card" style="margin-top:32px;">
+                    <div class="malware-config-header">
+                        <i data-lucide="activity"></i>
+                        <h3>Real-time Uptime Monitor</h3>
+                    </div>
+                    <div class="malware-controls">
+                        <div class="forensic-controls-row">
+                            <div class="control-group">
+                                <label><i data-lucide="link"></i> Monitor URL</label>
+                                <input type="text" id="monitorUrl" class="malware-path-input" placeholder="https://your-app.com">
+                            </div>
+                            <div class="control-group">
+                                <label><i data-lucide="clock"></i> Interval (s)</label>
+                                <input type="number" id="monitorInterval" class="malware-path-input" value="30" min="10" max="300">
+                            </div>
+                            <div class="malware-action-buttons" style="margin-top:28px;">
+                                <button id="monitorStartBtn" class="btn btn-primary" onclick="monitorStart()">
+                                    <i data-lucide="play"></i> Start Monitor
+                                </button>
+                                <button id="monitorStopBtn" class="btn btn-danger" style="display:none;" onclick="monitorStop()">
+                                    <i data-lucide="stop-circle"></i> Stop
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Status indicator -->
+                    <div id="monitorStatus" class="malware-status" style="margin-top:16px;">
+                        <div class="status-indicator offline">
+                            <div class="status-dot"></div>
+                            <span>Monitor Inactive</span>
+                        </div>
+                    </div>
+
+                    <!-- Live event feed -->
+                    <div id="monitorFeed" style="display:none;margin-top:16px;">
+                        <div style="font-size:0.8rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">Live Events</div>
+                        <div id="monitorEvents" style="display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto;"></div>
+                    </div>
+                </div>
+
                 <!-- Pipeline Status (shared) -->
                 <div id="kayoPipeline" class="kayo-pipeline" style="display:none;">
                     <div class="kayo-pipeline-step" id="kayoStep1">
