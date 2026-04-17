@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
 KAYO Stress Tester — DoS Resilience Check
+Hard wall-clock deadline enforced — test always finishes within duration + 10s.
 """
 import sys
 import json
@@ -8,20 +9,24 @@ import time
 import argparse
 import threading
 import statistics
+import socket
 from urllib.request import urlopen, Request
 from urllib.error import URLError, HTTPError
 
-def worker(url, results, stop_event, timeout=5):
-    if not url.startswith("http"):
-        url = "https://" + url
-    while not stop_event.is_set():
+def worker(url, results, stop_event, timeout, deadline):
+    """Worker thread — stops at stop_event OR when wall-clock deadline passes."""
+    while not stop_event.is_set() and time.time() < deadline:
         start = time.time()
         status = 0
         try:
+            # Hard socket timeout — enforces timeout even during SSL/connect
+            old = socket.getdefaulttimeout()
+            socket.setdefaulttimeout(timeout)
             req = Request(url, headers={"User-Agent": "KAYO-StressTest/1.0"})
             with urlopen(req, timeout=timeout) as resp:
                 status = resp.status
                 resp.read()
+            socket.setdefaulttimeout(old)
         except HTTPError as e:
             status = e.code
         except Exception:
@@ -30,6 +35,7 @@ def worker(url, results, stop_event, timeout=5):
         if latency > 0:
             results.append({"status": status, "latency_ms": latency, "ts": time.time()})
 
+
 def run_stress(url, concurrency=20, duration=30, timeout=5):
     if not url.startswith("http"):
         url = "https://" + url
@@ -37,6 +43,7 @@ def run_stress(url, concurrency=20, duration=30, timeout=5):
     # Sanity check
     print(json.dumps({"status": "checking", "url": url}), flush=True)
     try:
+        socket.setdefaulttimeout(10)
         req = Request(url, headers={"User-Agent": "KAYO-StressTest/1.0"})
         with urlopen(req, timeout=10) as resp:
             baseline_status = resp.status
@@ -54,18 +61,23 @@ def run_stress(url, concurrency=20, duration=30, timeout=5):
 
     results = []
     stop_event = threading.Event()
+    start_time = time.time()
+    # Hard deadline: workers MUST stop by this time regardless
+    deadline = start_time + duration + timeout + 2
+
     threads = [
-        threading.Thread(target=worker,
-                         args=(url, results, stop_event, timeout),
-                         daemon=True)
+        threading.Thread(
+            target=worker,
+            args=(url, results, stop_event, timeout, deadline),
+            daemon=True  # daemon = killed when main thread exits
+        )
         for _ in range(concurrency)
     ]
 
-    start_time = time.time()
     for t in threads:
         t.start()
 
-    # Progress reporter runs on main thread every 2s
+    # Progress reporter on main thread — never blocks
     last_count = 0
     last_ts = start_time
 
@@ -93,20 +105,20 @@ def run_stress(url, concurrency=20, duration=30, timeout=5):
             "avg_latency_ms": avg_lat
         }), flush=True)
 
-        # Stop after duration — signal threads
-        if elapsed >= duration and not stop_event.is_set():
+        # Signal workers to stop after duration
+        if elapsed >= duration:
             stop_event.set()
 
-        # Hard exit: duration + timeout + 5s grace
-        if elapsed >= duration + timeout + 5:
+        # Hard exit — main thread exits, daemon threads die with it
+        if now >= deadline:
             break
 
-    # Don't join threads — they may be hanging on slow responses
-    # Just collect whatever results we have
-
+    # Collect results — no join(), just use what we have
     total = len(results)
+    actual_duration = round(time.time() - start_time, 1)
+
     if total == 0:
-        print(json.dumps({"success": False, "error": "No responses received"}), flush=True)
+        print(json.dumps({"success": False, "error": "No responses received — server may be unreachable under load"}), flush=True)
         return
 
     latencies = [r["latency_ms"] for r in results if r["latency_ms"] > 0]
@@ -127,8 +139,6 @@ def run_stress(url, concurrency=20, duration=30, timeout=5):
                 "error_rate_pct": round(chunk_errors / window * 100, 1)
             }
             break
-
-    actual_duration = round(time.time() - start_time, 1)
 
     result = {
         "success": True,
