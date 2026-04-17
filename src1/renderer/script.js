@@ -4468,6 +4468,26 @@ async function kayoStartDeploy() {
     }
 }
 
+// Store scanned endpoints for dropdown population
+let kayoLastEndpoints = [];
+
+function kayoPopulateEndpointDropdowns(endpoints) {
+    ['stressEndpointSelect', 'monitorEndpointSelect'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        sel.innerHTML = '<option value="">— Select endpoint —</option>';
+        endpoints.forEach(ep => {
+            const opt = document.createElement('option');
+            opt.value = ep.url;
+            // Flag slow endpoints as likely failure points
+            const slow = ep.latency_ms > 500 ? ` ⚠️ ${ep.latency_ms}ms` : '';
+            opt.textContent = `${ep.method} ${ep.url.replace(/^https?:\/\/[^/]+/, '')}${slow}`;
+            sel.appendChild(opt);
+        });
+        sel.style.display = 'block';
+    });
+}
+
 function kayoRenderResults(result) {
     if (!result || !result.findings) return;
 
@@ -4493,6 +4513,14 @@ function kayoRenderResults(result) {
     const monitorUrlEl = document.getElementById('monitorUrl');
     if (stressUrlEl && !stressUrlEl.value) stressUrlEl.value = result.base_url || '';
     if (monitorUrlEl && !monitorUrlEl.value) monitorUrlEl.value = result.base_url || '';
+
+    // Store endpoints and populate dropdowns
+    if (result.traffic_log && result.traffic_log.length > 0) {
+        kayoLastEndpoints = result.traffic_log
+            .filter(r => r.status && r.status < 500 && r.status !== 404)
+            .map(r => ({ url: r.url, method: r.method, status: r.status, latency_ms: r.latency_ms }));
+        kayoPopulateEndpointDropdowns(kayoLastEndpoints);
+    }
 
     const findings = result.findings || [];
     const critical = findings.filter(f => f.severity === 'critical').length;

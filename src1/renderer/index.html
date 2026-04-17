@@ -837,6 +837,9 @@
                             <div class="control-group">
                                 <label><i data-lucide="link"></i> Target URL</label>
                                 <input type="text" id="stressUrl" class="malware-path-input" placeholder="https://your-api.com/endpoint">
+                                <select id="stressEndpointSelect" class="malware-path-input" style="display:none;margin-top:6px;" onchange="if(this.value) document.getElementById('stressUrl').value=this.value;">
+                                    <option value="">— Select from scanned endpoints —</option>
+                                </select>
                             </div>
                             <div class="control-group">
                                 <label><i data-lucide="users"></i> Concurrency</label>
@@ -897,6 +900,9 @@
                             <div class="control-group">
                                 <label><i data-lucide="link"></i> Monitor URL</label>
                                 <input type="text" id="monitorUrl" class="malware-path-input" placeholder="https://your-app.com">
+                                <select id="monitorEndpointSelect" class="malware-path-input" style="display:none;margin-top:6px;" onchange="if(this.value) document.getElementById('monitorUrl').value=this.value;">
+                                    <option value="">— Select from scanned endpoints —</option>
+                                </select>
                             </div>
                             <div class="control-group">
                                 <label><i data-lucide="clock"></i> Interval (s)</label>
