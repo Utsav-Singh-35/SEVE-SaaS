@@ -1342,6 +1342,199 @@ body {
     50% { box-shadow: 0 0 40px rgba(255, 150, 0, 0.4); }
 }
 
+/* Mode Switch Confirmation Modal */
+.mode-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.15s ease;
+}
+
+.mode-modal {
+    background: #0d0d12;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 440px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(255, 68, 68, 0.05);
+    animation: slideUp 0.2s ease;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.mode-modal-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    background: rgba(255, 150, 0, 0.12);
+    border: 1px solid rgba(255, 150, 0, 0.3);
+}
+
+.mode-modal-icon i {
+    width: 32px;
+    height: 32px;
+    color: #ff9600;
+}
+
+.mode-modal-icon.basic-icon {
+    background: rgba(100, 180, 255, 0.12);
+    border-color: rgba(100, 180, 255, 0.3);
+}
+
+.mode-modal-icon.basic-icon i {
+    color: #64b4ff;
+}
+
+.mode-modal h3 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 12px;
+}
+
+.mode-modal p {
+    color: #888;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 32px;
+}
+
+.mode-modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.mode-modal-cancel {
+    padding: 12px 28px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    color: #888;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.mode-modal-cancel:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.mode-modal-confirm {
+    padding: 12px 28px;
+    background: linear-gradient(135deg, #ff9600, #ff6600);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 16px rgba(255, 150, 0, 0.3);
+}
+
+.mode-modal-confirm:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(255, 150, 0, 0.4);
+}
+
+.mode-modal-confirm.basic-confirm {
+    background: linear-gradient(135deg, #4a9eff, #2266cc);
+    box-shadow: 0 4px 16px rgba(74, 158, 255, 0.3);
+}
+
+.mode-modal-confirm.basic-confirm:hover {
+    box-shadow: 0 6px 20px rgba(74, 158, 255, 0.4);
+}
+
+/* User Mode Toggle */
+.user-mode-toggle {
+    position: fixed;
+    top: 20px;
+    right: 28px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 500;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 30px;
+    padding: 8px 16px;
+}
+
+.mode-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: color 0.3s ease;
+}
+
+.mode-label.dev-label { color: #555; }
+
+.user-mode-toggle.dev-mode .mode-label:first-child { color: #555; }
+.user-mode-toggle.dev-mode .mode-label.dev-label { color: #ff9600; }
+.user-mode-toggle:not(.dev-mode) .mode-label:first-child { color: #64b4ff; }
+
+.mode-switch-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+}
+
+.mode-switch-track {
+    width: 44px;
+    height: 24px;
+    background: rgba(100, 180, 255, 0.3);
+    border-radius: 12px;
+    position: relative;
+    transition: background 0.3s ease;
+    border: 1px solid rgba(100, 180, 255, 0.4);
+}
+
+.user-mode-toggle.dev-mode .mode-switch-track {
+    background: rgba(255, 150, 0, 0.3);
+    border-color: rgba(255, 150, 0, 0.4);
+}
+
+.mode-switch-thumb {
+    width: 18px;
+    height: 18px;
+    background: #64b4ff;
+    border-radius: 50%;
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+.user-mode-toggle.dev-mode .mode-switch-thumb {
+    left: 22px;
+    background: #ff9600;
+}
+
 /* KAYO Mode Selector */
 .kayo-mode-selector {
     display: grid;

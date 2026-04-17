@@ -313,6 +313,9 @@ document.addEventListener('DOMContentLoaded', function() {
         lucide.createIcons();
     }
     
+    // Apply default user mode (Basic - hides KAYO)
+    applyUserMode();
+    
     // Initialize home page counters
     initHomePageCounters();
     
@@ -3670,6 +3673,72 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }, 2000);
 });
+
+// ============================================================
+// USER MODE TOGGLE (Basic / Developer)
+// ============================================================
+
+let isDevMode = false;
+let pendingModeSwitch = false;
+
+function applyUserMode() {
+    const toggle = document.getElementById('userModeToggle');
+    const kayoNavItem = document.querySelector('.nav-item-kayo');
+
+    if (isDevMode) {
+        toggle.classList.add('dev-mode');
+        if (kayoNavItem) kayoNavItem.style.display = '';
+    } else {
+        toggle.classList.remove('dev-mode');
+        if (kayoNavItem) kayoNavItem.style.display = 'none';
+        const kayoSection = document.getElementById('kayo');
+        if (kayoSection && kayoSection.classList.contains('active')) {
+            document.querySelector('[data-section="home"]').click();
+        }
+    }
+}
+
+function toggleUserMode() {
+    const goingDev = !isDevMode;
+    pendingModeSwitch = true;
+
+    const modal = document.getElementById('modeSwitchModal');
+    const icon = document.getElementById('modeSwitchIcon');
+    const title = document.getElementById('modeSwitchTitle');
+    const desc = document.getElementById('modeSwitchDesc');
+    const confirmBtn = document.getElementById('modeSwitchConfirmBtn');
+
+    if (goingDev) {
+        icon.className = 'mode-modal-icon';
+        icon.innerHTML = '<i data-lucide="zap"></i>';
+        title.textContent = 'Switch to Developer Mode?';
+        desc.textContent = 'Developer mode unlocks KAYO Engine and advanced tooling. Only switch if you know what you\'re doing.';
+        confirmBtn.className = 'mode-modal-confirm';
+        confirmBtn.textContent = 'Enable Developer Mode';
+    } else {
+        icon.className = 'mode-modal-icon basic-icon';
+        icon.innerHTML = '<i data-lucide="user"></i>';
+        title.textContent = 'Switch to Basic User?';
+        desc.textContent = 'KAYO Engine will be hidden. You can switch back to Developer mode anytime.';
+        confirmBtn.className = 'mode-modal-confirm basic-confirm';
+        confirmBtn.textContent = 'Switch to Basic';
+    }
+
+    modal.style.display = 'flex';
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function modeModalConfirm() {
+    document.getElementById('modeSwitchModal').style.display = 'none';
+    isDevMode = !isDevMode;
+    applyUserMode();
+    pendingModeSwitch = false;
+}
+
+function modeModalCancel() {
+    document.getElementById('modeSwitchModal').style.display = 'none';
+    pendingModeSwitch = false;
+}
 
 // ============================================================
 // KAYO — Kernel Aware Yielding Orchestrator
