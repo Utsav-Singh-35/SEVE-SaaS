@@ -32,7 +32,8 @@ requests.packages.urllib3.disable_warnings()
 # ── Constants ──────────────────────────────────────────────────────────────────
 
 SENSITIVE_HEADERS = [
-    "x-content-type-options",
+    # x-content-type-options handled separately by check_content_type_sniffing
+    # to avoid duplicate findings
     "x-frame-options",
     "strict-transport-security",
     "content-security-policy",
@@ -50,11 +51,24 @@ ERROR_PATTERNS = [
 
 COMMON_PORTS = [
     (21, "FTP"), (22, "SSH"), (23, "Telnet"), (25, "SMTP"),
-    (80, "HTTP"), (443, "HTTPS"), (3000, "Node/Dev"),
+    # 80 and 443 intentionally excluded — standard web ports, not vulnerabilities
+    (3000, "Node/Dev"),
     (3306, "MySQL"), (5000, "Flask/Dev"), (5432, "PostgreSQL"),
     (6379, "Redis"), (8080, "HTTP-Alt"), (8443, "HTTPS-Alt"),
     (27017, "MongoDB"), (9200, "Elasticsearch"),
 ]
+
+# Domains that are infrastructure/CDN — SPF/DMARC checks are irrelevant on these
+CDN_DOMAINS = [
+    "cloudfront.net", "amazonaws.com", "azurewebsites.net", "azurefd.net",
+    "cloudflare.net", "fastly.net", "akamaiedge.net", "akamaized.net",
+    "googleusercontent.com", "appspot.com", "run.app", "web.app",
+    "vercel.app", "netlify.app", "pages.dev", "github.io", "herokuapp.com",
+    "railway.app", "render.com", "fly.dev",
+]
+
+def is_cdn_domain(host):
+    return any(host.endswith(cdn) for cdn in CDN_DOMAINS)
 
 COMMON_SUBDOMAINS = [
     "api", "admin", "dev", "staging", "test", "mail",
@@ -289,29 +303,34 @@ def check_ssl(host, timeout=8):
 def check_dns(host, timeout=4):
     findings = []
 
-    try:
-        import subprocess
-        result = subprocess.run(
-            ["nslookup", "-type=TXT", host],
-            capture_output=True, text=True, timeout=timeout
-        )
-        output = result.stdout.lower()
-        if "v=spf1" not in output:
-            findings.append({
-                "severity": "medium", "endpoint": host,
-                "type": "Missing SPF Record",
-                "description": "No SPF DNS record found. Domain is vulnerable to email spoofing.",
-                "fix": "Add SPF TXT record: 'v=spf1 include:yourmailprovider.com ~all'",
-            })
-        if "v=dmarc1" not in output:
-            findings.append({
-                "severity": "medium", "endpoint": host,
-                "type": "Missing DMARC Record",
-                "description": "No DMARC record found. Attackers can spoof emails from your domain.",
-                "fix": "Add DMARC TXT record at _dmarc.yourdomain.com: 'v=DMARC1; p=reject;'",
-            })
-    except Exception:
-        pass
+    # Skip SPF/DMARC on CDN/infrastructure domains — they don't send email
+    if is_cdn_domain(host):
+        print(json.dumps({"progress": True, "url": host,
+                          "status": f"Skipping SPF/DMARC — {host} is a CDN domain"}), flush=True)
+    else:
+        try:
+            import subprocess
+            result = subprocess.run(
+                ["nslookup", "-type=TXT", host],
+                capture_output=True, text=True, timeout=timeout
+            )
+            output = result.stdout.lower()
+            if "v=spf1" not in output:
+                findings.append({
+                    "severity": "medium", "endpoint": host,
+                    "type": "Missing SPF Record",
+                    "description": "No SPF DNS record found. Domain is vulnerable to email spoofing.",
+                    "fix": "Add SPF TXT record: 'v=spf1 include:yourmailprovider.com ~all'",
+                })
+            if "v=dmarc1" not in output:
+                findings.append({
+                    "severity": "medium", "endpoint": host,
+                    "type": "Missing DMARC Record",
+                    "description": "No DMARC record found. Attackers can spoof emails from your domain.",
+                    "fix": "Add DMARC TXT record at _dmarc.yourdomain.com: 'v=DMARC1; p=reject;'",
+                })
+        except Exception:
+            pass
 
     live_subs = []
     def check_sub(sub):
@@ -438,30 +457,32 @@ def check_http_methods(base_url, timeout=6):
     for method in ["TRACE", "DELETE", "OPTIONS"]:
         try:
             r = requests.request(method, base_url, timeout=timeout, verify=False)
-            if r.status_code < 405:
-                if method == "TRACE":
+            # 405 = Method Not Allowed (correct), 403 = Forbidden (also blocked)
+            # Only flag if server actually processes the request (2xx or 3xx)
+            if method == "TRACE" and r.status_code < 400:
+                findings.append({
+                    "severity": "medium", "endpoint": "/",
+                    "type": "TRACE Method Enabled",
+                    "description": "HTTP TRACE enabled — allows Cross-Site Tracing (XST) to steal cookies.",
+                    "fix": "Disable TRACE: 'TraceEnable Off' (Apache) or 'deny TRACE' (nginx).",
+                })
+            elif method == "DELETE" and r.status_code < 400:
+                # Only flag 2xx/3xx — 403/405 means it's blocked
+                findings.append({
+                    "severity": "high", "endpoint": "/",
+                    "type": "DELETE Method Allowed",
+                    "description": f"HTTP DELETE returned {r.status_code} on root path — may allow unauthenticated deletion.",
+                    "fix": "Restrict DELETE to authenticated, authorized users only.",
+                })
+            elif method == "OPTIONS" and r.status_code < 400:
+                allowed = r.headers.get("allow", r.headers.get("Allow", ""))
+                if allowed and "TRACE" in allowed.upper():
                     findings.append({
-                        "severity": "medium", "endpoint": "/",
-                        "type": "TRACE Method Enabled",
-                        "description": "HTTP TRACE enabled — allows Cross-Site Tracing (XST) to steal cookies.",
-                        "fix": "Disable TRACE: 'TraceEnable Off' (Apache) or 'deny TRACE' (nginx).",
+                        "severity": "low", "endpoint": "/",
+                        "type": "HTTP Methods Disclosed",
+                        "description": f"OPTIONS reveals TRACE in allowed methods: {allowed}",
+                        "fix": "Remove TRACE from allowed methods list.",
                     })
-                elif method == "DELETE":
-                    findings.append({
-                        "severity": "high", "endpoint": "/",
-                        "type": "DELETE Method Allowed",
-                        "description": "HTTP DELETE accepted on root path without authentication.",
-                        "fix": "Restrict DELETE to authenticated, authorized users only.",
-                    })
-                elif method == "OPTIONS":
-                    allowed = r.headers.get("allow", r.headers.get("Allow", ""))
-                    if allowed:
-                        findings.append({
-                            "severity": "low", "endpoint": "/",
-                            "type": "HTTP Methods Disclosed",
-                            "description": f"OPTIONS reveals allowed methods: {allowed}",
-                            "fix": "Restrict OPTIONS to necessary methods. Remove TRACE from allowed list.",
-                        })
         except Exception:
             pass
     return findings
