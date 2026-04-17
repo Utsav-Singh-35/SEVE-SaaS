@@ -4488,6 +4488,12 @@ function kayoRenderResults(result) {
         });
     }
 
+    // Pre-fill stress test and monitor with scanned URL
+    const stressUrlEl = document.getElementById('stressUrl');
+    const monitorUrlEl = document.getElementById('monitorUrl');
+    if (stressUrlEl && !stressUrlEl.value) stressUrlEl.value = result.base_url || '';
+    if (monitorUrlEl && !monitorUrlEl.value) monitorUrlEl.value = result.base_url || '';
+
     const findings = result.findings || [];
     const critical = findings.filter(f => f.severity === 'critical').length;
     const high = findings.filter(f => f.severity === 'high').length;
