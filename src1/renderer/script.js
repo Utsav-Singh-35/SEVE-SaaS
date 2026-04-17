@@ -4039,6 +4039,23 @@ async function stressStop() {
     await window.electronAPI.kayoStressStop();
 }
 
+function stressClear() {
+    // Reset all UI to initial state
+    document.getElementById('stressProgress').style.display = 'none';
+    document.getElementById('stressResult').style.display = 'none';
+    document.getElementById('stressRps').textContent = '0';
+    document.getElementById('stressTotal').textContent = '0';
+    document.getElementById('stressErrorRate').textContent = '0%';
+    document.getElementById('stressLatency').textContent = '0ms';
+    document.getElementById('stressStartBtn').disabled = false;
+    document.getElementById('stressStartBtn').innerHTML = '<i data-lucide="zap"></i> Start Test';
+    document.getElementById('stressStopBtn').style.display = 'none';
+    stressRunning = false;
+    stressUnsubs.forEach(u => u());
+    stressUnsubs = [];
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
 function renderStressResult(r) {
     const verdictColor = r.verdict === 'RESILIENT' ? '#00ff88' : r.verdict === 'DEGRADED' ? '#ffdc00' : '#ff4444';
     const el = document.getElementById('stressResult');
