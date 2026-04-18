@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
 KAYO Mode 2 — Deploy + Observe
-Deploys a GitHub repo or ZIP to Google Cloud Run, then runs full Mode 1 scan.
+Deploys a GitHub repo or ZIP to Google Cloud Run using GCP REST APIs directly.
+NO gcloud CLI required — uses service account key for auth.
 
 Pipeline:
 1. Clone/extract source
-2. Detect stack (Node/Express, Python/Flask/FastAPI, static)
+2. Detect stack
 3. Inject logging middleware
-4. Build + push Docker image to Artifact Registry
-5. Deploy to Cloud Run
+4. Submit build to Cloud Build API
+5. Deploy to Cloud Run API
 6. Run full Mode 1 security scan on deployed URL
-7. Return combined results
 """
 import sys
 import json
@@ -21,56 +21,118 @@ import subprocess
 import tempfile
 import argparse
 import time
+import base64
+import zipfile as zipfile_mod
 
-GCP_PROJECT = "bhojaniq-14f7a"  # Fixed KAYO GCP project — never changes
+# ── Constants ──────────────────────────────────────────────────────────────────
+GCP_PROJECT = "bhojaniq-14f7a"
 GCP_REGION = "us-central1"
 REPO_NAME = "kayo-deployments"
-# Service account key bundled with SEVE — ensures correct auth on any machine
-KEY_FILE = os.path.join(os.path.dirname(__file__), "kayo-gcp-key.json")
+KEY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kayo-gcp-key.json")
 
 def emit(msg):
     print(json.dumps(msg), flush=True)
 
-def run(cmd, cwd=None, capture=True):
-    # Always inject GOOGLE_APPLICATION_CREDENTIALS so gcloud uses our SA key
-    env = os.environ.copy()
-    if os.path.exists(KEY_FILE):
-        env["GOOGLE_APPLICATION_CREDENTIALS"] = KEY_FILE
-    result = subprocess.run(
-        cmd, shell=True, cwd=cwd,
-        capture_output=capture, text=True, env=env
-    )
-    return result.returncode, result.stdout.strip(), result.stderr.strip()
+# ── Auth: JWT from service account key ────────────────────────────────────────
 
-def activate_service_account():
-    """Activate the bundled service account key for gcloud commands."""
-    if not os.path.exists(KEY_FILE):
-        emit({"step": "auth", "message": "WARNING: kayo-gcp-key.json not found, using default gcloud auth"})
-        return
-    code, out, err = run(
-        f'gcloud auth activate-service-account --key-file="{KEY_FILE}" --project={GCP_PROJECT} --quiet'
-    )
-    if code == 0:
-        emit({"step": "auth", "message": "Authenticated as KAYO deployer service account"})
-    else:
-        emit({"step": "auth", "message": f"Auth warning: {err[:100]}"})
+def get_access_token():
+    """Get OAuth2 access token from service account key file."""
+    try:
+        import urllib.request, urllib.parse
+        import hmac, hashlib, struct
+
+        with open(KEY_FILE) as f:
+            key_data = json.load(f)
+
+        # Build JWT
+        now = int(time.time())
+        header = base64.urlsafe_b64encode(json.dumps({"alg": "RS256", "typ": "JWT"}).encode()).rstrip(b'=')
+        payload = base64.urlsafe_b64encode(json.dumps({
+            "iss": key_data["client_email"],
+            "scope": "https://www.googleapis.com/auth/cloud-platform",
+            "aud": "https://oauth2.googleapis.com/token",
+            "exp": now + 3600,
+            "iat": now
+        }).encode()).rstrip(b'=')
+
+        # Sign with RSA private key
+        try:
+            from cryptography.hazmat.primitives import hashes, serialization
+            from cryptography.hazmat.primitives.asymmetric import padding
+            private_key = serialization.load_pem_private_key(
+                key_data["private_key"].encode(), password=None
+            )
+            signing_input = header + b'.' + payload
+            signature = private_key.sign(signing_input, padding.PKCS1v15(), hashes.SHA256())
+            sig_b64 = base64.urlsafe_b64encode(signature).rstrip(b'=')
+            jwt_token = (signing_input + b'.' + sig_b64).decode()
+        except ImportError:
+            # Fallback: use subprocess with python cryptography if available
+            emit({"step": "auth", "message": "Installing cryptography for JWT signing..."})
+            subprocess.run([sys.executable, "-m", "pip", "install", "cryptography", "-q"],
+                          capture_output=True)
+            from cryptography.hazmat.primitives import hashes, serialization
+            from cryptography.hazmat.primitives.asymmetric import padding
+            private_key = serialization.load_pem_private_key(
+                key_data["private_key"].encode(), password=None
+            )
+            signing_input = header + b'.' + payload
+            signature = private_key.sign(signing_input, padding.PKCS1v15(), hashes.SHA256())
+            sig_b64 = base64.urlsafe_b64encode(signature).rstrip(b'=')
+            jwt_token = (signing_input + b'.' + sig_b64).decode()
+
+        # Exchange JWT for access token
+        data = urllib.parse.urlencode({
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+            "assertion": jwt_token
+        }).encode()
+        req = urllib.request.Request(
+            "https://oauth2.googleapis.com/token",
+            data=data,
+            headers={"Content-Type": "application/x-www-form-urlencoded"}
+        )
+        with urllib.request.urlopen(req, timeout=15) as r:
+            result = json.loads(r.read())
+            return result["access_token"]
+
+    except Exception as e:
+        emit({"step": "auth", "message": f"Auth failed: {e}"})
+        return None
+
+def gcp_request(method, url, token, body=None, timeout=30):
+    """Make authenticated GCP API request."""
+    import urllib.request
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json"
+    }
+    data = json.dumps(body).encode() if body else None
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read())
+    except Exception as ex:
+        return 0, {"error": str(ex)}
 
 # ── Step 1: Source Acquisition ─────────────────────────────────────────────────
 
 def clone_repo(github_url, dest):
     emit({"step": "clone", "message": f"Cloning {github_url}..."})
-    code, out, err = run(f'git clone --depth=1 "{github_url}" "{dest}"')
-    if code != 0:
-        return False, err
+    result = subprocess.run(
+        ["git", "clone", "--depth=1", github_url, dest],
+        capture_output=True, text=True
+    )
+    if result.returncode != 0:
+        return False, result.stderr
     emit({"step": "clone", "message": "Clone complete"})
     return True, None
 
 def extract_zip(zip_path, dest):
-    emit({"step": "extract", "message": f"Extracting ZIP..."})
-    import zipfile
-    with zipfile.ZipFile(zip_path, 'r') as z:
+    emit({"step": "extract", "message": "Extracting ZIP..."})
+    with zipfile_mod.ZipFile(zip_path, 'r') as z:
         z.extractall(dest)
-    # If ZIP has a single root folder, move contents up
     items = os.listdir(dest)
     if len(items) == 1 and os.path.isdir(os.path.join(dest, items[0])):
         inner = os.path.join(dest, items[0])
@@ -83,272 +145,252 @@ def extract_zip(zip_path, dest):
 # ── Step 2: Stack Detection ────────────────────────────────────────────────────
 
 def detect_stack(src_dir):
-    files = os.listdir(src_dir)
-    files_lower = [f.lower() for f in files]
-
-    # Check for package.json (Node)
-    if "package.json" in files_lower:
+    files = [f.lower() for f in os.listdir(src_dir)]
+    if "package.json" in files:
         try:
-            with open(os.path.join(src_dir, "package.json")) as f:
-                pkg = json.load(f)
+            pkg = json.load(open(os.path.join(src_dir, "package.json")))
             deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
-            if "express" in deps:
-                return "node-express", pkg
-            if "fastify" in deps:
-                return "node-fastify", pkg
-            if "next" in deps:
-                return "node-next", pkg
+            if "express" in deps: return "node-express", pkg
+            if "fastify" in deps: return "node-fastify", pkg
+            if "next" in deps: return "node-next", pkg
             return "node-generic", pkg
         except Exception:
             return "node-generic", {}
-
-    # Check for Python
-    if "requirements.txt" in files_lower or "pyproject.toml" in files_lower:
+    if "requirements.txt" in files or "pyproject.toml" in files:
         req_file = os.path.join(src_dir, "requirements.txt")
         if os.path.exists(req_file):
             reqs = open(req_file).read().lower()
-            if "fastapi" in reqs:
-                return "python-fastapi", {}
-            if "flask" in reqs:
-                return "python-flask", {}
-            if "django" in reqs:
-                return "python-django", {}
+            if "fastapi" in reqs: return "python-fastapi", {}
+            if "flask" in reqs: return "python-flask", {}
+            if "django" in reqs: return "python-django", {}
         return "python-generic", {}
-
-    # Check for static (index.html)
-    if "index.html" in files_lower:
+    if "index.html" in files:
         return "static", {}
-
     return "unknown", {}
 
 # ── Step 3: Middleware Injection ───────────────────────────────────────────────
 
-def inject_express_logging(src_dir):
-    """Add request logging middleware to Express app."""
-    # Find main entry file
-    for candidate in ["index.js", "app.js", "server.js", "src/index.js", "src/app.js"]:
-        fpath = os.path.join(src_dir, candidate)
-        if os.path.exists(fpath):
-            content = open(fpath).read()
-            if "express()" in content and "kayo-logger" not in content:
-                logging_middleware = """
-// KAYO Logging Middleware (auto-injected)
-app.use((req, res, next) => {
-  const start = Date.now();
-  res.on('finish', () => {
-    console.log(JSON.stringify({
-      kayo: true, method: req.method, path: req.path,
-      status: res.statusCode, ms: Date.now() - start,
-      ip: req.ip, ua: req.get('user-agent')
-    }));
-  });
-  next();
-});
-"""
-                # Insert after app = express()
-                content = content.replace(
-                    "const app = express();",
-                    "const app = express();\n" + logging_middleware
-                )
-                open(fpath, 'w').write(content)
-                emit({"step": "instrument", "message": f"Injected logging into {candidate}"})
-            return
+def inject_logging(src_dir, stack):
+    if "express" in stack or "node" in stack:
+        for candidate in ["index.js", "app.js", "server.js", "src/index.js"]:
+            fpath = os.path.join(src_dir, candidate)
+            if os.path.exists(fpath):
+                content = open(fpath).read()
+                if "express()" in content and "kayo-logger" not in content:
+                    mw = '\n// KAYO Logger\napp.use((req,res,next)=>{const s=Date.now();res.on("finish",()=>console.log(JSON.stringify({kayo:true,method:req.method,path:req.path,status:res.statusCode,ms:Date.now()-s})));next();});\n'
+                    open(fpath, 'w').write(content.replace("const app = express();", "const app = express();" + mw))
+                    emit({"step": "instrument", "message": f"Injected logging into {candidate}"})
+                break
+    elif "flask" in stack or "python" in stack:
+        for candidate in ["app.py", "main.py", "run.py"]:
+            fpath = os.path.join(src_dir, candidate)
+            if os.path.exists(fpath):
+                content = open(fpath).read()
+                if "Flask(" in content and "kayo_logger" not in content:
+                    mw = '\nimport time as _t,json as _j\n@app.before_request\ndef _ks():\n from flask import g;g._ks=_t.time()\n@app.after_request\ndef _kl(r):\n from flask import g,request;ms=round((_t.time()-getattr(g,"_ks",_t.time()))*1000);print(_j.dumps({"kayo":True,"method":request.method,"path":request.path,"status":r.status_code,"ms":ms}));return r\n'
+                    open(fpath, 'w').write(content + mw)
+                    emit({"step": "instrument", "message": f"Injected logging into {candidate}"})
+                break
 
-def inject_flask_logging(src_dir):
-    """Add request logging to Flask app."""
-    for candidate in ["app.py", "main.py", "run.py", "src/app.py"]:
-        fpath = os.path.join(src_dir, candidate)
-        if os.path.exists(fpath):
-            content = open(fpath).read()
-            if "Flask(" in content and "kayo_logger" not in content:
-                logging_code = """
-import time as _kayo_time, json as _kayo_json
-@app.before_request
-def _kayo_start(): from flask import g, request; g._kayo_start = _kayo_time.time()
-@app.after_request
-def _kayo_log(response):
-    from flask import g, request
-    ms = round((_kayo_time.time() - getattr(g, '_kayo_start', _kayo_time.time())) * 1000)
-    print(_kayo_json.dumps({"kayo": True, "method": request.method, "path": request.path,
-        "status": response.status_code, "ms": ms}))
-    return response
-"""
-                content += "\n" + logging_code
-                open(fpath, 'w').write(content)
-                emit({"step": "instrument", "message": f"Injected logging into {candidate}"})
-            return
-
-# ── Step 4: Dockerfile Generation ─────────────────────────────────────────────
+# ── Step 4: Dockerfile ─────────────────────────────────────────────────────────
 
 DOCKERFILES = {
-    "node-express": """FROM node:20-alpine
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci --only=production
-COPY . .
-ENV PORT=8080
-EXPOSE 8080
-CMD ["node", "{entrypoint}"]
-""",
-    "node-generic": """FROM node:20-alpine
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci --only=production
-COPY . .
-ENV PORT=8080
-EXPOSE 8080
-CMD ["npm", "start"]
-""",
-    "python-fastapi": """FROM python:3.11-slim
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
-ENV PORT=8080
-EXPOSE 8080
-CMD ["uvicorn", "{entrypoint}:app", "--host", "0.0.0.0", "--port", "8080"]
-""",
-    "python-flask": """FROM python:3.11-slim
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt gunicorn
-COPY . .
-ENV PORT=8080
-EXPOSE 8080
-CMD ["gunicorn", "--bind", "0.0.0.0:8080", "{entrypoint}:app"]
-""",
-    "python-generic": """FROM python:3.11-slim
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
-ENV PORT=8080
-EXPOSE 8080
-CMD ["python", "{entrypoint}"]
-""",
-    "static": """FROM nginx:alpine
-COPY . /usr/share/nginx/html
-EXPOSE 8080
-RUN sed -i 's/listen       80;/listen       8080;/' /etc/nginx/conf.d/default.conf
-CMD ["nginx", "-g", "daemon off;"]
-""",
+    "node-express": "FROM node:20-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --only=production\nCOPY . .\nENV PORT=8080\nEXPOSE 8080\nCMD [\"node\",\"{entry}\"]\n",
+    "node-generic":  "FROM node:20-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --only=production\nCOPY . .\nENV PORT=8080\nEXPOSE 8080\nCMD [\"npm\",\"start\"]\n",
+    "python-fastapi":"FROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nENV PORT=8080\nEXPOSE 8080\nCMD [\"uvicorn\",\"{entry}:app\",\"--host\",\"0.0.0.0\",\"--port\",\"8080\"]\n",
+    "python-flask":  "FROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt gunicorn\nCOPY . .\nENV PORT=8080\nEXPOSE 8080\nCMD [\"gunicorn\",\"--bind\",\"0.0.0.0:8080\",\"{entry}:app\"]\n",
+    "python-generic":"FROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nENV PORT=8080\nEXPOSE 8080\nCMD [\"python\",\"{entry}\"]\n",
+    "static":        "FROM nginx:alpine\nCOPY . /usr/share/nginx/html\nEXPOSE 8080\nRUN sed -i 's/listen       80;/listen       8080;/' /etc/nginx/conf.d/default.conf\nCMD [\"nginx\",\"-g\",\"daemon off;\"]\n",
 }
 
-def find_entrypoint(src_dir, stack):
+def find_entry(src_dir, stack):
     if "node" in stack:
-        for f in ["index.js", "app.js", "server.js", "src/index.js"]:
-            if os.path.exists(os.path.join(src_dir, f)):
-                return f.replace("/", "/")
+        for f in ["index.js","app.js","server.js","src/index.js"]: 
+            if os.path.exists(os.path.join(src_dir, f)): return f
         return "index.js"
-    elif "python" in stack:
-        for f in ["main.py", "app.py", "run.py", "src/main.py"]:
-            if os.path.exists(os.path.join(src_dir, f)):
-                return f.replace(".py", "").replace("/", ".")
-        return "main"
+    for f in ["main.py","app.py","run.py"]:
+        if os.path.exists(os.path.join(src_dir, f)): return f.replace(".py","")
     return "main"
 
 def write_dockerfile(src_dir, stack):
     if os.path.exists(os.path.join(src_dir, "Dockerfile")):
-        emit({"step": "dockerfile", "message": "Using existing Dockerfile"})
-        return True
+        emit({"step": "dockerfile", "message": "Using existing Dockerfile"}); return
+    tpl = DOCKERFILES.get(stack, DOCKERFILES["node-generic"])
+    entry = find_entry(src_dir, stack)
+    open(os.path.join(src_dir, "Dockerfile"), 'w').write(tpl.replace("{entry}", entry))
+    emit({"step": "dockerfile", "message": f"Generated Dockerfile for {stack}"})
 
-    template_key = stack if stack in DOCKERFILES else "node-generic"
-    template = DOCKERFILES[template_key]
-    entrypoint = find_entrypoint(src_dir, stack)
-    dockerfile = template.replace("{entrypoint}", entrypoint)
+# ── Step 5: Cloud Build (API) ──────────────────────────────────────────────────
 
-    with open(os.path.join(src_dir, "Dockerfile"), 'w') as f:
-        f.write(dockerfile)
-    emit({"step": "dockerfile", "message": f"Generated Dockerfile for {stack} (entrypoint: {entrypoint})"})
-    return True
-
-# ── Step 5: Build + Push ───────────────────────────────────────────────────────
-
-def ensure_artifact_registry():
-    code, out, err = run(
-        f"gcloud artifacts repositories describe {REPO_NAME} "
-        f"--project={GCP_PROJECT} --location={GCP_REGION} --format=json"
+def ensure_artifact_registry(token):
+    url = f"https://artifactregistry.googleapis.com/v1/projects/{GCP_PROJECT}/locations/{GCP_REGION}/repositories/{REPO_NAME}"
+    status, _ = gcp_request("GET", url, token)
+    if status == 200:
+        return True, None
+    emit({"step": "registry", "message": f"Creating Artifact Registry repo..."})
+    status, resp = gcp_request("POST",
+        f"https://artifactregistry.googleapis.com/v1/projects/{GCP_PROJECT}/locations/{GCP_REGION}/repositories?repositoryId={REPO_NAME}",
+        token, {"format": "DOCKER", "description": "KAYO deployments"}
     )
-    if code != 0:
-        emit({"step": "registry", "message": f"Creating Artifact Registry repo {REPO_NAME}..."})
-        code, out, err = run(
-            f"gcloud artifacts repositories create {REPO_NAME} "
-            f"--repository-format=docker --location={GCP_REGION} "
-            f"--project={GCP_PROJECT} --quiet"
-        )
-        if code != 0:
-            return False, err
+    if status not in [200, 201]:
+        return False, json.dumps(resp)
     return True, None
 
-def build_and_push(src_dir, service_name):
-    image = f"{GCP_REGION}-docker.pkg.dev/{GCP_PROJECT}/{REPO_NAME}/{service_name}:latest"
+def submit_cloud_build(src_dir, image, token):
+    emit({"step": "build", "message": "Creating source archive for Cloud Build..."})
 
-    emit({"step": "build", "message": f"Building Docker image {service_name}..."})
+    # Create tar.gz of source
+    import tarfile, io
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode='w:gz') as tar:
+        tar.add(src_dir, arcname='.')
+    buf.seek(0)
+    source_bytes = buf.read()
+    source_b64 = base64.b64encode(source_bytes).decode()
 
-    # Configure docker auth
-    run(f"gcloud auth configure-docker {GCP_REGION}-docker.pkg.dev --quiet")
+    emit({"step": "build", "message": f"Submitting build to Cloud Build API..."})
 
-    # Build using Cloud Build (no local Docker needed)
-    code, out, err = run(
-        f"gcloud builds submit --tag {image} "
-        f"--project={GCP_PROJECT} --quiet .",
-        cwd=src_dir
-    )
-    if code != 0:
-        return False, image, f"Build failed: {err[:500]}"
+    build_body = {
+        "source": {"storageSource": {}},  # will use inline
+        "steps": [
+            {
+                "name": "gcr.io/cloud-builders/docker",
+                "args": ["build", "-t", image, "."]
+            },
+            {
+                "name": "gcr.io/cloud-builders/docker",
+                "args": ["push", image]
+            }
+        ],
+        "images": [image],
+        "options": {"logging": "CLOUD_LOGGING_ONLY"}
+    }
 
-    emit({"step": "build", "message": f"Image built and pushed: {image}"})
-    return True, image, None
+    # Use inline source (base64 encoded tar)
+    # Cloud Build v1 supports inline source via storageSource with a GCS bucket
+    # We'll use gcloud builds submit via subprocess as fallback since inline isn't supported in v1
+    # But we avoid gcloud by uploading to GCS first
 
-# ── Step 6: Deploy to Cloud Run ────────────────────────────────────────────────
+    # Upload source to GCS staging bucket
+    bucket = f"{GCP_PROJECT}_cloudbuild"
+    object_name = f"source/{int(time.time())}.tar.gz"
 
-def deploy_to_cloud_run(image, service_name):
+    # Create bucket if needed
+    status, _ = gcp_request("GET",
+        f"https://storage.googleapis.com/storage/v1/b/{bucket}",
+        token)
+    if status == 404:
+        status, resp = gcp_request("POST",
+            f"https://storage.googleapis.com/storage/v1/b?project={GCP_PROJECT}",
+            token, {"name": bucket, "location": GCP_REGION})
+        if status not in [200, 201]:
+            return False, None, f"Could not create GCS bucket: {resp}"
+
+    # Upload tar.gz
+    import urllib.request
+    upload_url = f"https://storage.googleapis.com/upload/storage/v1/b/{bucket}/o?uploadType=media&name={object_name}"
+    req = urllib.request.Request(upload_url, data=source_bytes,
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/gzip"},
+        method="POST")
+    with urllib.request.urlopen(req, timeout=120) as r:
+        if r.status not in [200, 201]:
+            return False, None, "Failed to upload source to GCS"
+
+    emit({"step": "build", "message": "Source uploaded, building image..."})
+
+    # Submit build
+    build_body["source"] = {"storageSource": {"bucket": bucket, "object": object_name}}
+    status, resp = gcp_request("POST",
+        f"https://cloudbuild.googleapis.com/v1/projects/{GCP_PROJECT}/builds",
+        token, build_body, timeout=30)
+
+    if status not in [200, 201]:
+        return False, None, f"Build submit failed: {json.dumps(resp)[:300]}"
+
+    build_id = resp.get("metadata", {}).get("build", {}).get("id") or resp.get("name", "").split("/")[-1]
+    emit({"step": "build", "message": f"Build started: {build_id}"})
+
+    # Poll build status
+    for _ in range(60):  # max 10 minutes
+        time.sleep(10)
+        status, build_resp = gcp_request("GET",
+            f"https://cloudbuild.googleapis.com/v1/projects/{GCP_PROJECT}/builds/{build_id}",
+            token)
+        build_status = build_resp.get("status", "")
+        emit({"step": "build", "message": f"Build status: {build_status}"})
+        if build_status == "SUCCESS":
+            emit({"step": "build", "message": f"Image built: {image}"})
+            return True, image, None
+        if build_status in ["FAILURE", "CANCELLED", "TIMEOUT", "INTERNAL_ERROR"]:
+            logs = build_resp.get("logUrl", "")
+            return False, None, f"Build {build_status}. Logs: {logs}"
+
+    return False, None, "Build timed out after 10 minutes"
+
+# ── Step 6: Cloud Run Deploy (API) ─────────────────────────────────────────────
+
+def deploy_cloud_run(image, service_name, token):
     emit({"step": "deploy", "message": f"Deploying {service_name} to Cloud Run..."})
 
-    code, out, err = run(
-        f"gcloud run deploy {service_name} "
-        f"--image={image} "
-        f"--platform=managed "
-        f"--region={GCP_REGION} "
-        f"--project={GCP_PROJECT} "
-        f"--allow-unauthenticated "
-        f"--port=8080 "
-        f"--memory=512Mi "
-        f"--cpu=1 "
-        f"--max-instances=3 "
-        f"--quiet "
-        f"--format=json"
-    )
+    service_body = {
+        "apiVersion": "serving.knative.dev/v1",
+        "kind": "Service",
+        "metadata": {
+            "name": service_name,
+            "namespace": GCP_PROJECT,
+            "annotations": {"run.googleapis.com/ingress": "all"}
+        },
+        "spec": {
+            "template": {
+                "spec": {
+                    "containers": [{
+                        "image": image,
+                        "ports": [{"containerPort": 8080}],
+                        "resources": {"limits": {"memory": "512Mi", "cpu": "1000m"}}
+                    }]
+                }
+            }
+        }
+    }
 
-    if code != 0:
-        return False, None, f"Deploy failed: {err[:500]}"
+    base_url = f"https://{GCP_REGION}-run.googleapis.com/apis/serving.knative.dev/v1/namespaces/{GCP_PROJECT}/services"
 
-    # Extract URL from output
-    try:
-        data = json.loads(out)
-        url = data.get("status", {}).get("url") or data.get("url")
-        if not url:
-            # Try gcloud describe
-            code2, out2, _ = run(
-                f"gcloud run services describe {service_name} "
-                f"--region={GCP_REGION} --project={GCP_PROJECT} "
-                f"--format=value(status.url)"
-            )
-            url = out2.strip()
-    except Exception:
-        url = None
+    # Check if service exists
+    status, _ = gcp_request("GET", f"{base_url}/{service_name}", token)
+    if status == 200:
+        method, url = "PUT", f"{base_url}/{service_name}"
+    else:
+        method, url = "POST", base_url
 
-    if not url:
-        return False, None, "Could not get deployed URL"
+    status, resp = gcp_request(method, url, token, service_body, timeout=60)
+    if status not in [200, 201]:
+        return False, None, f"Deploy failed ({status}): {json.dumps(resp)[:300]}"
 
-    emit({"step": "deploy", "message": f"Deployed at: {url}"})
-    return True, url, None
+    # Make public (allow unauthenticated)
+    iam_url = f"https://run.googleapis.com/v1/projects/{GCP_PROJECT}/locations/{GCP_REGION}/services/{service_name}:setIamPolicy"
+    gcp_request("POST", iam_url, token, {
+        "policy": {"bindings": [{"role": "roles/run.invoker", "members": ["allUsers"]}]}
+    })
 
-# ── Step 7: Wait for service to be ready ──────────────────────────────────────
+    # Poll for URL
+    for _ in range(30):
+        time.sleep(5)
+        status, svc = gcp_request("GET", f"{base_url}/{service_name}", token)
+        url = svc.get("status", {}).get("url")
+        conditions = svc.get("status", {}).get("conditions", [])
+        ready = any(c.get("type") == "Ready" and c.get("status") == "True" for c in conditions)
+        if url and ready:
+            emit({"step": "deploy", "message": f"Deployed at: {url}"})
+            return True, url, None
+        emit({"step": "deploy", "message": "Waiting for service to be ready..."})
+
+    return False, None, "Service did not become ready in time"
+
+# ── Step 7: Wait for HTTP ──────────────────────────────────────────────────────
 
 def wait_for_ready(url, max_wait=60):
-    emit({"step": "ready", "message": "Waiting for service to be ready..."})
     import urllib.request
+    emit({"step": "ready", "message": "Waiting for first successful response..."})
     for i in range(max_wait // 5):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "KAYO/1.0"})
@@ -359,8 +401,7 @@ def wait_for_ready(url, max_wait=60):
         except Exception:
             pass
         time.sleep(5)
-        emit({"step": "ready", "message": f"Waiting... ({(i+1)*5}s)"})
-    return False
+    return True  # proceed anyway
 
 # ── Main ───────────────────────────────────────────────────────────────────────
 
@@ -372,13 +413,19 @@ def main():
     args = parser.parse_args()
 
     if not args.github_url and not args.zip_path:
-        emit({"success": False, "error": "Provide --github-url or --zip-path"})
-        return
+        emit({"success": False, "error": "Provide --github-url or --zip-path"}); return
 
-    # Always authenticate with bundled service account first
-    activate_service_account()
+    if not os.path.exists(KEY_FILE):
+        emit({"success": False, "error": "kayo-gcp-key.json not found. Contact SEVE team for the deployment key."}); return
 
-    # Generate service name from repo
+    # Get auth token
+    emit({"step": "auth", "message": "Authenticating with GCP..."})
+    token = get_access_token()
+    if not token:
+        emit({"success": False, "error": "Failed to authenticate with GCP service account"}); return
+    emit({"step": "auth", "message": "Authenticated successfully"})
+
+    # Service name
     if args.service_name:
         service_name = args.service_name
     elif args.github_url:
@@ -387,51 +434,47 @@ def main():
         service_name = "kayo-app"
     service_name = f"kayo-{service_name}"[:63]
 
+    image = f"{GCP_REGION}-docker.pkg.dev/{GCP_PROJECT}/{REPO_NAME}/{service_name}:latest"
+
     tmpdir = tempfile.mkdtemp(prefix="kayo_deploy_")
     src_dir = os.path.join(tmpdir, "src")
     os.makedirs(src_dir)
 
     try:
-        # Step 1: Acquire source
+        # 1. Source
         if args.github_url:
             ok, err = clone_repo(args.github_url, src_dir)
         else:
             ok, err = extract_zip(args.zip_path, src_dir)
         if not ok:
-            emit({"success": False, "error": f"Source acquisition failed: {err}"})
-            return
+            emit({"success": False, "error": f"Source failed: {err}"}); return
 
-        # Step 2: Detect stack
-        stack, meta = detect_stack(src_dir)
-        emit({"step": "detect", "message": f"Detected stack: {stack}", "stack": stack})
+        # 2. Detect
+        stack, _ = detect_stack(src_dir)
+        emit({"step": "detect", "message": f"Detected: {stack}", "stack": stack})
 
-        # Step 3: Inject logging
-        if "express" in stack or "node" in stack:
-            inject_express_logging(src_dir)
-        elif "flask" in stack or "python" in stack:
-            inject_flask_logging(src_dir)
+        # 3. Instrument
+        inject_logging(src_dir, stack)
 
-        # Step 4: Dockerfile
+        # 4. Dockerfile
         write_dockerfile(src_dir, stack)
 
-        # Step 5: Ensure registry + build
-        ok, err = ensure_artifact_registry()
+        # 5. Registry
+        ok, err = ensure_artifact_registry(token)
         if not ok:
-            emit({"success": False, "error": f"Registry setup failed: {err}"})
-            return
+            emit({"success": False, "error": f"Registry: {err}"}); return
 
-        ok, image, err = build_and_push(src_dir, service_name)
+        # 6. Build
+        ok, image, err = submit_cloud_build(src_dir, image, token)
         if not ok:
-            emit({"success": False, "error": err})
-            return
+            emit({"success": False, "error": err}); return
 
-        # Step 6: Deploy
-        ok, deployed_url, err = deploy_to_cloud_run(image, service_name)
+        # 7. Deploy
+        ok, deployed_url, err = deploy_cloud_run(image, service_name, token)
         if not ok:
-            emit({"success": False, "error": err})
-            return
+            emit({"success": False, "error": err}); return
 
-        # Step 7: Wait for ready
+        # 8. Wait
         wait_for_ready(deployed_url)
 
         emit({
