@@ -3899,11 +3899,34 @@ function toggleUserMode() {
 
     if (goingDev) {
         icon.className = 'mode-modal-icon';
-        icon.innerHTML = '<i data-lucide="zap"></i>';
-        title.textContent = 'Switch to Developer Mode?';
-        desc.textContent = 'Developer mode unlocks KAYO Engine and advanced tooling. Only switch if you know what you\'re doing.';
+        icon.innerHTML = '<i data-lucide="shield-alert"></i>';
+        icon.style.background = 'rgba(255,150,0,0.12)';
+        icon.style.borderColor = 'rgba(255,150,0,0.3)';
+        title.textContent = 'KAYO Access Required';
+        desc.innerHTML = `
+            <p style="color:#888;font-size:0.9rem;margin-bottom:20px;">
+                KAYO contains powerful security tools. Enter your credentials to unlock Developer mode.
+            </p>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                <div class="control-group">
+                    <label style="color:#888;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.5px;">User ID</label>
+                    <input type="text" id="kayoUserId" class="malware-path-input" placeholder="Enter user ID" autocomplete="off"
+                           style="margin-top:6px;" onkeydown="if(event.key==='Enter')document.getElementById('kayoPassword').focus()">
+                </div>
+                <div class="control-group">
+                    <label style="color:#888;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.5px;">Password</label>
+                    <input type="password" id="kayoPassword" class="malware-path-input" placeholder="Enter password" autocomplete="off"
+                           style="margin-top:6px;" onkeydown="if(event.key==='Enter')modeModalConfirm()">
+                </div>
+                <div id="kayoAuthError" style="display:none;color:#ff4444;font-size:0.85rem;padding:8px 12px;background:rgba(255,68,68,0.1);border-radius:8px;border:1px solid rgba(255,68,68,0.3);">
+                    ❌ Invalid credentials
+                </div>
+            </div>`;
         confirmBtn.className = 'mode-modal-confirm';
-        confirmBtn.textContent = 'Enable Developer Mode';
+        confirmBtn.textContent = 'Unlock KAYO';
+        confirmBtn.style.display = 'inline-flex';
+        // Focus user ID after modal renders
+        setTimeout(() => document.getElementById('kayoUserId')?.focus(), 100);
     } else {
         icon.className = 'mode-modal-icon basic-icon';
         icon.innerHTML = '<i data-lucide="user"></i>';
@@ -3952,24 +3975,41 @@ const _gm = (() => {
 // ── End Fade Transition ────────────────────────────────────────────────────
 
 function modeModalConfirm() {
+    const goingDev = !isDevMode;
+
+    // Validate credentials when unlocking KAYO
+    if (goingDev) {
+        const userId = document.getElementById('kayoUserId')?.value.trim();
+        const password = document.getElementById('kayoPassword')?.value;
+        const errorEl = document.getElementById('kayoAuthError');
+
+        if (userId !== 'Admin' || password !== '12345') {
+            if (errorEl) errorEl.style.display = 'block';
+            // Shake the confirm button
+            const confirmBtn = document.getElementById('modeSwitchConfirmBtn');
+            if (confirmBtn) {
+                confirmBtn.style.animation = 'none';
+                confirmBtn.offsetHeight;
+                confirmBtn.style.animation = 'shake 0.3s ease';
+            }
+            return; // Don't close modal
+        }
+        if (errorEl) errorEl.style.display = 'none';
+    }
+
     const modal = document.getElementById('modeSwitchModal');
     const confirmBtn = document.getElementById('modeSwitchConfirmBtn');
-
-    // Get confirm button position as wave origin
     const rect = confirmBtn ? confirmBtn.getBoundingClientRect() : null;
-    const ox = rect ? rect.left + rect.width  / 2 : window.innerWidth  / 2;
-    const oy = rect ? rect.top  + rect.height / 2 : window.innerHeight / 2;
+    const ox = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+    const oy = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
 
-    // Hide modal immediately
     modal.style.display = 'none';
     pendingModeSwitch = false;
 
-    // Run glass wave — mode flips at peak
     _gm.run(ox, oy, () => {
         isDevMode = !isDevMode;
         applyUserMode();
         if (typeof lucide !== 'undefined') lucide.createIcons();
-        // Navigate to the relevant section while screen is covered
         if (isDevMode) {
             document.querySelector('[data-section="kayo"]')?.click();
         } else {
