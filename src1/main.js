@@ -1498,9 +1498,8 @@ ipcMain.handle('kayo-deploy', async (_evt, { githubUrl, zipPath, serviceName }) 
     try {
       const pythonExe = process.env.PYTHON || 'python';
       const scriptPath = path.join(__dirname, '..', 'kayo_deploy.py');
-      const GCP_PROJECT = 'bhojaniq-14f7a';
-
-      const args = [scriptPath, '--project', GCP_PROJECT];
+      // GCP project is fixed (bhojaniq-14f7a) — no --project arg needed
+      const args = [scriptPath];
       if (githubUrl) args.push('--github-url', githubUrl);
       if (zipPath) args.push('--zip-path', zipPath);
       if (serviceName) args.push('--service-name', serviceName);

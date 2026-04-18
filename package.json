@@ -112,6 +112,7 @@
       "kayo_stress.py",
       "kayo_monitor.py",
       "kayo_backend_discovery.py",
+      "kayo-gcp-key.json",
       "download_model.py",
       {
         "from": "src1/wipe_utils.py",

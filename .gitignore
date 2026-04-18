@@ -142,3 +142,9 @@ search.log
 wipe_stdout.log
 wipe_stderr.log
 seve_report_input.json
+
+# GCP Service Account Key (bundled with app, never commit to git)
+kayo-gcp-key.json
+
+# KAYO scan history
+kayo_history.json

@@ -22,19 +22,38 @@ import tempfile
 import argparse
 import time
 
-GCP_PROJECT = None
+GCP_PROJECT = "bhojaniq-14f7a"  # Fixed KAYO GCP project — never changes
 GCP_REGION = "us-central1"
 REPO_NAME = "kayo-deployments"
+# Service account key bundled with SEVE — ensures correct auth on any machine
+KEY_FILE = os.path.join(os.path.dirname(__file__), "kayo-gcp-key.json")
 
 def emit(msg):
     print(json.dumps(msg), flush=True)
 
 def run(cmd, cwd=None, capture=True):
+    # Always inject GOOGLE_APPLICATION_CREDENTIALS so gcloud uses our SA key
+    env = os.environ.copy()
+    if os.path.exists(KEY_FILE):
+        env["GOOGLE_APPLICATION_CREDENTIALS"] = KEY_FILE
     result = subprocess.run(
         cmd, shell=True, cwd=cwd,
-        capture_output=capture, text=True
+        capture_output=capture, text=True, env=env
     )
     return result.returncode, result.stdout.strip(), result.stderr.strip()
+
+def activate_service_account():
+    """Activate the bundled service account key for gcloud commands."""
+    if not os.path.exists(KEY_FILE):
+        emit({"step": "auth", "message": "WARNING: kayo-gcp-key.json not found, using default gcloud auth"})
+        return
+    code, out, err = run(
+        f'gcloud auth activate-service-account --key-file="{KEY_FILE}" --project={GCP_PROJECT} --quiet'
+    )
+    if code == 0:
+        emit({"step": "auth", "message": "Authenticated as KAYO deployer service account"})
+    else:
+        emit({"step": "auth", "message": f"Auth warning: {err[:100]}"})
 
 # ── Step 1: Source Acquisition ─────────────────────────────────────────────────
 
@@ -346,22 +365,18 @@ def wait_for_ready(url, max_wait=60):
 # ── Main ───────────────────────────────────────────────────────────────────────
 
 def main():
-    global GCP_PROJECT, GCP_REGION
-
     parser = argparse.ArgumentParser()
     parser.add_argument("--github-url", default=None)
     parser.add_argument("--zip-path", default=None)
-    parser.add_argument("--project", required=True)
-    parser.add_argument("--region", default="us-central1")
     parser.add_argument("--service-name", default=None)
     args = parser.parse_args()
-
-    GCP_PROJECT = args.project
-    GCP_REGION = args.region
 
     if not args.github_url and not args.zip_path:
         emit({"success": False, "error": "Provide --github-url or --zip-path"})
         return
+
+    # Always authenticate with bundled service account first
+    activate_service_account()
 
     # Generate service name from repo
     if args.service_name:
