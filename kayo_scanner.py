@@ -1122,7 +1122,7 @@ def main():
     all_findings += check_content_type_sniffing(traffic)
 
     print(json.dumps({"step": 3, "message": "Testing auth bypass vectors..."}), flush=True)
-    all_findings += check_broken_auth(traffic, base_url, timeout=args.timeout)
+    all_findings += check_api_auth_bypass(endpoints, timeout=args.timeout)
 
     print(json.dumps({"step": 3, "message": "Fuzzing for error leakage..."}), flush=True)
     all_findings += check_error_leakage_fuzz(base_url, endpoints, timeout=args.timeout)
