@@ -26,6 +26,17 @@ CLOUD_PATTERNS = [
     r'https?://[a-zA-Z0-9\-]+\.glitch\.me[^\s"\'<>]{0,100}',
     r'https?://[a-zA-Z0-9\-]+\.vercel\.app/api[^\s"\'<>]{0,100}',
     r'https?://[a-zA-Z0-9\-]+\.netlify\.app/api[^\s"\'<>]{0,100}',
+    # Supabase
+    r'https?://[a-zA-Z0-9]+\.supabase\.co[^\s"\'<>]{0,100}',
+    r'https?://[a-zA-Z0-9]+\.supabase\.in[^\s"\'<>]{0,100}',
+    # PocketBase, Appwrite, Neon, PlanetScale
+    r'https?://[a-zA-Z0-9\-]+\.pockethost\.io[^\s"\'<>]{0,100}',
+    r'https?://[a-zA-Z0-9\-]+\.appwrite\.io[^\s"\'<>]{0,100}',
+    r'https?://[a-zA-Z0-9\-]+\.neon\.tech[^\s"\'<>]{0,100}',
+    # AWS/GCP/Azure app services
+    r'https?://[a-zA-Z0-9\-]+\.run\.app[^\s"\'<>]{0,100}',
+    r'https?://[a-zA-Z0-9\-]+\.azurewebsites\.net[^\s"\'<>]{0,100}',
+    r'https?://[a-zA-Z0-9\-]+\.elasticbeanstalk\.com[^\s"\'<>]{0,100}',
     # Generic API subdomain patterns
     r'https?://api\.[a-zA-Z0-9\-]+\.[a-z]{2,6}[^\s"\'<>]{0,60}',
     r'https?://backend\.[a-zA-Z0-9\-]+\.[a-z]{2,6}[^\s"\'<>]{0,60}',
