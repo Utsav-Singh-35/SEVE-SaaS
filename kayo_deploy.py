@@ -146,16 +146,33 @@ def extract_zip(zip_path, dest):
 
 def detect_stack(src_dir):
     files = [f.lower() for f in os.listdir(src_dir)]
+
     if "package.json" in files:
         try:
             pkg = json.load(open(os.path.join(src_dir, "package.json")))
             deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
+            scripts = pkg.get("scripts", {})
+
+            # Detect SPA frameworks that need build step (no server)
+            is_spa = any(k in deps for k in ["vite", "@vitejs/plugin-react", "@vitejs/plugin-vue",
+                                              "react-scripts", "next", "@sveltejs/kit", "nuxt"])
+            has_build = "build" in scripts
+            has_start_server = any(k in deps for k in ["express", "fastify", "koa", "hapi"])
+
+            if is_spa and not has_start_server:
+                # Determine build output dir
+                build_dir = "dist"
+                if "next" in deps: return "node-next", pkg  # Next.js has its own server
+                if "react-scripts" in deps: build_dir = "build"
+                return f"static-spa:{build_dir}", pkg
+
             if "express" in deps: return "node-express", pkg
             if "fastify" in deps: return "node-fastify", pkg
             if "next" in deps: return "node-next", pkg
             return "node-generic", pkg
         except Exception:
             return "node-generic", {}
+
     if "requirements.txt" in files or "pyproject.toml" in files:
         req_file = os.path.join(src_dir, "requirements.txt")
         if os.path.exists(req_file):
@@ -164,8 +181,10 @@ def detect_stack(src_dir):
             if "flask" in reqs: return "python-flask", {}
             if "django" in reqs: return "python-django", {}
         return "python-generic", {}
+
     if "index.html" in files:
         return "static", {}
+
     return "unknown", {}
 
 # ── Step 3: Middleware Injection ───────────────────────────────────────────────
@@ -195,6 +214,19 @@ def inject_logging(src_dir, stack):
 # ── Step 4: Dockerfile ─────────────────────────────────────────────────────────
 
 DOCKERFILES = {
+    # SPA (Vite/React/Vue/Svelte) — build then serve with nginx
+    "static-spa": """FROM node:20-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+FROM nginx:alpine
+COPY --from=builder /app/{build_dir} /usr/share/nginx/html
+RUN echo 'server { listen 8080; location / { root /usr/share/nginx/html; try_files $uri $uri/ /index.html; } }' > /etc/nginx/conf.d/default.conf
+EXPOSE 8080
+CMD ["nginx", "-g", "daemon off;"]
+""",
     "node-express": "FROM node:20-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --only=production\nCOPY . .\nENV PORT=8080\nEXPOSE 8080\nCMD [\"node\",\"{entry}\"]\n",
     "node-generic":  "FROM node:20-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --only=production\nCOPY . .\nENV PORT=8080\nEXPOSE 8080\nCMD [\"npm\",\"start\"]\n",
     "python-fastapi":"FROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nENV PORT=8080\nEXPOSE 8080\nCMD [\"uvicorn\",\"{entry}:app\",\"--host\",\"0.0.0.0\",\"--port\",\"8080\"]\n",
@@ -215,6 +247,15 @@ def find_entry(src_dir, stack):
 def write_dockerfile(src_dir, stack):
     if os.path.exists(os.path.join(src_dir, "Dockerfile")):
         emit({"step": "dockerfile", "message": "Using existing Dockerfile"}); return
+
+    # Handle static-spa:build_dir format
+    if stack.startswith("static-spa"):
+        build_dir = stack.split(":")[1] if ":" in stack else "dist"
+        dockerfile = DOCKERFILES["static-spa"].replace("{build_dir}", build_dir)
+        open(os.path.join(src_dir, "Dockerfile"), 'w').write(dockerfile)
+        emit({"step": "dockerfile", "message": f"Generated multi-stage SPA Dockerfile (build → nginx, output: {build_dir})"})
+        return
+
     tpl = DOCKERFILES.get(stack, DOCKERFILES["node-generic"])
     entry = find_entry(src_dir, stack)
     open(os.path.join(src_dir, "Dockerfile"), 'w').write(tpl.replace("{entry}", entry))
