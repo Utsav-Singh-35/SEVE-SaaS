@@ -1199,6 +1199,16 @@ ipcMain.handle('show-save-dialog-pdf', async () => {
   return result;
 });
 
+ipcMain.handle('show-open-dialog-zip', async () => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: 'Select ZIP file to deploy',
+    filters: [{ name: 'ZIP Archive', extensions: ['zip'] }],
+    properties: ['openFile']
+  });
+  if (result.canceled || !result.filePaths.length) return { canceled: true };
+  return { canceled: false, filePath: result.filePaths[0] };
+});
+
 ipcMain.handle('save-file', async (event, filePath, data) => {
   try {
     fs.writeFileSync(filePath, JSON.stringify(data, null, 2));

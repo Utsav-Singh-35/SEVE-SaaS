@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   scanDrive: (root) => ipcRenderer.invoke('scan-drive', root),
   showSaveDialog: () => ipcRenderer.invoke('show-save-dialog'),
   showSaveDialogPdf: () => ipcRenderer.invoke('show-save-dialog-pdf'),
+  showOpenDialogZip: () => ipcRenderer.invoke('show-open-dialog-zip'),
   saveFile: (filePath, data) => ipcRenderer.invoke('save-file', filePath, data),
   previewFile: (filePath) => ipcRenderer.invoke('preview-file', filePath),
   deleteFiles: (paths) => ipcRenderer.invoke('delete-files', paths),

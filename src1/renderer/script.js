@@ -4779,6 +4779,20 @@ async function kayoDiscoverBackend() {
     }
 }
 
+// ── KAYO ZIP selection (uses native dialog to get real file path) ─────────────
+let kayoSelectedZipPath = null;
+
+async function kayoSelectZip() {
+    const result = await window.electronAPI.showOpenDialogZip();
+    if (result.canceled) return;
+    kayoSelectedZipPath = result.filePath;
+    const label = document.getElementById('kayoZipLabel');
+    if (label) {
+        const filename = result.filePath.split(/[\\/]/).pop();
+        label.textContent = `✅ ${filename}`;
+    }
+}
+
 function kayoSetMode(mode) {
     document.getElementById('kayoMode1').style.display = mode === 1 ? 'block' : 'none';
     document.getElementById('kayoMode2').style.display = mode === 2 ? 'block' : 'none';
@@ -4916,10 +4930,10 @@ async function kayoStartScan() {
 
 async function kayoStartDeploy() {
     const githubUrl = document.getElementById('kayoGithubUrl').value.trim();
-    const zipFile = document.getElementById('kayoZipFile').files[0];
+    const zipPath = kayoSelectedZipPath;
 
-    if (!githubUrl && !zipFile) {
-        alert('Please provide a GitHub URL or upload a ZIP file.');
+    if (!githubUrl && !zipPath) {
+        alert('Please provide a GitHub URL or select a ZIP file.');
         return;
     }
 
@@ -4962,7 +4976,7 @@ async function kayoStartDeploy() {
     try {
         let deployPayload = {};
         if (githubUrl) deployPayload.githubUrl = githubUrl;
-        if (zipFile) deployPayload.zipPath = zipFile.path;
+        if (zipPath) deployPayload.zipPath = zipPath;
 
         const deployResult = await window.electronAPI.kayoDeploy(deployPayload);
 

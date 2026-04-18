@@ -804,11 +804,12 @@
                             <div class="kayo-or-divider"><span>OR</span></div>
                             <div class="control-group">
                                 <label><i data-lucide="archive"></i> Upload ZIP</label>
-                                <label class="kayo-upload-btn kayo-upload-large">
-                                    <i data-lucide="upload-cloud"></i>
-                                    <span>Drop ZIP here or click to upload</span>
-                                    <input type="file" id="kayoZipFile" accept=".zip" style="display:none;">
-                                </label>
+                                <div id="kayoZipDisplay" style="display:flex;align-items:center;gap:12px;margin-top:6px;">
+                                    <button class="kayo-upload-btn kayo-upload-large" onclick="kayoSelectZip()" type="button">
+                                        <i data-lucide="upload-cloud"></i>
+                                        <span id="kayoZipLabel">Click to select ZIP file</span>
+                                    </button>
+                                </div>
                             </div>
                             <div class="malware-action-buttons">
                                 <button class="btn btn-primary" id="kayoDeployBtn" onclick="kayoStartDeploy()">
