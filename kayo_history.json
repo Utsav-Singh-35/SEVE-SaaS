@@ -1,0 +1,112 @@
+[
+  {
+    "id": 1776471151224,
+    "url": "https://aset-ai.com",
+    "scannedAt": "2026-04-18T00:12:31.224Z",
+    "endpointsScanned": 16,
+    "totalFindings": 4,
+    "critical": 0,
+    "high": 0,
+    "medium": 4,
+    "low": 0,
+    "findings": [
+      {
+        "severity": "medium",
+        "endpoint": "/",
+        "type": "Missing Security Header",
+        "description": "Response missing 'x-frame-options' security header.",
+        "fix": "Add 'x-frame-options' header to all responses."
+      },
+      {
+        "severity": "medium",
+        "endpoint": "aset-ai.com",
+        "type": "Missing SPF Record",
+        "description": "No SPF DNS record found. Domain is vulnerable to email spoofing.",
+        "fix": "Add SPF TXT record: 'v=spf1 include:yourmailprovider.com ~all'"
+      },
+      {
+        "severity": "medium",
+        "endpoint": "aset-ai.com",
+        "type": "Missing DMARC Record",
+        "description": "No DMARC record found. Attackers can spoof emails from your domain.",
+        "fix": "Add DMARC TXT record at _dmarc.yourdomain.com: 'v=DMARC1; p=reject;'"
+      },
+      {
+        "severity": "medium",
+        "endpoint": "/",
+        "type": "Content-Type Sniffing Enabled",
+        "description": "Missing 'X-Content-Type-Options: nosniff' — browsers may execute content as wrong MIME type.",
+        "fix": "Add header: X-Content-Type-Options: nosniff to all responses."
+      }
+    ]
+  },
+  {
+    "id": 1776470940566,
+    "url": "https://aideas-yde5.onrender.com",
+    "scannedAt": "2026-04-18T00:09:00.566Z",
+    "endpointsScanned": 7,
+    "totalFindings": 8,
+    "critical": 0,
+    "high": 1,
+    "medium": 3,
+    "low": 4,
+    "findings": [
+      {
+        "severity": "medium",
+        "endpoint": "/",
+        "type": "Missing Security Header",
+        "description": "Response missing 'x-frame-options' security header.",
+        "fix": "Add 'x-frame-options' header to all responses."
+      },
+      {
+        "severity": "low",
+        "endpoint": "/leaderboard",
+        "type": "Slow Response",
+        "description": "Endpoint responded in 5653ms — potential DoS vector.",
+        "fix": "Add rate limiting and query optimization."
+      },
+      {
+        "severity": "low",
+        "endpoint": "/leaderboard/finals",
+        "type": "Slow Response",
+        "description": "Endpoint responded in 5322ms — potential DoS vector.",
+        "fix": "Add rate limiting and query optimization."
+      },
+      {
+        "severity": "low",
+        "endpoint": "/stats",
+        "type": "Slow Response",
+        "description": "Endpoint responded in 5277ms — potential DoS vector.",
+        "fix": "Add rate limiting and query optimization."
+      },
+      {
+        "severity": "medium",
+        "endpoint": "aideas-yde5.onrender.com:8080",
+        "type": "Open Port",
+        "description": "Port 8080 (HTTP-Alt) is open and reachable from the internet.",
+        "fix": "Firewall port 8080 (HTTP-Alt) if not required publicly. Database and cache ports should never be internet-facing."
+      },
+      {
+        "severity": "low",
+        "endpoint": "aideas-yde5.onrender.com:8443",
+        "type": "Open Port",
+        "description": "Port 8443 (HTTPS-Alt) is open and reachable from the internet.",
+        "fix": "Firewall port 8443 (HTTPS-Alt) if not required publicly. Database and cache ports should never be internet-facing."
+      },
+      {
+        "severity": "high",
+        "endpoint": "/login",
+        "type": "No Rate Limiting",
+        "description": "Sent 20 rapid POST requests to /login with no 429 response. Brute force attacks are possible.",
+        "fix": "Implement rate limiting. Return 429 after N failed attempts. Add CAPTCHA on login."
+      },
+      {
+        "severity": "medium",
+        "endpoint": "/",
+        "type": "CORS Wildcard",
+        "description": "Access-Control-Allow-Origin: * allows any domain to make cross-origin requests.",
+        "fix": "Replace wildcard with explicit allowed origins. Never use * with credentials."
+      }
+    ]
+  }
+]
