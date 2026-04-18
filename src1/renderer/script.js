@@ -4385,44 +4385,69 @@ function addMonitorEvent(event) {
 // ── Mode 2 Deployment History ─────────────────────────────────────────────────
 
 async function mode2LoadHistory() {
-    if (!window.electronAPI.kayoGetDeployHistory) return;
-    const history = await window.electronAPI.kayoGetDeployHistory();
-    renderMode2History(history);
+    const list = document.getElementById('mode2DeployedList');
+    if (!list) return;
+    list.innerHTML = `<div class="kayo-history-empty"><i data-lucide="loader"></i><p>Loading from GCP...</p></div>`;
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+    try {
+        const result = await window.electronAPI.kayoListDeployments();
+        if (!result.success) {
+            list.innerHTML = `<div class="kayo-history-empty"><i data-lucide="alert-triangle"></i><p>Failed: ${result.error}</p></div>`;
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            return;
+        }
+        renderMode2History(result.services || []);
+        obs2PopulateFromDeployments(result.services || []);
+    } catch (err) {
+        list.innerHTML = `<div class="kayo-history-empty"><i data-lucide="alert-triangle"></i><p>Error: ${err.message}</p></div>`;
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
 }
 
-function renderMode2History(history) {
+function obs2PopulateFromDeployments(services) {
+    const sel = document.getElementById('obs2EndpointSelect');
+    if (!sel) return;
+    sel.innerHTML = '<option value="">— Select deployed app —</option>';
+    services.filter(s => s.url).forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.url;
+        opt.textContent = `${s.name} ${s.ready ? '✅' : '⚠️'}`;
+        sel.appendChild(opt);
+    });
+    sel.style.display = services.length ? 'block' : 'none';
+}
+
+function renderMode2History(services) {
     const list = document.getElementById('mode2DeployedList');
     if (!list) return;
 
-    if (!history || history.length === 0) {
-        list.innerHTML = `<div class="kayo-history-empty"><i data-lucide="rocket"></i><p>No deployments yet. Deploy an app to get started.</p></div>`;
+    if (!services || services.length === 0) {
+        list.innerHTML = `<div class="kayo-history-empty"><i data-lucide="rocket"></i><p>No KAYO deployments found in GCP.</p></div>`;
         if (typeof lucide !== 'undefined') lucide.createIcons();
         return;
     }
 
-    list.innerHTML = history.map(entry => `
-        <div class="kayo-history-item">
+    list.innerHTML = services.map(svc => `
+        <div class="kayo-history-item" id="svc-${svc.name}">
             <div class="kayo-history-url">
                 <i data-lucide="server"></i>
                 <div>
-                    <div style="color:#fff;font-weight:600;font-size:0.95rem;">${entry.service_name || 'Unknown'}</div>
-                    <a href="${entry.deployed_url}" target="_blank" style="color:#64b4ff;font-size:0.8rem;font-family:monospace;">${entry.deployed_url}</a>
+                    <div style="color:#fff;font-weight:600;font-size:0.95rem;">${svc.name}</div>
+                    ${svc.url ? `<a href="${svc.url}" target="_blank" style="color:#64b4ff;font-size:0.8rem;font-family:monospace;">${svc.url}</a>` : '<span style="color:#888;font-size:0.8rem;">No URL</span>'}
                 </div>
             </div>
             <div class="kayo-history-meta">
-                <span class="kayo-history-date">${new Date(entry.deployedAt).toLocaleString()}</span>
-                <span class="kayo-history-badge info">${entry.stack || 'unknown'}</span>
-                ${entry.findings ? `<span class="kayo-history-badge ${entry.critical > 0 ? 'critical' : 'high'}">${entry.findings} findings</span>` : ''}
+                <span class="kayo-history-badge ${svc.ready ? 'low' : 'high'}">${svc.ready ? '● Running' : '● Error'}</span>
+                <span class="kayo-history-date">${svc.created ? new Date(svc.created).toLocaleDateString() : ''}</span>
             </div>
             <div class="kayo-history-actions">
-                <button class="forensic-action-btn btn-view" onclick="mode2Monitor('${entry.deployed_url}')">
-                    <i data-lucide="activity"></i> Monitor
-                </button>
-                <button class="forensic-action-btn" onclick="mode2StressTest('${entry.deployed_url}')">
-                    <i data-lucide="zap"></i> Stress Test
-                </button>
-                <button class="forensic-action-btn" onclick="mode2Rescan('${entry.deployed_url}')">
-                    <i data-lucide="refresh-cw"></i> Re-scan
+                ${svc.url ? `
+                <button class="forensic-action-btn btn-view" onclick="mode2Monitor('${svc.url}')"><i data-lucide="activity"></i> Monitor</button>
+                <button class="forensic-action-btn" onclick="mode2StressTest('${svc.url}')"><i data-lucide="zap"></i> Stress Test</button>
+                <button class="forensic-action-btn" onclick="mode2Rescan('${svc.url}')"><i data-lucide="refresh-cw"></i> Re-scan</button>
+                ` : ''}
+                <button class="forensic-action-btn" onclick="mode2DeleteOne('${svc.name}')" style="color:#ff4444;border-color:rgba(255,68,68,0.3);">
+                    <i data-lucide="trash-2"></i> Delete
                 </button>
             </div>
         </div>
@@ -4431,10 +4456,22 @@ function renderMode2History(history) {
     if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
+async function mode2DeleteOne(serviceName) {
+    if (!confirm(`Delete "${serviceName}" from GCP?\n\nThis shuts down the service and deletes its container image.`)) return;
+    const item = document.getElementById(`svc-${serviceName}`);
+    if (item) item.style.opacity = '0.4';
+    const result = await window.electronAPI.kayoDeleteDeployment(serviceName);
+    if (result.success) {
+        if (item) item.remove();
+        mode2LoadHistory();
+    } else {
+        if (item) item.style.opacity = '1';
+        alert(`Delete failed: ${result.error}`);
+    }
+}
+
 function mode2Monitor(url) {
     document.getElementById('obs2Url').value = url;
-    // Populate dropdown with deployed apps
-    obs2PopulateFromHistory();
     document.getElementById('obs2MonitorBtn').scrollIntoView({ behavior: 'smooth' });
     obs2MonitorStart();
 }
@@ -4569,9 +4606,16 @@ function obs2Clear() {
 }
 
 async function mode2ClearHistory() {
-    if (!confirm('Clear all deployment history?')) return;
-    await window.electronAPI.kayoClearDeployHistory();
-    renderMode2History([]);
+    if (!confirm('Delete ALL KAYO deployments from GCP?\n\nThis will shut down all running services and delete all container images. This cannot be undone.')) return;
+    const list = document.getElementById('mode2DeployedList');
+    if (list) list.style.opacity = '0.4';
+    const result = await window.electronAPI.kayoDeleteAllDeployments();
+    if (result.success) {
+        mode2LoadHistory();
+    } else {
+        if (list) list.style.opacity = '1';
+        alert(`Failed: ${result.error}`);
+    }
 }
 
 async function kayoLoadHistory() {

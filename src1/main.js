@@ -1492,6 +1492,26 @@ ipcMain.handle('wipe-drive', async (event, { driveId, level, pattern }) => {
   });
 });
 
+// ─── KAYO GCP Manager (list/delete Cloud Run services) ───────────────────────
+function runGcpManager(args) {
+  return new Promise((resolve) => {
+    const pythonExe = process.env.PYTHON || 'python';
+    const scriptPath = path.join(__dirname, '..', 'kayo_gcp_manager.py');
+    const proc = spawn(pythonExe, [scriptPath, ...args]);
+    let out = '', err = '';
+    proc.stdout.on('data', d => out += d.toString());
+    proc.stderr.on('data', d => err += d.toString());
+    proc.on('close', () => {
+      try { resolve(JSON.parse(out.trim())); }
+      catch (_) { resolve({ success: false, error: err || 'Parse failed' }); }
+    });
+  });
+}
+
+ipcMain.handle('kayo-list-deployments', () => runGcpManager(['--action', 'list']));
+ipcMain.handle('kayo-delete-deployment', (_evt, { service }) => runGcpManager(['--action', 'delete', '--service', service]));
+ipcMain.handle('kayo-delete-all-deployments', () => runGcpManager(['--action', 'delete-all']));
+
 // ─── KAYO Mode 2 Deployment History ──────────────────────────────────────────
 const KAYO_DEPLOY_HISTORY_FILE = path.join(__dirname, '..', 'kayo_deploy_history.json');
 
