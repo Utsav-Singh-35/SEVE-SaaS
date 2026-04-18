@@ -1,18 +1,17 @@
-# Use Node.js as base (has both node and can run python via pip)
+# Use Node.js as base
 FROM node:20-slim
 
 # Install Python
-RUN apt-get update && apt-get install -y python3 python3-pip && \
+RUN apt-get update && apt-get install -y python3 python3-pip --no-install-recommends && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# Install Node dependencies (Baileys)
-COPY package.json ./
-RUN npm install --production
+# Copy pre-installed node_modules (bundled at build time, no npm install needed)
+COPY node_modules/ ./node_modules/
 
-# Copy Python app and Node sender
-COPY main.py send_wa.js ./
+# Copy app files
+COPY main.py send_wa.js package.json ./
 
 # Copy WhatsApp session files
 COPY wa_session/ ./wa_session/

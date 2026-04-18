@@ -148,3 +148,6 @@ kayo-gcp-key.json
 
 # KAYO scan history
 kayo_history.json
+
+# Alerter node_modules (bundled locally for Docker, not needed in git)
+kayo_alerter/node_modules/
