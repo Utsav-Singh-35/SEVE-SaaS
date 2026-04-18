@@ -4410,6 +4410,29 @@ async function alertCheckStatus() {
     }
 }
 
+async function alertScanQR() {
+    const number = document.getElementById('alertWhatsappNumber')?.value.trim();
+    const log = document.getElementById('alertSetupLog');
+    if (log) { log.style.display = 'block'; log.innerHTML = '<div style="color:#ff9600;">📱 Opening QR scanner... Check the terminal/console window for the QR code.</div>'; }
+
+    let unsub = null;
+    if (window.electronAPI.onKayoWaQrOutput) {
+        unsub = window.electronAPI.onKayoWaQrOutput(d => {
+            if (log) {
+                log.innerHTML += `<div style="white-space:pre;font-size:0.75rem;">${d.text}</div>`;
+                log.scrollTop = log.scrollHeight;
+            }
+        });
+    }
+
+    const result = await window.electronAPI.kayoWaScanQR({ testNumber: number || null });
+    if (unsub) unsub();
+
+    if (result.success) {
+        if (log) log.innerHTML += '<div style="color:#00ff88;">✅ WhatsApp session saved! Now click "Enable Alerts" to deploy.</div>';
+    }
+}
+
 async function alertSetup() {
     const number = document.getElementById('alertWhatsappNumber')?.value.trim() || '';
     const log = document.getElementById('alertSetupLog');

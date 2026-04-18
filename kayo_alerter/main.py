@@ -31,27 +31,32 @@ alert_history = []      # last 100 alerts
 # ── WhatsApp sender (wsa-cli demo) ─────────────────────────────────────────────
 
 def send_whatsapp(number, message):
-    """Send WhatsApp message via wsa-cli."""
+    """Send WhatsApp message via Baileys (send_wa.js)."""
     if not number:
-        print(f"[KAYO Alerter] No WhatsApp number configured. Alert: {message}")
+        print(f"[KAYO Alerter] [DEMO] No number configured: {message}")
         return False
+
+    send_script = os.path.join(os.path.dirname(__file__), "send_wa.js")
+    if not os.path.exists(send_script):
+        print(f"[KAYO Alerter] [DEMO] send_wa.js not found: {message}")
+        return False
+
     try:
         result = subprocess.run(
-            ["wsa", "send", number, message],
-            capture_output=True, text=True, timeout=30
+            ["node", send_script, number, message],
+            capture_output=True, text=True, timeout=35
         )
-        if result.returncode == 0:
-            print(f"[KAYO Alerter] WhatsApp sent to {number}")
+        if result.returncode == 0 and "sent" in result.stdout:
+            print(f"[KAYO Alerter] ✅ WhatsApp sent to {number}")
             return True
         else:
-            print(f"[KAYO Alerter] wsa-cli failed: {result.stderr}")
+            print(f"[KAYO Alerter] ⚠️ Send failed: {result.stderr[:100]}")
             return False
-    except FileNotFoundError:
-        # wsa-cli not installed — log only (demo mode)
-        print(f"[KAYO Alerter] [DEMO] Would send to {number}: {message}")
-        return True
+    except subprocess.TimeoutExpired:
+        print(f"[KAYO Alerter] ⚠️ Send timeout")
+        return False
     except Exception as e:
-        print(f"[KAYO Alerter] Send error: {e}")
+        print(f"[KAYO Alerter] ⚠️ Send error: {e}")
         return False
 
 def record_alert(service, alert_type, message, severity="info"):

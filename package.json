@@ -22,10 +22,13 @@
     "generate-icons": "electron-icon-builder --input=./assets/icon.png --output=build --flatten"
   },
   "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.18",
     "dotenv": "^17.2.3",
     "jspdf": "^4.0.0",
     "llama-node": "^0.1.6",
-    "lucide": "^1.7.0"
+    "lucide": "^1.7.0",
+    "pino": "^10.3.1",
+    "qrcode-terminal": "^0.12.0"
   },
   "devDependencies": {
     "cross-env": "^10.0.0",
@@ -81,22 +84,30 @@
       {
         "from": "assets",
         "to": "assets",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       },
       {
         "from": "python",
         "to": "python",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       },
       {
         "from": "report",
         "to": "report",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       },
       {
         "from": "models",
         "to": "models",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       },
       "drive_scanner.py",
       "wipe_utils.py",
@@ -113,7 +124,9 @@
       {
         "from": "kayo_alerter",
         "to": "kayo_alerter",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       },
       "kayo_stress.py",
       "kayo_monitor.py",

@@ -1,0 +1,7 @@
+{
+  "name": "kayo-alerter",
+  "version": "1.0.0",
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.18"
+  }
+}

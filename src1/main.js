@@ -1537,6 +1537,24 @@ ipcMain.handle('kayo-alert-teardown', () =>
 ipcMain.handle('kayo-alert-status', () =>
   runAlertSetup(['--action', 'status']));
 
+ipcMain.handle('kayo-wa-scan-qr', async (_evt, { testNumber }) => {
+  return new Promise((resolve) => {
+    const scriptPath = path.join(__dirname, '..', 'kayo_wa_setup.js');
+    const args = testNumber ? [scriptPath, testNumber] : [scriptPath];
+    const proc = spawn('node', args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    let output = '';
+    proc.stdout.on('data', d => {
+      const txt = d.toString();
+      output += txt;
+      mainWindow.webContents.send('kayo-wa-qr-output', { text: txt });
+    });
+    proc.stderr.on('data', d => mainWindow.webContents.send('kayo-wa-qr-output', { text: d.toString() }));
+    proc.on('close', (code) => {
+      resolve({ success: code === 0, output });
+    });
+  });
+});
+
 // ─── KAYO GCP Manager (list/delete Cloud Run services) ───────────────────────
 function runGcpManager(args) {
   return new Promise((resolve) => {
