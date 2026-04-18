@@ -4640,16 +4640,100 @@ async function kayoStartDeploy() {
     document.getElementById('kayoResults').style.display = 'none';
     kayoSetStep(1, 'active');
 
-    try {
-        const deployResult = await window.electronAPI.kayoDeploy({
-            githubUrl: githubUrl || null,
-            mode: 2
+    // Update pipeline labels for deploy flow
+    const steps = [
+        { id: 'kayoStep1', label: 'Source Acquisition', sub: 'Cloning repo or extracting ZIP...' },
+        { id: 'kayoStep2', label: 'Build & Deploy', sub: 'Building Docker image, pushing to GCP...' },
+        { id: 'kayoStep3', label: 'Security Scan', sub: 'Running full KAYO scan on deployed app...' },
+        { id: 'kayoStep4', label: 'AI Analysis', sub: 'Generating fix recommendations...' },
+    ];
+    steps.forEach((s, i) => {
+        const el = document.getElementById(s.id);
+        if (el) {
+            el.querySelector('.kayo-step-content strong').textContent = s.label;
+            el.querySelector('.kayo-step-content span').textContent = s.sub;
+        }
+    });
+
+    // Subscribe to deploy progress
+    let unsubDeploy = null;
+    if (window.electronAPI.onKayoDeployProgress) {
+        unsubDeploy = window.electronAPI.onKayoDeployProgress(d => {
+            const stepMap = {
+                clone: 1, extract: 1, detect: 1, instrument: 1, dockerfile: 1,
+                registry: 2, build: 2, deploy: 2, ready: 2,
+            };
+            const stepNum = stepMap[d.step] || 1;
+            kayoSetStep(stepNum, 'active');
+            const el = document.getElementById(`kayoStep${stepNum}`);
+            if (el && d.message) {
+                el.querySelector('.kayo-step-content span').textContent = d.message;
+            }
         });
+    }
+
+    try {
+        let deployPayload = {};
+        if (githubUrl) deployPayload.githubUrl = githubUrl;
+        if (zipFile) deployPayload.zipPath = zipFile.path;
+
+        const deployResult = await window.electronAPI.kayoDeploy(deployPayload);
+
+        if (unsubDeploy) unsubDeploy();
+
+        if (!deployResult.success) {
+            throw new Error(deployResult.error || 'Deployment failed');
+        }
+
+        // Step 3: Run full Mode 1 scan on deployed URL
+        kayoSetStep(3, 'active');
+        const deployedUrl = deployResult.deployed_url;
+        document.getElementById('kayoBaseUrl').value = deployedUrl;
+
+        const el3 = document.getElementById('kayoStep3');
+        if (el3) el3.querySelector('.kayo-step-content span').textContent = `Scanning ${deployedUrl}...`;
+
+        const scanResult = await window.electronAPI.kayoScan({ baseUrl: deployedUrl });
+
+        if (!scanResult.success && scanResult.error) throw new Error(scanResult.error);
+
+        // Enrich result with deploy info
+        scanResult._deployed = true;
+        scanResult._stack = deployResult.stack;
+        scanResult._service = deployResult.service_name;
+        scanResult._gcp_project = deployResult.project;
+
         kayoSetStep(5, 'done');
-        kayoRenderResults(deployResult);
+        kayoRenderResults(scanResult);
+
+        // Show deploy success banner
+        const banner = document.createElement('div');
+        banner.style.cssText = 'padding:16px 20px;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.3);border-radius:12px;margin-bottom:20px;display:flex;align-items:center;gap:16px;';
+        banner.innerHTML = `
+            <i data-lucide="check-circle" style="width:24px;height:24px;color:#00ff88;flex-shrink:0;"></i>
+            <div>
+                <div style="color:#00ff88;font-weight:700;">Deployed to GCP Cloud Run</div>
+                <div style="color:#aaa;font-size:0.85rem;">
+                    Stack: ${deployResult.stack} · Service: ${deployResult.service_name} · 
+                    <a href="${deployedUrl}" target="_blank" style="color:#64b4ff;">${deployedUrl}</a>
+                </div>
+            </div>`;
+        const resultsDiv = document.getElementById('kayoResults');
+        if (resultsDiv) resultsDiv.insertBefore(banner, resultsDiv.firstChild);
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+
     } catch (err) {
-        console.error('[KAYO] Deploy failed:', err);
-        alert('KAYO deploy failed: ' + err.message);
+        if (unsubDeploy) unsubDeploy();
+        console.error('[KAYO Deploy]', err);
+        document.getElementById('kayoPipeline').style.display = 'none';
+        const modal = document.getElementById('modeSwitchModal');
+        document.getElementById('modeSwitchIcon').innerHTML = '<i data-lucide="alert-triangle"></i>';
+        document.getElementById('modeSwitchTitle').textContent = 'Deployment Failed';
+        document.getElementById('modeSwitchDesc').textContent = err.message;
+        document.getElementById('modeSwitchConfirmBtn').style.display = 'none';
+        document.querySelector('.mode-modal-cancel').textContent = 'Close';
+        modal.style.display = 'flex';
+        if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 }
 

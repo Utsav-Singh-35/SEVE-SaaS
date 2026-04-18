@@ -108,6 +108,10 @@
       "anomaly_detector.py",
       "llm_service.py",
       "kayo_scanner.py",
+      "kayo_deploy.py",
+      "kayo_stress.py",
+      "kayo_monitor.py",
+      "kayo_backend_discovery.py",
       "download_model.py",
       {
         "from": "src1/wipe_utils.py",

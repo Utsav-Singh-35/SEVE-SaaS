@@ -1492,6 +1492,54 @@ ipcMain.handle('wipe-drive', async (event, { driveId, level, pattern }) => {
   });
 });
 
+// ─── KAYO Mode 2: Deploy + Observe ───────────────────────────────────────────
+ipcMain.handle('kayo-deploy', async (_evt, { githubUrl, zipPath, serviceName }) => {
+  return new Promise((resolve) => {
+    try {
+      const pythonExe = process.env.PYTHON || 'python';
+      const scriptPath = path.join(__dirname, '..', 'kayo_deploy.py');
+      const GCP_PROJECT = 'bhojaniq-14f7a';
+
+      const args = [scriptPath, '--project', GCP_PROJECT];
+      if (githubUrl) args.push('--github-url', githubUrl);
+      if (zipPath) args.push('--zip-path', zipPath);
+      if (serviceName) args.push('--service-name', serviceName);
+
+      const proc = spawn(pythonExe, args);
+      let finalResult = null;
+      let errorOutput = '';
+
+      proc.stdout.on('data', d => {
+        d.toString().split('\n').forEach(line => {
+          if (!line.trim()) return;
+          try {
+            const msg = JSON.parse(line);
+            if (msg.success !== undefined && msg.deployed_url) {
+              finalResult = msg;
+            } else if (msg.success === false) {
+              finalResult = msg;
+            } else {
+              mainWindow.webContents.send('kayo-deploy-progress', msg);
+            }
+          } catch (_) {}
+        });
+      });
+      proc.stderr.on('data', d => {
+        const txt = d.toString();
+        errorOutput += txt;
+        // Forward build logs as progress
+        mainWindow.webContents.send('kayo-deploy-progress', { step: 'build_log', message: txt.trim().slice(0, 200) });
+      });
+      proc.on('close', () => {
+        if (finalResult) resolve(finalResult);
+        else resolve({ success: false, error: errorOutput.slice(0, 500) || 'Deploy failed' });
+      });
+    } catch (err) {
+      resolve({ success: false, error: err.message });
+    }
+  });
+});
+
 // ─── KAYO Backend Discovery ───────────────────────────────────────────────────
 ipcMain.handle('kayo-discover-backend', async (_evt, { url }) => {
   return new Promise((resolve) => {
