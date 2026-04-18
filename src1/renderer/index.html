@@ -811,201 +811,154 @@
                                 </label>
                             </div>
                             <div class="malware-action-buttons">
-                                <button class="btn btn-primary" onclick="kayoStartDeploy()">
+                                <button class="btn btn-primary" id="kayoDeployBtn" onclick="kayoStartDeploy()">
                                     <i data-lucide="rocket"></i> Deploy + Scan
                                 </button>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- ── Observability Panel (Stress Test + Uptime Monitor merged) ── -->
-                <div class="malware-config-card" style="margin-top:32px;">
-                    <div class="malware-config-header">
-                        <i data-lucide="activity"></i>
-                        <h3>Observability</h3>
-                        <span style="margin-left:auto;font-size:0.8rem;color:#888;">Only use against your own endpoints</span>
-                    </div>
-
-                    <!-- Shared URL + endpoint selector -->
-                    <div class="malware-controls" style="margin-bottom:0;">
-                        <div class="forensic-controls-row">
-                            <div class="control-group" style="flex:2;">
-                                <label><i data-lucide="link"></i> Target Endpoint</label>
-                                <input type="text" id="obsUrl" class="malware-path-input" placeholder="https://your-api.com/endpoint">
-                                <select id="obsEndpointSelect" class="malware-path-input" style="display:none;margin-top:6px;"
-                                        onchange="if(this.value){document.getElementById('obsUrl').value=this.value;}">
-                                    <option value="">— Select from scanned endpoints —</option>
-                                </select>
-                            </div>
-                            <div class="control-group">
-                                <label><i data-lucide="clock"></i> Monitor Interval (s)</label>
-                                <input type="number" id="obsInterval" class="malware-path-input" value="30" min="10" max="300">
-                            </div>
-                            <div class="malware-action-buttons" style="margin-top:28px;">
-                                <button id="obsMonitorBtn" class="btn btn-primary" onclick="obsMonitorStart()">
-                                    <i data-lucide="play"></i> Start Monitor
-                                </button>
-                                <button id="obsMonitorStopBtn" class="btn btn-danger" style="display:none;" onclick="obsMonitorStop()">
-                                    <i data-lucide="stop-circle"></i> Stop
-                                </button>
-                                <button class="forensic-action-btn" onclick="obsClear()" style="margin-left:4px;">
-                                    <i data-lucide="rotate-ccw"></i>
-                                </button>
-                            </div>
+                    <!-- Deploy Pipeline -->
+                    <div id="kayoDeployPipeline" class="kayo-pipeline" style="display:none;margin-top:24px;">
+                        <div class="kayo-pipeline-step" id="kayoDeployStep1">
+                            <div class="kayo-step-icon"><i data-lucide="git-branch"></i></div>
+                            <div class="kayo-step-content"><strong>Source Acquisition</strong><span>Cloning repo or extracting ZIP...</span></div>
+                            <div class="kayo-step-status"><i data-lucide="clock"></i></div>
+                        </div>
+                        <div class="kayo-pipeline-step" id="kayoDeployStep2">
+                            <div class="kayo-step-icon"><i data-lucide="package"></i></div>
+                            <div class="kayo-step-content"><strong>Build & Deploy</strong><span>Building Docker image, pushing to GCP...</span></div>
+                            <div class="kayo-step-status"><i data-lucide="clock"></i></div>
+                        </div>
+                        <div class="kayo-pipeline-step" id="kayoDeployStep3">
+                            <div class="kayo-step-icon"><i data-lucide="shield-alert"></i></div>
+                            <div class="kayo-step-content"><strong>Security Scan</strong><span>Running full KAYO scan on deployed app...</span></div>
+                            <div class="kayo-step-status"><i data-lucide="clock"></i></div>
                         </div>
                     </div>
 
-                    <!-- DoS Test toggle -->
-                    <div style="margin:16px 0 0;padding:16px;background:rgba(255,68,68,0.04);border:1px solid rgba(255,68,68,0.15);border-radius:10px;">
-                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-                            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#ff9600;font-weight:600;font-size:0.9rem;">
-                                <input type="checkbox" id="obsStressEnabled" style="accent-color:#ff9600;width:16px;height:16px;">
-                                <i data-lucide="zap" style="width:16px;height:16px;"></i>
-                                Also run DoS Resilience Test (optional)
-                            </label>
+                    <!-- Mode 2 Deployed Apps History with per-app controls -->
+                    <div class="kayo-history-section" style="margin-top:32px;">
+                        <div class="kayo-history-header">
+                            <h3><i data-lucide="server"></i> Deployed Apps</h3>
+                            <button class="forensic-action-btn" onclick="mode2ClearHistory()" style="font-size:0.8rem;"><i data-lucide="trash-2"></i> Clear</button>
                         </div>
-                        <div id="obsStressOptions" style="display:none;">
-                            <div class="forensic-controls-row">
-                                <div class="control-group">
-                                    <label><i data-lucide="users"></i> Concurrency</label>
-                                    <input type="number" id="obsConcurrency" class="malware-path-input" value="20" min="1" max="200">
-                                </div>
-                                <div class="control-group">
-                                    <label><i data-lucide="timer"></i> Duration (s)</label>
-                                    <input type="number" id="obsDuration" class="malware-path-input" value="30" min="10" max="120">
-                                </div>
-                                <div class="malware-action-buttons" style="margin-top:28px;">
-                                    <button id="obsStressBtn" class="btn btn-primary" onclick="obsStressStart()" style="background:linear-gradient(135deg,#ff4444,#cc0000);">
-                                        <i data-lucide="zap"></i> Run Stress Test
-                                    </button>
-                                    <button id="obsStressStopBtn" class="btn btn-danger" style="display:none;" onclick="obsStressStop()">
-                                        <i data-lucide="stop-circle"></i> Stop
-                                    </button>
-                                </div>
-                            </div>
+                        <div id="mode2DeployedList" class="kayo-history-list">
+                            <div class="kayo-history-empty"><i data-lucide="rocket"></i><p>No deployments yet. Deploy an app to get started.</p></div>
                         </div>
-                    </div>
-
-                    <!-- Monitor status -->
-                    <div id="obsMonitorStatus" class="malware-status" style="margin-top:16px;">
-                        <div class="status-indicator offline">
-                            <div class="status-dot"></div>
-                            <span>Monitor Inactive</span>
-                        </div>
-                    </div>
-
-                    <!-- Stress live progress -->
-                    <div id="obsStressProgress" style="display:none;margin-top:16px;">
-                        <div class="kayo-stats-row" style="grid-template-columns:repeat(4,1fr);">
-                            <div class="kayo-stat info"><div class="kayo-stat-value" id="obsRps">0</div><div class="kayo-stat-label">Req/sec</div></div>
-                            <div class="kayo-stat low"><div class="kayo-stat-value" id="obsTotal">0</div><div class="kayo-stat-label">Total Requests</div></div>
-                            <div class="kayo-stat high"><div class="kayo-stat-value" id="obsErrorRate">0%</div><div class="kayo-stat-label">Error Rate</div></div>
-                            <div class="kayo-stat medium"><div class="kayo-stat-value" id="obsLatency">0ms</div><div class="kayo-stat-label">Avg Latency</div></div>
-                        </div>
-                    </div>
-
-                    <!-- Stress final result -->
-                    <div id="obsStressResult" style="display:none;margin-top:16px;"></div>
-
-                    <!-- Monitor live feed -->
-                    <div id="obsMonitorFeed" style="display:none;margin-top:16px;">
-                        <div style="font-size:0.8rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">Live Events</div>
-                        <div id="obsMonitorEvents" style="display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto;"></div>
                     </div>
                 </div>
 
-                <!-- Pipeline Status (shared) -->
-                <div id="kayoPipeline" class="kayo-pipeline" style="display:none;">
+                <!-- Mode 1 content: pipeline, results, observability, history all inside Mode 1 panel -->
+                <!-- (These are appended by kayoSetMode and kayoRenderResults JS) -->
+
+                <!-- Mode 1: Pipeline -->
+                <div id="kayoPipeline" class="kayo-pipeline" style="display:none;margin-top:24px;">
                     <div class="kayo-pipeline-step" id="kayoStep1">
                         <div class="kayo-step-icon"><i data-lucide="radio"></i></div>
-                        <div class="kayo-step-content">
-                            <strong>Traffic Simulation</strong>
-                            <span>Hitting endpoints, logging responses...</span>
-                        </div>
+                        <div class="kayo-step-content"><strong>Traffic Simulation</strong><span>Hitting endpoints, logging responses...</span></div>
                         <div class="kayo-step-status"><i data-lucide="loader"></i></div>
                     </div>
                     <div class="kayo-pipeline-step" id="kayoStep2">
                         <div class="kayo-step-icon"><i data-lucide="file-text"></i></div>
-                        <div class="kayo-step-content">
-                            <strong>Log Generation</strong>
-                            <span>Response codes, latency, payload anomalies...</span>
-                        </div>
+                        <div class="kayo-step-content"><strong>Log Generation</strong><span>Response codes, latency, payload anomalies...</span></div>
                         <div class="kayo-step-status"><i data-lucide="clock"></i></div>
                     </div>
                     <div class="kayo-pipeline-step" id="kayoStep3">
                         <div class="kayo-step-icon"><i data-lucide="shield-alert"></i></div>
-                        <div class="kayo-step-content">
-                            <strong>Threat Detection</strong>
-                            <span>Injection patterns, broken auth, unusual responses...</span>
-                        </div>
+                        <div class="kayo-step-content"><strong>Threat Detection</strong><span>Injection patterns, broken auth, unusual responses...</span></div>
                         <div class="kayo-step-status"><i data-lucide="clock"></i></div>
                     </div>
                     <div class="kayo-pipeline-step" id="kayoStep4">
                         <div class="kayo-step-icon"><i data-lucide="brain"></i></div>
-                        <div class="kayo-step-content">
-                            <strong>AI Analysis</strong>
-                            <span>Explaining risks and generating fix recommendations...</span>
-                        </div>
+                        <div class="kayo-step-content"><strong>AI Analysis</strong><span>Explaining risks and generating fix recommendations...</span></div>
                         <div class="kayo-step-status"><i data-lucide="clock"></i></div>
                     </div>
                 </div>
 
-                <!-- Results Dashboard -->
-                <div id="kayoResults" style="display:none; margin-top:32px;">
-                    <!-- Summary Stats -->
+                <!-- Mode 1: Results -->
+                <div id="kayoResults" style="display:none;margin-top:32px;">
                     <div class="kayo-stats-row">
-                        <div class="kayo-stat critical">
-                            <div class="kayo-stat-value" id="kayoCriticalCount">0</div>
-                            <div class="kayo-stat-label">Critical</div>
-                        </div>
-                        <div class="kayo-stat high">
-                            <div class="kayo-stat-value" id="kayoHighCount">0</div>
-                            <div class="kayo-stat-label">High</div>
-                        </div>
-                        <div class="kayo-stat medium">
-                            <div class="kayo-stat-value" id="kayoMediumCount">0</div>
-                            <div class="kayo-stat-label">Medium</div>
-                        </div>
-                        <div class="kayo-stat low">
-                            <div class="kayo-stat-value" id="kayoLowCount">0</div>
-                            <div class="kayo-stat-label">Low</div>
-                        </div>
-                        <div class="kayo-stat info">
-                            <div class="kayo-stat-value" id="kayoEndpointsCount">0</div>
-                            <div class="kayo-stat-label">Endpoints Scanned</div>
-                        </div>
+                        <div class="kayo-stat critical"><div class="kayo-stat-value" id="kayoCriticalCount">0</div><div class="kayo-stat-label">Critical</div></div>
+                        <div class="kayo-stat high"><div class="kayo-stat-value" id="kayoHighCount">0</div><div class="kayo-stat-label">High</div></div>
+                        <div class="kayo-stat medium"><div class="kayo-stat-value" id="kayoMediumCount">0</div><div class="kayo-stat-label">Medium</div></div>
+                        <div class="kayo-stat low"><div class="kayo-stat-value" id="kayoLowCount">0</div><div class="kayo-stat-label">Low</div></div>
+                        <div class="kayo-stat info"><div class="kayo-stat-value" id="kayoEndpointsCount">0</div><div class="kayo-stat-label">Endpoints Scanned</div></div>
                     </div>
-
-                    <!-- Findings Table -->
                     <div class="forensic-table-wrapper" style="margin-top:24px;">
-                        <div style="padding:20px 24px; border-bottom:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:space-between;">
-                            <h3 style="margin:0; color:#fff; display:flex; align-items:center; gap:12px;">
-                                <i data-lucide="shield-alert" style="color:#ff4444;"></i>
-                                Security Findings
-                            </h3>
-                            <button class="forensic-action-btn" onclick="document.getElementById('stressUrl').value=document.getElementById('kayoBaseUrl').value; document.getElementById('stressUrl').scrollIntoView({behavior:'smooth'});" style="font-size:0.8rem;">
-                                <i data-lucide="zap"></i> Stress Test This
-                            </button>
+                        <div style="padding:20px 24px;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:space-between;">
+                            <h3 style="margin:0;color:#fff;display:flex;align-items:center;gap:12px;"><i data-lucide="shield-alert" style="color:#ff4444;"></i> Security Findings</h3>
                         </div>
                         <table class="forensic-deleted-table">
-                            <thead>
-                                <tr>
-                                    <th>SEVERITY</th>
-                                    <th>ENDPOINT</th>
-                                    <th>THREAT TYPE</th>
-                                    <th>DESCRIPTION</th>
-                                    <th>AI FIX</th>
-                                </tr>
-                            </thead>
-                            <tbody id="kayoFindingsBody">
-                            </tbody>
+                            <thead><tr><th>SEVERITY</th><th>ENDPOINT</th><th>THREAT TYPE</th><th>DESCRIPTION</th><th>AI FIX</th></tr></thead>
+                            <tbody id="kayoFindingsBody"></tbody>
                         </table>
                     </div>
                 </div>
 
-                <!-- Scan History Panel -->
-                <div class="kayo-history-section" style="margin-top:48px;">
+                <!-- Mode 1: Observability (shown after scan) -->
+                <div id="mode1Observability" style="display:none;margin-top:32px;">
+                    <div class="malware-config-card">
+                        <div class="malware-config-header">
+                            <i data-lucide="activity"></i>
+                            <h3>Observability</h3>
+                            <span style="margin-left:auto;font-size:0.8rem;color:#888;">Only use against your own endpoints</span>
+                        </div>
+                        <div class="malware-controls" style="margin-bottom:0;">
+                            <div class="forensic-controls-row">
+                                <div class="control-group" style="flex:2;">
+                                    <label><i data-lucide="link"></i> Target Endpoint</label>
+                                    <input type="text" id="obsUrl" class="malware-path-input" placeholder="https://your-api.com/endpoint">
+                                    <select id="obsEndpointSelect" class="malware-path-input" style="display:none;margin-top:6px;" onchange="if(this.value){document.getElementById('obsUrl').value=this.value;}">
+                                        <option value="">— Select from scanned endpoints —</option>
+                                    </select>
+                                </div>
+                                <div class="control-group">
+                                    <label><i data-lucide="clock"></i> Interval (s)</label>
+                                    <input type="number" id="obsInterval" class="malware-path-input" value="30" min="10" max="300">
+                                </div>
+                                <div class="malware-action-buttons" style="margin-top:28px;">
+                                    <button id="obsMonitorBtn" class="btn btn-primary" onclick="obsMonitorStart()"><i data-lucide="play"></i> Monitor</button>
+                                    <button id="obsMonitorStopBtn" class="btn btn-danger" style="display:none;" onclick="obsMonitorStop()"><i data-lucide="stop-circle"></i> Stop</button>
+                                    <button class="forensic-action-btn" onclick="obsClear()" style="margin-left:4px;"><i data-lucide="rotate-ccw"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="margin:16px 0 0;padding:16px;background:rgba(255,68,68,0.04);border:1px solid rgba(255,68,68,0.15);border-radius:10px;">
+                            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#ff9600;font-weight:600;font-size:0.9rem;">
+                                <input type="checkbox" id="obsStressEnabled" style="accent-color:#ff9600;width:16px;height:16px;">
+                                <i data-lucide="zap" style="width:16px;height:16px;"></i> Also run DoS Resilience Test (optional)
+                            </label>
+                            <div id="obsStressOptions" style="display:none;margin-top:12px;">
+                                <div class="forensic-controls-row">
+                                    <div class="control-group"><label>Concurrency</label><input type="number" id="obsConcurrency" class="malware-path-input" value="20" min="1" max="200"></div>
+                                    <div class="control-group"><label>Duration (s)</label><input type="number" id="obsDuration" class="malware-path-input" value="30" min="10" max="120"></div>
+                                    <div class="malware-action-buttons" style="margin-top:28px;">
+                                        <button id="obsStressBtn" class="btn btn-primary" onclick="obsStressStart()" style="background:linear-gradient(135deg,#ff4444,#cc0000);"><i data-lucide="zap"></i> Run Stress Test</button>
+                                        <button id="obsStressStopBtn" class="btn btn-danger" style="display:none;" onclick="obsStressStop()"><i data-lucide="stop-circle"></i> Stop</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="obsMonitorStatus" class="malware-status" style="margin-top:16px;"><div class="status-indicator offline"><div class="status-dot"></div><span>Monitor Inactive</span></div></div>
+                        <div id="obsStressProgress" style="display:none;margin-top:16px;">
+                            <div class="kayo-stats-row" style="grid-template-columns:repeat(4,1fr);">
+                                <div class="kayo-stat info"><div class="kayo-stat-value" id="obsRps">0</div><div class="kayo-stat-label">Req/sec</div></div>
+                                <div class="kayo-stat low"><div class="kayo-stat-value" id="obsTotal">0</div><div class="kayo-stat-label">Total Requests</div></div>
+                                <div class="kayo-stat high"><div class="kayo-stat-value" id="obsErrorRate">0%</div><div class="kayo-stat-label">Error Rate</div></div>
+                                <div class="kayo-stat medium"><div class="kayo-stat-value" id="obsLatency">0ms</div><div class="kayo-stat-label">Avg Latency</div></div>
+                            </div>
+                        </div>
+                        <div id="obsStressResult" style="display:none;margin-top:16px;"></div>
+                        <div id="obsMonitorFeed" style="display:none;margin-top:16px;">
+                            <div style="font-size:0.8rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">Live Events</div>
+                            <div id="obsMonitorEvents" style="display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mode 1: Scan History -->
+                <div id="mode1History" class="kayo-history-section" style="margin-top:48px;">
                     <div class="kayo-history-header">
                         <h3><i data-lucide="history"></i> Scan History</h3>
                         <button class="forensic-action-btn" onclick="kayoClearHistory()" style="font-size:0.8rem;">

@@ -4382,7 +4382,84 @@ function addMonitorEvent(event) {
 // KAYO — Kernel Aware Yielding Orchestrator
 // ============================================================
 
-// ── KAYO History ──────────────────────────────────────────────────────────────
+// ── Mode 2 Deployment History ─────────────────────────────────────────────────
+
+async function mode2LoadHistory() {
+    if (!window.electronAPI.kayoGetDeployHistory) return;
+    const history = await window.electronAPI.kayoGetDeployHistory();
+    renderMode2History(history);
+}
+
+function renderMode2History(history) {
+    const list = document.getElementById('mode2DeployedList');
+    if (!list) return;
+
+    if (!history || history.length === 0) {
+        list.innerHTML = `<div class="kayo-history-empty"><i data-lucide="rocket"></i><p>No deployments yet. Deploy an app to get started.</p></div>`;
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        return;
+    }
+
+    list.innerHTML = history.map(entry => `
+        <div class="kayo-history-item">
+            <div class="kayo-history-url">
+                <i data-lucide="server"></i>
+                <div>
+                    <div style="color:#fff;font-weight:600;font-size:0.95rem;">${entry.service_name || 'Unknown'}</div>
+                    <a href="${entry.deployed_url}" target="_blank" style="color:#64b4ff;font-size:0.8rem;font-family:monospace;">${entry.deployed_url}</a>
+                </div>
+            </div>
+            <div class="kayo-history-meta">
+                <span class="kayo-history-date">${new Date(entry.deployedAt).toLocaleString()}</span>
+                <span class="kayo-history-badge info">${entry.stack || 'unknown'}</span>
+                ${entry.findings ? `<span class="kayo-history-badge ${entry.critical > 0 ? 'critical' : 'high'}">${entry.findings} findings</span>` : ''}
+            </div>
+            <div class="kayo-history-actions">
+                <button class="forensic-action-btn btn-view" onclick="mode2Monitor('${entry.deployed_url}')">
+                    <i data-lucide="activity"></i> Monitor
+                </button>
+                <button class="forensic-action-btn" onclick="mode2StressTest('${entry.deployed_url}')">
+                    <i data-lucide="zap"></i> Stress Test
+                </button>
+                <button class="forensic-action-btn" onclick="mode2Rescan('${entry.deployed_url}')">
+                    <i data-lucide="refresh-cw"></i> Re-scan
+                </button>
+            </div>
+        </div>
+    `).join('');
+
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function mode2Monitor(url) {
+    document.getElementById('obsUrl').value = url;
+    // Show observability panel
+    const obs = document.getElementById('mode1Observability');
+    if (obs) obs.style.display = 'block';
+    obs?.scrollIntoView({ behavior: 'smooth' });
+    obsMonitorStart();
+}
+
+function mode2StressTest(url) {
+    document.getElementById('obsUrl').value = url;
+    const obs = document.getElementById('mode1Observability');
+    if (obs) obs.style.display = 'block';
+    document.getElementById('obsStressEnabled').checked = true;
+    document.getElementById('obsStressOptions').style.display = 'block';
+    obs?.scrollIntoView({ behavior: 'smooth' });
+}
+
+function mode2Rescan(url) {
+    kayoSetMode(1);
+    document.getElementById('kayoBaseUrl').value = url;
+    kayoStartScan();
+}
+
+async function mode2ClearHistory() {
+    if (!confirm('Clear all deployment history?')) return;
+    await window.electronAPI.kayoClearDeployHistory();
+    renderMode2History([]);
+}
 
 async function kayoLoadHistory() {
     if (!window.electronAPI.kayoGetHistory) return;
@@ -4550,6 +4627,16 @@ function kayoSetMode(mode) {
     document.getElementById('kayoMode2').style.display = mode === 2 ? 'block' : 'none';
     document.getElementById('kayoMode1Btn').classList.toggle('active', mode === 1);
     document.getElementById('kayoMode2Btn').classList.toggle('active', mode === 2);
+
+    // Mode 1 exclusive elements
+    const m1Els = ['kayoPipeline', 'kayoResults', 'mode1Observability', 'mode1History'];
+    m1Els.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = mode === 1 ? (id === 'mode1History' ? 'block' : el.dataset.wasVisible === 'true' ? 'block' : 'none') : 'none';
+    });
+
+    // Load Mode 2 history when switching to it
+    if (mode === 2) mode2LoadHistory();
 }
 
 function kayoSetStep(stepNum, state) {
@@ -4746,6 +4833,17 @@ async function kayoStartDeploy() {
         kayoSetStep(5, 'done');
         kayoRenderResults(scanResult);
 
+        // Save to Mode 2 deployment history
+        if (window.electronAPI.kayoSaveDeploy) {
+            window.electronAPI.kayoSaveDeploy({
+                service_name: deployResult.service_name,
+                deployed_url: deployedUrl,
+                stack: deployResult.stack,
+                findings: scanResult.findings?.length || 0,
+                critical: scanResult.findings?.filter(f => f.severity === 'critical').length || 0,
+            }).then(() => mode2LoadHistory());
+        }
+
         // Show deploy success banner
         const banner = document.createElement('div');
         banner.style.cssText = 'padding:16px 20px;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.3);border-radius:12px;margin-bottom:20px;display:flex;align-items:center;gap:16px;';
@@ -4896,6 +4994,11 @@ function kayoRenderResults(result) {
         `).join('');
 
     document.getElementById('kayoResults').style.display = 'block';
+    // Show observability panel after scan
+    const obsPanel = document.getElementById('mode1Observability');
+    if (obsPanel) { obsPanel.style.display = 'block'; obsPanel.dataset.wasVisible = 'true'; }
+    const histPanel = document.getElementById('mode1History');
+    if (histPanel) { histPanel.style.display = 'block'; histPanel.dataset.wasVisible = 'true'; }
     if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 

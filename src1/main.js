@@ -1492,6 +1492,31 @@ ipcMain.handle('wipe-drive', async (event, { driveId, level, pattern }) => {
   });
 });
 
+// ─── KAYO Mode 2 Deployment History ──────────────────────────────────────────
+const KAYO_DEPLOY_HISTORY_FILE = path.join(__dirname, '..', 'kayo_deploy_history.json');
+
+function loadDeployHistory() {
+  try {
+    if (fs.existsSync(KAYO_DEPLOY_HISTORY_FILE))
+      return JSON.parse(fs.readFileSync(KAYO_DEPLOY_HISTORY_FILE, 'utf8'));
+  } catch (_) {}
+  return [];
+}
+
+function saveDeployHistory(h) {
+  try { fs.writeFileSync(KAYO_DEPLOY_HISTORY_FILE, JSON.stringify(h, null, 2)); } catch (_) {}
+}
+
+ipcMain.handle('kayo-get-deploy-history', () => loadDeployHistory());
+ipcMain.handle('kayo-clear-deploy-history', () => { saveDeployHistory([]); return { success: true }; });
+ipcMain.handle('kayo-save-deploy', (_evt, entry) => {
+  const h = loadDeployHistory();
+  h.unshift({ ...entry, id: Date.now(), deployedAt: new Date().toISOString() });
+  if (h.length > 20) h.splice(20);
+  saveDeployHistory(h);
+  return { success: true };
+});
+
 // ─── KAYO Mode 2: Deploy + Observe ───────────────────────────────────────────
 ipcMain.handle('kayo-deploy', async (_evt, { githubUrl, zipPath, serviceName }) => {
   return new Promise((resolve) => {
