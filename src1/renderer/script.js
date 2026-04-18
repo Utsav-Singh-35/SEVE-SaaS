@@ -4432,27 +4432,140 @@ function renderMode2History(history) {
 }
 
 function mode2Monitor(url) {
-    document.getElementById('obsUrl').value = url;
-    // Show observability panel
-    const obs = document.getElementById('mode1Observability');
-    if (obs) obs.style.display = 'block';
-    obs?.scrollIntoView({ behavior: 'smooth' });
-    obsMonitorStart();
+    document.getElementById('obs2Url').value = url;
+    // Populate dropdown with deployed apps
+    obs2PopulateFromHistory();
+    document.getElementById('obs2MonitorBtn').scrollIntoView({ behavior: 'smooth' });
+    obs2MonitorStart();
 }
 
 function mode2StressTest(url) {
-    document.getElementById('obsUrl').value = url;
-    const obs = document.getElementById('mode1Observability');
-    if (obs) obs.style.display = 'block';
-    document.getElementById('obsStressEnabled').checked = true;
-    document.getElementById('obsStressOptions').style.display = 'block';
-    obs?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('obs2Url').value = url;
+    document.getElementById('obs2StressEnabled').checked = true;
+    document.getElementById('obs2StressOptions').style.display = 'block';
+    document.getElementById('obs2StressBtn').scrollIntoView({ behavior: 'smooth' });
 }
 
 function mode2Rescan(url) {
     kayoSetMode(1);
     document.getElementById('kayoBaseUrl').value = url;
     kayoStartScan();
+}
+
+// ── Mode 2 Observability (separate IDs from Mode 1) ──────────────────────────
+
+let obs2MonitorRunning = false;
+let obs2StressRunning = false;
+let obs2MonitorUnsubs = [];
+let obs2StressUnsubs = [];
+
+function obs2GetUrl() { return document.getElementById('obs2Url')?.value.trim() || ''; }
+
+async function obs2PopulateFromHistory() {
+    if (!window.electronAPI.kayoGetDeployHistory) return;
+    const history = await window.electronAPI.kayoGetDeployHistory();
+    const sel = document.getElementById('obs2EndpointSelect');
+    if (!sel || !history?.length) return;
+    sel.innerHTML = '<option value="">— Select deployed app —</option>';
+    history.forEach(e => {
+        const opt = document.createElement('option');
+        opt.value = e.deployed_url;
+        opt.textContent = `${e.service_name} (${new Date(e.deployedAt).toLocaleDateString()})`;
+        sel.appendChild(opt);
+    });
+    sel.style.display = 'block';
+}
+
+async function obs2MonitorStart() {
+    if (obs2MonitorRunning) return;
+    const url = obs2GetUrl();
+    if (!url) { alert('Enter a target URL'); return; }
+    obs2MonitorRunning = true;
+    document.getElementById('obs2MonitorBtn').disabled = true;
+    document.getElementById('obs2MonitorStopBtn').style.display = 'inline-flex';
+    document.getElementById('obs2MonitorFeed').style.display = 'block';
+    document.getElementById('obs2MonitorEvents').innerHTML = '';
+    const statusDot = document.querySelector('#obs2MonitorStatus .status-indicator');
+    const statusText = document.querySelector('#obs2MonitorStatus .status-indicator span');
+    if (statusDot) statusDot.className = 'status-indicator online';
+    if (statusText) statusText.textContent = 'Establishing baseline...';
+    const interval = parseInt(document.getElementById('obs2Interval').value) || 30;
+    obs2MonitorUnsubs.push(window.electronAPI.onKayoMonitorStatus(d => {
+        if (statusText) statusText.textContent = d.status === 'monitoring' ? `Monitoring — baseline ${d.baseline_latency_ms}ms` : 'Establishing baseline...';
+    }));
+    obs2MonitorUnsubs.push(window.electronAPI.onKayoMonitorEvent(event => {
+        const feed = document.getElementById('obs2MonitorEvents');
+        if (!feed) return;
+        const hc = event.health === 'healthy' ? '#00ff88' : event.health === 'degraded' ? '#ffdc00' : '#ff4444';
+        const hi = event.health === 'healthy' ? '✅' : event.health === 'degraded' ? '⚠️' : '🔴';
+        const div = document.createElement('div');
+        div.style.cssText = `padding:12px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-left:3px solid ${hc};border-radius:8px;display:flex;align-items:center;gap:16px;`;
+        div.innerHTML = `<span>${hi}</span><span style="color:#888;font-size:0.8rem;">${event.time}</span><span style="color:${hc};font-weight:600;">${event.status||'ERR'}</span><span style="color:#aaa;font-size:0.85rem;">${event.latency_ms}ms</span>${event.alert?`<span style="color:${hc};font-size:0.85rem;flex:1;">${event.alert.message}</span>`:'<span style="color:#555;font-size:0.85rem;flex:1;">OK</span>'}`;
+        feed.insertBefore(div, feed.firstChild);
+        while (feed.children.length > 50) feed.removeChild(feed.lastChild);
+    }));
+    obs2MonitorUnsubs.push(window.electronAPI.onKayoMonitorStopped(() => {
+        obs2MonitorRunning = false;
+        document.getElementById('obs2MonitorBtn').disabled = false;
+        document.getElementById('obs2MonitorStopBtn').style.display = 'none';
+        if (statusDot) statusDot.className = 'status-indicator offline';
+        if (statusText) statusText.textContent = 'Monitor Stopped';
+        obs2MonitorUnsubs.forEach(u => u()); obs2MonitorUnsubs = [];
+    }));
+    await window.electronAPI.kayoMonitorStart({ url, interval });
+}
+
+async function obs2MonitorStop() { await window.electronAPI.kayoMonitorStop(); }
+
+async function obs2StressStart() {
+    if (obs2StressRunning) return;
+    const url = obs2GetUrl();
+    if (!url) { alert('Enter a target URL'); return; }
+    obs2StressRunning = true;
+    document.getElementById('obs2StressBtn').disabled = true;
+    document.getElementById('obs2StressStopBtn').style.display = 'inline-flex';
+    document.getElementById('obs2StressProgress').style.display = 'block';
+    document.getElementById('obs2StressResult').style.display = 'none';
+    const concurrency = parseInt(document.getElementById('obs2Concurrency').value) || 20;
+    const duration = parseInt(document.getElementById('obs2Duration').value) || 30;
+    obs2StressUnsubs.push(window.electronAPI.onKayoStressProgress(d => {
+        document.getElementById('obs2Rps').textContent = d.rps;
+        document.getElementById('obs2Total').textContent = d.total_requests;
+        document.getElementById('obs2ErrorRate').textContent = d.error_rate_pct + '%';
+        document.getElementById('obs2Latency').textContent = d.avg_latency_ms + 'ms';
+    }));
+    obs2StressUnsubs.push(window.electronAPI.onKayoStressResult(r => {
+        const vc = r.verdict === 'RESILIENT' ? '#00ff88' : r.verdict === 'DEGRADED' ? '#ffdc00' : '#ff4444';
+        const el = document.getElementById('obs2StressResult');
+        el.style.display = 'block';
+        el.innerHTML = `<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:20px;"><div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;"><span style="font-size:1.4rem;font-weight:800;color:${vc};">${r.verdict}</span><span style="color:#888;font-size:0.85rem;">${r.total_requests} requests · ${r.actual_duration_s||r.duration_s}s · ${r.concurrency} concurrent</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;"><div><div style="color:#888;font-size:0.7rem;text-transform:uppercase;">Avg RPS</div><div style="color:#fff;font-size:1.2rem;font-weight:700;">${r.rps_avg}</div></div><div><div style="color:#888;font-size:0.7rem;text-transform:uppercase;">Success Rate</div><div style="color:${r.success_rate_pct>=99?'#00ff88':'#ff4444'};font-size:1.2rem;font-weight:700;">${r.success_rate_pct}%</div></div><div><div style="color:#888;font-size:0.7rem;text-transform:uppercase;">Avg Latency</div><div style="color:#fff;font-size:1.2rem;font-weight:700;">${r.latency.avg_ms}ms</div></div><div><div style="color:#888;font-size:0.7rem;text-transform:uppercase;">P99</div><div style="color:#fff;font-size:1.2rem;font-weight:700;">${r.latency.p99_ms}ms</div></div><div><div style="color:#888;font-size:0.7rem;text-transform:uppercase;">Errors</div><div style="color:${r.error_count>0?'#ff4444':'#00ff88'};font-size:1.2rem;font-weight:700;">${r.error_count}</div></div></div>${r.breaking_point?`<div style="margin-top:12px;padding:10px;background:rgba(255,68,68,0.08);border:1px solid rgba(255,68,68,0.3);border-radius:8px;color:#ff8888;font-size:0.9rem;">⚠️ Breaking point at ${r.breaking_point.at_second}s — error rate hit ${r.breaking_point.error_rate_pct}%</div>`:''}</div>`;
+    }));
+    obs2StressUnsubs.push(window.electronAPI.onKayoStressDone(() => {
+        obs2StressRunning = false;
+        document.getElementById('obs2StressBtn').disabled = false;
+        document.getElementById('obs2StressStopBtn').style.display = 'none';
+        obs2StressUnsubs.forEach(u => u()); obs2StressUnsubs = [];
+    }));
+    await window.electronAPI.kayoStressStart({ url, concurrency, duration });
+}
+
+async function obs2StressStop() { await window.electronAPI.kayoStressStop(); }
+
+function obs2Clear() {
+    if (obs2MonitorRunning) obs2MonitorStop();
+    if (obs2StressRunning) obs2StressStop();
+    obs2MonitorRunning = false; obs2StressRunning = false;
+    obs2MonitorUnsubs.forEach(u => u()); obs2MonitorUnsubs = [];
+    obs2StressUnsubs.forEach(u => u()); obs2StressUnsubs = [];
+    ['obs2MonitorBtn','obs2StressBtn'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = false; });
+    ['obs2MonitorStopBtn','obs2StressStopBtn'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+    ['obs2StressProgress','obs2StressResult','obs2MonitorFeed'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+    document.getElementById('obs2MonitorEvents').innerHTML = '';
+    const statusDot = document.querySelector('#obs2MonitorStatus .status-indicator');
+    const statusText = document.querySelector('#obs2MonitorStatus .status-indicator span');
+    if (statusDot) statusDot.className = 'status-indicator offline';
+    if (statusText) statusText.textContent = 'Monitor Inactive';
+    if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
 async function mode2ClearHistory() {
@@ -4636,7 +4749,10 @@ function kayoSetMode(mode) {
     });
 
     // Load Mode 2 history when switching to it
-    if (mode === 2) mode2LoadHistory();
+    if (mode === 2) {
+        mode2LoadHistory();
+        obs2PopulateFromHistory();
+    }
 }
 
 function kayoSetStep(stepNum, state) {

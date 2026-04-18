@@ -847,6 +847,67 @@
                             <div class="kayo-history-empty"><i data-lucide="rocket"></i><p>No deployments yet. Deploy an app to get started.</p></div>
                         </div>
                     </div>
+
+                    <!-- Mode 2: Observability (always visible) -->
+                    <div style="margin-top:32px;">
+                        <div class="malware-config-card">
+                            <div class="malware-config-header">
+                                <i data-lucide="activity"></i>
+                                <h3>Observability</h3>
+                                <span style="margin-left:auto;font-size:0.8rem;color:#888;">Monitor or stress test your deployed apps</span>
+                            </div>
+                            <div class="malware-controls" style="margin-bottom:0;">
+                                <div class="forensic-controls-row">
+                                    <div class="control-group" style="flex:2;">
+                                        <label><i data-lucide="link"></i> Target Endpoint</label>
+                                        <input type="text" id="obs2Url" class="malware-path-input" placeholder="https://kayo-yourapp-uc.a.run.app">
+                                        <select id="obs2EndpointSelect" class="malware-path-input" style="display:none;margin-top:6px;" onchange="if(this.value){document.getElementById('obs2Url').value=this.value;}">
+                                            <option value="">— Select deployed app —</option>
+                                        </select>
+                                    </div>
+                                    <div class="control-group">
+                                        <label><i data-lucide="clock"></i> Interval (s)</label>
+                                        <input type="number" id="obs2Interval" class="malware-path-input" value="30" min="10" max="300">
+                                    </div>
+                                    <div class="malware-action-buttons" style="margin-top:28px;">
+                                        <button id="obs2MonitorBtn" class="btn btn-primary" onclick="obs2MonitorStart()"><i data-lucide="play"></i> Monitor</button>
+                                        <button id="obs2MonitorStopBtn" class="btn btn-danger" style="display:none;" onclick="obs2MonitorStop()"><i data-lucide="stop-circle"></i> Stop</button>
+                                        <button class="forensic-action-btn" onclick="obs2Clear()" style="margin-left:4px;"><i data-lucide="rotate-ccw"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="margin:16px 0 0;padding:16px;background:rgba(255,68,68,0.04);border:1px solid rgba(255,68,68,0.15);border-radius:10px;">
+                                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#ff9600;font-weight:600;font-size:0.9rem;">
+                                    <input type="checkbox" id="obs2StressEnabled" style="accent-color:#ff9600;width:16px;height:16px;">
+                                    <i data-lucide="zap" style="width:16px;height:16px;"></i> Also run DoS Resilience Test (optional)
+                                </label>
+                                <div id="obs2StressOptions" style="display:none;margin-top:12px;">
+                                    <div class="forensic-controls-row">
+                                        <div class="control-group"><label>Concurrency</label><input type="number" id="obs2Concurrency" class="malware-path-input" value="20" min="1" max="200"></div>
+                                        <div class="control-group"><label>Duration (s)</label><input type="number" id="obs2Duration" class="malware-path-input" value="30" min="10" max="120"></div>
+                                        <div class="malware-action-buttons" style="margin-top:28px;">
+                                            <button id="obs2StressBtn" class="btn btn-primary" onclick="obs2StressStart()" style="background:linear-gradient(135deg,#ff4444,#cc0000);"><i data-lucide="zap"></i> Run Stress Test</button>
+                                            <button id="obs2StressStopBtn" class="btn btn-danger" style="display:none;" onclick="obs2StressStop()"><i data-lucide="stop-circle"></i> Stop</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="obs2MonitorStatus" class="malware-status" style="margin-top:16px;"><div class="status-indicator offline"><div class="status-dot"></div><span>Monitor Inactive</span></div></div>
+                            <div id="obs2StressProgress" style="display:none;margin-top:16px;">
+                                <div class="kayo-stats-row" style="grid-template-columns:repeat(4,1fr);">
+                                    <div class="kayo-stat info"><div class="kayo-stat-value" id="obs2Rps">0</div><div class="kayo-stat-label">Req/sec</div></div>
+                                    <div class="kayo-stat low"><div class="kayo-stat-value" id="obs2Total">0</div><div class="kayo-stat-label">Total Requests</div></div>
+                                    <div class="kayo-stat high"><div class="kayo-stat-value" id="obs2ErrorRate">0%</div><div class="kayo-stat-label">Error Rate</div></div>
+                                    <div class="kayo-stat medium"><div class="kayo-stat-value" id="obs2Latency">0ms</div><div class="kayo-stat-label">Avg Latency</div></div>
+                                </div>
+                            </div>
+                            <div id="obs2StressResult" style="display:none;margin-top:16px;"></div>
+                            <div id="obs2MonitorFeed" style="display:none;margin-top:16px;">
+                                <div style="font-size:0.8rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">Live Events</div>
+                                <div id="obs2MonitorEvents" style="display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto;"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Mode 1 content: pipeline, results, observability, history all inside Mode 1 panel -->
@@ -896,8 +957,8 @@
                     </div>
                 </div>
 
-                <!-- Mode 1: Observability (shown after scan) -->
-                <div id="mode1Observability" style="display:none;margin-top:32px;">
+                <!-- Mode 1: Observability (always visible) -->
+                <div id="mode1Observability" style="margin-top:32px;">
                     <div class="malware-config-card">
                         <div class="malware-config-header">
                             <i data-lucide="activity"></i>
@@ -1655,11 +1716,18 @@
         });
         
         window.addEventListener('DOMContentLoaded', function () {
-            // DoS toggle
+            // DoS toggle (Mode 1)
             const stressChk = document.getElementById('obsStressEnabled');
             if (stressChk) {
                 stressChk.addEventListener('change', function() {
                     document.getElementById('obsStressOptions').style.display = this.checked ? 'block' : 'none';
+                });
+            }
+            // DoS toggle (Mode 2)
+            const stressChk2 = document.getElementById('obs2StressEnabled');
+            if (stressChk2) {
+                stressChk2.addEventListener('change', function() {
+                    document.getElementById('obs2StressOptions').style.display = this.checked ? 'block' : 'none';
                 });
             }
 
