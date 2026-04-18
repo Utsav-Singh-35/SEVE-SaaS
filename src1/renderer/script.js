@@ -4533,11 +4533,12 @@ function kayoSetStep(stepNum, state) {
 }
 
 async function kayoStartScan() {
-    const baseUrl = document.getElementById('kayoBaseUrl').value.trim();
+    let baseUrl = document.getElementById('kayoBaseUrl').value.trim();
     if (!baseUrl) {
-        alert('Please enter a base URL to scan.');
+        alert('Please enter a URL to scan.');
         return;
     }
+    if (!baseUrl.startsWith('http')) baseUrl = 'https://' + baseUrl;
 
     const specUrl = document.getElementById('kayoSpecUrl').value.trim();
 
@@ -4546,16 +4547,16 @@ async function kayoStartScan() {
     document.getElementById('kayoStartScanBtn').disabled = true;
     kayoSetStep(1, 'active');
 
-    // Subscribe to real-time pipeline progress
-    let unsubProgress = null;
-    let unsubTraffic = null;
+    // Update step 1 label to show discovery
+    const step1Span = document.querySelector('#kayoStep1 .kayo-step-content span');
+    if (step1Span) step1Span.textContent = 'Checking if frontend — discovering backend...';
 
+    let unsubProgress = null, unsubTraffic = null;
     if (window.electronAPI.onKayoProgress) {
         unsubProgress = window.electronAPI.onKayoProgress((data) => {
             if (data.step) kayoSetStep(data.step, 'active');
         });
     }
-
     if (window.electronAPI.onKayoTraffic) {
         unsubTraffic = window.electronAPI.onKayoTraffic((data) => {
             const el = document.getElementById('kayoStep2');
@@ -4567,20 +4568,43 @@ async function kayoStartScan() {
     }
 
     try {
-        const result = await window.electronAPI.kayoScan({ baseUrl, specUrl: specUrl || null });
+        // Auto-discover backend if URL looks like a frontend
+        let scanUrl = baseUrl;
+        let backendUrl = null;
 
-        if (!result.success && result.error) {
-            throw new Error(result.error);
+        if (window.electronAPI.kayoDiscoverBackend) {
+            const discovery = await window.electronAPI.kayoDiscoverBackend({ url: baseUrl });
+            if (discovery.success && discovery.backends_found > 0) {
+                backendUrl = discovery.backends[0].url;
+                // Update UI to show what was found
+                if (step1Span) step1Span.textContent = `Backend discovered: ${backendUrl}`;
+                // Show discovered backend in the input
+                document.getElementById('kayoBaseUrl').value = backendUrl;
+                scanUrl = backendUrl;
+            } else {
+                if (step1Span) step1Span.textContent = 'No separate backend found — scanning as-is';
+            }
         }
 
-        // Mark all steps done
+        kayoSetStep(2, 'active');
+
+        // Scan the target (backend if discovered, otherwise original URL)
+        const result = await window.electronAPI.kayoScan({ baseUrl: scanUrl, specUrl: specUrl || null });
+
+        if (!result.success && result.error) throw new Error(result.error);
+
+        // If we also have the frontend URL, note it in results
+        if (backendUrl && backendUrl !== baseUrl) {
+            result._frontend_url = baseUrl;
+            result._backend_url = backendUrl;
+        }
+
         kayoSetStep(5, 'done');
         kayoRenderResults(result);
 
     } catch (err) {
         console.error('[KAYO] Scan failed:', err);
         document.getElementById('kayoPipeline').style.display = 'none';
-        // Show error in custom modal style
         const modal = document.getElementById('modeSwitchModal');
         const icon = document.getElementById('modeSwitchIcon');
         const title = document.getElementById('modeSwitchTitle');

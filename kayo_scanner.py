@@ -497,7 +497,294 @@ def check_http_methods(base_url, timeout=6):
     return findings
 
 
-def check_broken_auth(traffic_results, base_url, timeout=6):
+def check_sql_injection(endpoints, timeout=6):
+    """
+    Test endpoints for SQL injection by sending payloads and detecting DB errors.
+    """
+    findings = []
+    session = requests.Session()
+    session.headers.update({"User-Agent": "KAYO-Security-Scanner/1.0"})
+
+    sql_payloads = [
+        "' OR '1'='1",
+        "' OR 1=1--",
+        "1; DROP TABLE users--",
+        "' UNION SELECT NULL--",
+        "1' AND SLEEP(2)--",
+        "'; WAITFOR DELAY '0:0:2'--",
+    ]
+
+    sql_error_patterns = [
+        (r"you have an error in your sql syntax", "MySQL"),
+        (r"warning: mysql_", "MySQL"),
+        (r"ORA-\d{5}", "Oracle"),
+        (r"pg_query\(\)|PostgreSQL.*ERROR|ERROR:.*syntax error", "PostgreSQL"),
+        (r"microsoft.*ODBC.*SQL|ODBC SQL Server Driver", "MSSQL"),
+        (r"sqlite.*error|SQLiteException", "SQLite"),
+        (r"SQLSTATE\[", "PDO"),
+        (r"Unclosed quotation mark|Incorrect syntax near", "MSSQL"),
+        (r"MongoError.*\$where|MongoServerError", "MongoDB"),
+    ]
+
+    # Only test endpoints that likely accept user input
+    test_eps = [ep for ep in endpoints if ep.get("method") in ["GET", "POST"]][:8]
+
+    for ep in test_eps:
+        for payload in sql_payloads[:3]:
+            try:
+                url = ep["url"]
+                if ep["method"] == "GET":
+                    sep = "&" if "?" in url else "?"
+                    test_url = url + sep + f"id={requests.utils.quote(payload)}&q={requests.utils.quote(payload)}"
+                    r = session.get(test_url, timeout=timeout, verify=False)
+                else:
+                    r = session.post(url, json={"id": payload, "query": payload, "search": payload},
+                                     timeout=timeout, verify=False)
+
+                body = r.text[:3000]
+                for pattern, db_type in sql_error_patterns:
+                    if re.search(pattern, body, re.IGNORECASE):
+                        findings.append({
+                            "severity": "critical",
+                            "endpoint": ep.get("path", "/"),
+                            "type": "SQL Injection",
+                            "description": f"Endpoint reflects {db_type} SQL error when payload '{payload[:30]}' is sent. Database queries are not parameterized.",
+                            "fix": "Use parameterized queries / prepared statements. Never concatenate user input into SQL strings. Use an ORM.",
+                        })
+                        break
+            except Exception:
+                pass
+
+    seen = set()
+    unique = []
+    for f in findings:
+        key = (f["endpoint"], f["type"])
+        if key not in seen:
+            seen.add(key)
+            unique.append(f)
+    return unique
+
+
+def check_api_auth_bypass(endpoints, timeout=6):
+    """
+    Test API authentication by comparing responses with/without auth tokens.
+    Also tests common auth bypass techniques.
+    """
+    findings = []
+    session = requests.Session()
+    session.headers.update({"User-Agent": "KAYO-Security-Scanner/1.0"})
+
+    # Endpoints that should require auth
+    sensitive_paths = ["/api/users", "/api/admin", "/api/profile", "/api/settings",
+                       "/api/dashboard", "/api/data", "/api/orders", "/api/payments",
+                       "/admin", "/dashboard", "/profile", "/settings"]
+
+    auth_bypass_headers = [
+        {"Authorization": "Bearer null"},
+        {"Authorization": "Bearer undefined"},
+        {"Authorization": "Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiIxMjM0NTY3ODkwIiwicm9sZSI6ImFkbWluIn0."},
+        {"X-Auth-Token": "admin"},
+        {"X-API-Key": "test"},
+        {"X-User-ID": "1"},
+        {"X-Admin": "true"},
+    ]
+
+    for ep in endpoints:
+        path = ep.get("path", "")
+        if not any(s in path for s in sensitive_paths):
+            continue
+
+        url = ep["url"]
+
+        # First check without any auth
+        try:
+            r_no_auth = session.get(url, timeout=timeout, verify=False)
+            if r_no_auth.status_code == 200:
+                body = r_no_auth.text[:500]
+                is_html = body.strip().lower().startswith("<!doctype") or "<html" in body[:200].lower()
+                if not is_html:
+                    findings.append({
+                        "severity": "high",
+                        "endpoint": path,
+                        "type": "Unauthenticated API Access",
+                        "description": f"Sensitive endpoint {path} returns data (HTTP 200) without any authentication credentials.",
+                        "fix": "Add authentication middleware to all sensitive routes. Return 401 for unauthenticated requests.",
+                    })
+                    continue
+        except Exception:
+            pass
+
+        # Test bypass headers on 401/403 endpoints
+        try:
+            r_base = session.get(url, timeout=timeout, verify=False)
+            if r_base.status_code in [401, 403]:
+                for headers in auth_bypass_headers:
+                    try:
+                        r_bypass = session.get(url, headers=headers, timeout=timeout, verify=False)
+                        if r_bypass.status_code == 200:
+                            header_name = list(headers.keys())[0]
+                            findings.append({
+                                "severity": "critical",
+                                "endpoint": path,
+                                "type": "Authentication Bypass",
+                                "description": f"Endpoint bypassed with '{header_name}: {list(headers.values())[0]}'. Server trusts client-supplied auth headers.",
+                                "fix": "Never trust client-supplied authorization headers. Validate tokens server-side against a trusted store.",
+                            })
+                            break
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+
+    seen = set()
+    unique = []
+    for f in findings:
+        key = (f["endpoint"], f["type"])
+        if key not in seen:
+            seen.add(key)
+            unique.append(f)
+    return unique
+
+
+def check_database_exposure(base_url, traffic_results, timeout=6):
+    """
+    Probe for exposed database interfaces, connection strings in responses,
+    and common DB admin panels.
+    """
+    findings = []
+    session = requests.Session()
+    session.headers.update({"User-Agent": "KAYO-Security-Scanner/1.0"})
+
+    # Common DB admin panel paths
+    db_admin_paths = [
+        "/phpmyadmin", "/pma", "/phpMyAdmin", "/mysql",
+        "/adminer", "/adminer.php",
+        "/mongo-express", "/mongo",
+        "/redis-commander", "/redis",
+        "/pgadmin", "/postgres",
+        "/kibana", "/elasticsearch",
+        "/_cat/indices", "/_cluster/health",  # Elasticsearch
+        "/api/graphql", "/graphql",  # GraphQL (can expose schema)
+        "/graphiql", "/playground",
+    ]
+
+    for path in db_admin_paths:
+        url = base_url.rstrip("/") + path
+        try:
+            r = session.get(url, timeout=timeout, verify=False)
+            if r.status_code == 200:
+                body = r.text[:1000].lower()
+                # Check for actual DB admin content
+                db_indicators = ["phpmyadmin", "adminer", "mongo express", "redis commander",
+                                  "pgadmin", "kibana", "elasticsearch", "graphql", "graphiql",
+                                  '"indices"', '"cluster_name"', '"shards"']
+                if any(ind in body for ind in db_indicators):
+                    findings.append({
+                        "severity": "critical",
+                        "endpoint": path,
+                        "type": "Database Admin Panel Exposed",
+                        "description": f"Database administration interface at {path} is publicly accessible.",
+                        "fix": "Restrict database admin panels to internal network only. Add IP allowlisting or VPN requirement.",
+                    })
+        except Exception:
+            pass
+
+    # Check response bodies for connection strings
+    conn_string_patterns = [
+        (r"mongodb(\+srv)?://[^\s\"'<>]+", "MongoDB connection string"),
+        (r"postgres(ql)?://[^\s\"'<>]+", "PostgreSQL connection string"),
+        (r"mysql://[^\s\"'<>]+", "MySQL connection string"),
+        (r"redis://[^\s\"'<>]+", "Redis connection string"),
+        (r"Server=.*;Database=.*;", "MSSQL connection string"),
+        (r"Data Source=.*;Initial Catalog=", "MSSQL connection string"),
+    ]
+
+    for r in traffic_results:
+        body = r.get("response_body", "")
+        path = r.get("path", "/")
+        for pattern, conn_type in conn_string_patterns:
+            if re.search(pattern, body, re.IGNORECASE):
+                findings.append({
+                    "severity": "critical",
+                    "endpoint": path,
+                    "type": "Database Connection String Exposed",
+                    "description": f"{conn_type} found in API response. Database credentials are publicly visible.",
+                    "fix": "Never include connection strings in API responses. Move credentials to environment variables and server-side config only.",
+                })
+                break
+
+    seen = set()
+    unique = []
+    for f in findings:
+        key = (f["endpoint"], f["type"])
+        if key not in seen:
+            seen.add(key)
+            unique.append(f)
+    return unique
+
+
+def check_internal_services(base_url, timeout=5):
+    """
+    Probe for exposed internal services, debug endpoints, and metadata APIs.
+    """
+    findings = []
+    session = requests.Session()
+    session.headers.update({"User-Agent": "KAYO-Security-Scanner/1.0"})
+
+    internal_paths = [
+        # Debug/diagnostic endpoints
+        ("/debug", "Debug endpoint"),
+        ("/debug/vars", "Go debug vars"),
+        ("/debug/pprof", "Go profiler"),
+        ("/__debug__", "Django debug"),
+        ("/actuator", "Spring Boot actuator"),
+        ("/actuator/env", "Spring Boot env (credentials)"),
+        ("/actuator/health", "Spring Boot health"),
+        ("/actuator/mappings", "Spring Boot route mappings"),
+        ("/metrics", "Prometheus metrics"),
+        ("/health/detailed", "Detailed health"),
+        # Cloud metadata (SSRF test)
+        ("/latest/meta-data", "AWS metadata"),
+        # Common exposed internals
+        ("/swagger-ui.html", "Swagger UI"),
+        ("/api-docs", "API docs"),
+        ("/v2/api-docs", "Swagger v2"),
+        ("/openapi", "OpenAPI spec"),
+        ("/.git/config", "Git config"),
+        ("/.git/HEAD", "Git HEAD"),
+        ("/server-status", "Apache server status"),
+        ("/server-info", "Apache server info"),
+        ("/nginx_status", "Nginx status"),
+        ("/wp-json/wp/v2/users", "WordPress user enumeration"),
+    ]
+
+    for path, description in internal_paths:
+        url = base_url.rstrip("/") + path
+        try:
+            r = session.get(url, timeout=timeout, verify=False)
+            if r.status_code == 200:
+                body = r.text[:500]
+                is_html_spa = body.strip().lower().startswith("<!doctype") or "<html" in body[:200].lower()
+                if not is_html_spa:
+                    severity = "critical" if any(s in path for s in ["/actuator/env", "/.git", "/meta-data"]) else "high"
+                    findings.append({
+                        "severity": severity,
+                        "endpoint": path,
+                        "type": "Internal Service Exposed",
+                        "description": f"{description} at {path} is publicly accessible and returns non-HTML content.",
+                        "fix": f"Restrict {path} to internal network or authenticated users only. Remove from production if not needed.",
+                    })
+        except Exception:
+            pass
+
+    seen = set()
+    unique = []
+    for f in findings:
+        key = (f["endpoint"], f["type"])
+        if key not in seen:
+            seen.add(key)
+            unique.append(f)
+    return unique
     """
     Test auth-required endpoints with and without tokens.
     Also checks for JWT weaknesses and X-Powered-By disclosure.
@@ -839,6 +1126,18 @@ def main():
 
     print(json.dumps({"step": 3, "message": "Fuzzing for error leakage..."}), flush=True)
     all_findings += check_error_leakage_fuzz(base_url, endpoints, timeout=args.timeout)
+
+    print(json.dumps({"step": 3, "message": "Testing SQL injection..."}), flush=True)
+    all_findings += check_sql_injection(endpoints, timeout=args.timeout)
+
+    print(json.dumps({"step": 3, "message": "Testing API authentication..."}), flush=True)
+    all_findings += check_api_auth_bypass(endpoints, timeout=args.timeout)
+
+    print(json.dumps({"step": 3, "message": "Probing database exposure..."}), flush=True)
+    all_findings += check_database_exposure(base_url, traffic, timeout=args.timeout)
+
+    print(json.dumps({"step": 3, "message": "Probing internal services..."}), flush=True)
+    all_findings += check_internal_services(base_url, timeout=args.timeout)
 
     # Step 4: Result
     reachable = [r for r in traffic if r.get("status_code") is not None]
