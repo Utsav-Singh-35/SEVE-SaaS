@@ -1502,6 +1502,41 @@ ipcMain.handle('wipe-drive', async (event, { driveId, level, pattern }) => {
   });
 });
 
+// ─── KAYO Alert System ────────────────────────────────────────────────────────
+let kayoAlertProc = null;
+
+function runAlertSetup(args) {
+  return new Promise((resolve) => {
+    const pythonExe = process.env.PYTHON || 'python';
+    const scriptPath = path.join(__dirname, '..', 'kayo_alert_setup.py');
+    const proc = spawn(pythonExe, [scriptPath, ...args]);
+    let finalResult = null;
+    let errorOutput = '';
+    proc.stdout.on('data', d => {
+      d.toString().split('\n').forEach(line => {
+        if (!line.trim()) return;
+        try {
+          const msg = JSON.parse(line);
+          if (msg.success !== undefined) finalResult = msg;
+          else mainWindow.webContents.send('kayo-alert-progress', msg);
+        } catch (_) {}
+      });
+    });
+    proc.stderr.on('data', d => { errorOutput += d.toString(); });
+    proc.on('close', () => {
+      if (finalResult) resolve(finalResult);
+      else resolve({ success: false, error: errorOutput.slice(0, 300) || 'Setup failed' });
+    });
+  });
+}
+
+ipcMain.handle('kayo-alert-setup', (_evt, { whatsapp }) =>
+  runAlertSetup(['--action', 'setup', '--whatsapp', whatsapp || '']));
+ipcMain.handle('kayo-alert-teardown', () =>
+  runAlertSetup(['--action', 'teardown']));
+ipcMain.handle('kayo-alert-status', () =>
+  runAlertSetup(['--action', 'status']));
+
 // ─── KAYO GCP Manager (list/delete Cloud Run services) ───────────────────────
 function runGcpManager(args) {
   return new Promise((resolve) => {

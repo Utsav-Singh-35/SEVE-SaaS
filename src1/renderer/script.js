@@ -4382,6 +4382,70 @@ function addMonitorEvent(event) {
 // KAYO — Kernel Aware Yielding Orchestrator
 // ============================================================
 
+// ── KAYO WhatsApp Alert System ────────────────────────────────────────────────
+
+async function alertCheckStatus() {
+    if (!window.electronAPI.kayoAlertStatus) return;
+    const result = await window.electronAPI.kayoAlertStatus();
+    const badge = document.getElementById('alertStatusBadge');
+    const enableBtn = document.getElementById('alertEnableBtn');
+    const disableBtn = document.getElementById('alertDisableBtn');
+    const info = document.getElementById('alertStatusInfo');
+
+    if (result.running) {
+        if (badge) { badge.textContent = '● Active on GCP'; badge.style.color = '#00ff88'; }
+        if (enableBtn) enableBtn.style.display = 'none';
+        if (disableBtn) disableBtn.style.display = 'inline-flex';
+        if (info) {
+            info.style.display = 'block';
+            info.innerHTML = `<div style="padding:12px;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.3);border-radius:8px;color:#00ff88;font-size:0.85rem;">
+                ✅ Alert system running at <a href="${result.url}" target="_blank" style="color:#64b4ff;">${result.url}</a>
+            </div>`;
+        }
+    } else {
+        if (badge) { badge.textContent = '● Inactive'; badge.style.color = '#888'; }
+        if (enableBtn) enableBtn.style.display = 'inline-flex';
+        if (disableBtn) disableBtn.style.display = 'none';
+        if (info) info.style.display = 'none';
+    }
+}
+
+async function alertSetup() {
+    const number = document.getElementById('alertWhatsappNumber')?.value.trim() || '';
+    const log = document.getElementById('alertSetupLog');
+    const btn = document.getElementById('alertEnableBtn');
+
+    if (log) { log.style.display = 'block'; log.innerHTML = ''; }
+    if (btn) btn.disabled = true;
+
+    let unsub = null;
+    if (window.electronAPI.onKayoAlertProgress) {
+        unsub = window.electronAPI.onKayoAlertProgress(d => {
+            if (log) {
+                log.innerHTML += `<div>${d.step ? `[${d.step}] ` : ''}${d.message}</div>`;
+                log.scrollTop = log.scrollHeight;
+            }
+        });
+    }
+
+    const result = await window.electronAPI.kayoAlertSetup({ whatsapp: number });
+    if (unsub) unsub();
+    if (btn) btn.disabled = false;
+
+    if (result.success) {
+        if (log) log.innerHTML += `<div style="color:#00ff88;">✅ Alert system deployed!</div>`;
+        alertCheckStatus();
+    } else {
+        if (log) log.innerHTML += `<div style="color:#ff4444;">❌ ${result.error}</div>`;
+    }
+}
+
+async function alertTeardown() {
+    if (!confirm('Disable WhatsApp alerts?\n\nThis will remove the alerter service from GCP.')) return;
+    const result = await window.electronAPI.kayoAlertTeardown();
+    if (result.success) alertCheckStatus();
+}
+
 // ── Mode 2 Deployment History ─────────────────────────────────────────────────
 
 async function mode2LoadHistory() {
@@ -4810,6 +4874,7 @@ function kayoSetMode(mode) {
     if (mode === 2) {
         mode2LoadHistory();
         obs2PopulateFromHistory();
+        alertCheckStatus();
     }
 }
 

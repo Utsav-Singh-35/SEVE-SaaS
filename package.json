@@ -109,6 +109,12 @@
       "llm_service.py",
       "kayo_scanner.py",
       "kayo_deploy.py",
+      "kayo_alert_setup.py",
+      {
+        "from": "kayo_alerter",
+        "to": "kayo_alerter",
+        "filter": ["**/*"]
+      },
       "kayo_stress.py",
       "kayo_monitor.py",
       "kayo_backend_discovery.py",

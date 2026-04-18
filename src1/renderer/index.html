@@ -842,11 +842,41 @@
                     <div class="kayo-history-section" style="margin-top:32px;">
                         <div class="kayo-history-header">
                             <h3><i data-lucide="server"></i> Deployed Apps</h3>
-                            <button class="forensic-action-btn" onclick="mode2ClearHistory()" style="font-size:0.8rem;"><i data-lucide="trash-2"></i> Clear</button>
+                            <button class="forensic-action-btn" onclick="mode2LoadHistory()" style="font-size:0.8rem;"><i data-lucide="refresh-cw"></i> Refresh</button>
+                            <button class="forensic-action-btn" onclick="mode2ClearHistory()" style="font-size:0.8rem;margin-left:8px;"><i data-lucide="trash-2"></i> Delete All</button>
                         </div>
                         <div id="mode2DeployedList" class="kayo-history-list">
                             <div class="kayo-history-empty"><i data-lucide="rocket"></i><p>No deployments yet. Deploy an app to get started.</p></div>
                         </div>
+                    </div>
+
+                    <!-- WhatsApp Alerts Panel -->
+                    <div class="malware-config-card" style="margin-top:32px;">
+                        <div class="malware-config-header">
+                            <i data-lucide="bell"></i>
+                            <h3>WhatsApp Alerts</h3>
+                            <span id="alertStatusBadge" style="margin-left:auto;font-size:0.8rem;color:#888;">Checking...</span>
+                        </div>
+                        <p style="color:#888;font-size:0.9rem;margin-bottom:16px;">
+                            Runs 24/7 on GCP — sends alerts even when SEVE is closed. Monitors all deployed apps for traffic spikes, errors, and deployment events.
+                        </p>
+                        <div class="forensic-controls-row">
+                            <div class="control-group" style="flex:2;">
+                                <label><i data-lucide="smartphone"></i> WhatsApp Number (with country code)</label>
+                                <input type="text" id="alertWhatsappNumber" class="malware-path-input" placeholder="+91XXXXXXXXXX" />
+                                <small style="color:#888;margin-top:4px;display:block;">Demo mode — logs alerts if wsa-cli not installed</small>
+                            </div>
+                            <div class="malware-action-buttons" style="margin-top:28px;">
+                                <button id="alertEnableBtn" class="btn btn-primary" onclick="alertSetup()">
+                                    <i data-lucide="bell"></i> Enable Alerts
+                                </button>
+                                <button id="alertDisableBtn" class="btn btn-danger" style="display:none;" onclick="alertTeardown()">
+                                    <i data-lucide="bell-off"></i> Disable
+                                </button>
+                            </div>
+                        </div>
+                        <div id="alertSetupLog" style="display:none;margin-top:16px;padding:16px;background:rgba(0,0,0,0.3);border-radius:8px;font-family:monospace;font-size:0.8rem;color:#aaa;max-height:150px;overflow-y:auto;"></div>
+                        <div id="alertStatusInfo" style="display:none;margin-top:12px;"></div>
                     </div>
 
                     <!-- Mode 2: Observability (always visible) -->
