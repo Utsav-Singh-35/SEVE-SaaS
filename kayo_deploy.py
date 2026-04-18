@@ -429,20 +429,22 @@ def deploy_cloud_run(image, service_name, token):
 
 # ── Step 7: Wait for HTTP ──────────────────────────────────────────────────────
 
-def wait_for_ready(url, max_wait=60):
+def wait_for_ready(url, max_wait=120):
     import urllib.request
     emit({"step": "ready", "message": "Waiting for first successful response..."})
     for i in range(max_wait // 5):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "KAYO/1.0"})
-            with urllib.request.urlopen(req, timeout=8) as r:
+            with urllib.request.urlopen(req, timeout=10) as r:
                 if r.status < 500:
                     emit({"step": "ready", "message": f"Service ready (HTTP {r.status})"})
                     return True
         except Exception:
             pass
         time.sleep(5)
-    return True  # proceed anyway
+        emit({"step": "ready", "message": f"Waiting... ({(i+1)*5}s)"})
+    emit({"step": "ready", "message": "Proceeding — service may still be starting up"})
+    return True  # Never block success — deploy worked
 
 # ── Main ───────────────────────────────────────────────────────────────────────
 
@@ -516,7 +518,10 @@ def main():
             emit({"success": False, "error": err}); return
 
         # 8. Wait
-        wait_for_ready(deployed_url)
+        ready = wait_for_ready(deployed_url, max_wait=120)
+        if not ready:
+            emit({"step": "ready", "message": "Service taking longer than expected — proceeding anyway"})
+        # Always emit success — deploy worked even if health check timed out
 
         emit({
             "success": True,

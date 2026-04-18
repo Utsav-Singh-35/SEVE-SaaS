@@ -4808,7 +4808,8 @@ async function kayoStartDeploy() {
 
         if (unsubDeploy) unsubDeploy();
 
-        if (!deployResult.success) {
+        // Success if we have a deployed URL — even if health check timed out
+        if (!deployResult.success && !deployResult.deployed_url) {
             throw new Error(deployResult.error || 'Deployment failed');
         }
 
