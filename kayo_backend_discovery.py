@@ -92,28 +92,43 @@ def scan_for_backends(content):
 
 def probe_backend(url, timeout=10):
     """Check if a URL is a live backend (returns JSON or has API indicators)."""
-    content, status = fetch(url, timeout=timeout, max_bytes=2000)
-    if status == 0:
-        return False, None
+    # Also try the base URL without path
+    from urllib.parse import urlparse
+    parsed = urlparse(url)
+    base_only = f"{parsed.scheme}://{parsed.netloc}"
+    urls_to_try = list(dict.fromkeys([url, base_only]))  # deduplicate, preserve order
 
-    # Check for JSON response (API indicator)
-    is_json = content.strip().startswith("{") or content.strip().startswith("[")
-    # Check for OpenAPI spec
-    has_openapi = "openapi" in content.lower() or "swagger" in content.lower()
-    # Check for common API response patterns
-    has_api_patterns = any(p in content.lower() for p in [
-        '"status"', '"message"', '"data"', '"error"', '"success"',
-        '"version"', '"api"', '"endpoints"'
-    ])
+    for try_url in urls_to_try:
+        content, status = fetch(try_url, timeout=timeout, max_bytes=2000)
 
-    is_backend = is_json or has_openapi or has_api_patterns
-    return is_backend, {
-        "url": url,
-        "status": status,
-        "is_json": is_json,
-        "has_openapi": has_openapi,
-        "response_preview": content[:200]
-    }
+        # Any response (including 404) means the server exists
+        if status == 0:
+            continue
+
+        # Check for JSON response (API indicator)
+        is_json = content.strip().startswith("{") or content.strip().startswith("[")
+        # Check for OpenAPI spec
+        has_openapi = "openapi" in content.lower() or "swagger" in content.lower()
+        # Check for common API response patterns
+        has_api_patterns = any(p in content.lower() for p in [
+            '"status"', '"message"', '"data"', '"error"', '"success"',
+            '"version"', '"api"', '"endpoints"'
+        ])
+        # 404 from a real server (not a CDN/SPA catch-all) is still a backend
+        is_real_server = status in [200, 201, 400, 401, 403, 404, 405, 422, 500]
+        is_html_spa = content.strip().lower().startswith("<!doctype") or "<html" in content[:200].lower()
+
+        is_backend = (is_json or has_openapi or has_api_patterns) or (is_real_server and not is_html_spa)
+        if is_backend:
+            return True, {
+                "url": base_only,  # always return base URL, not /api path
+                "status": status,
+                "is_json": is_json,
+                "has_openapi": has_openapi,
+                "response_preview": content[:200]
+            }
+
+    return False, None
 
 
 def discover(frontend_url, timeout=10):
@@ -141,10 +156,22 @@ def discover(frontend_url, timeout=10):
         if content:
             candidates.update(scan_for_backends(content))
 
-    # Filter out the frontend URL itself
+    # Filter out the frontend URL itself AND known third-party services
+    THIRD_PARTY = [
+        "emailjs.com", "stripe.com", "paypal.com", "googleapis.com",
+        "cloudflare.com", "sentry.io", "mixpanel.com", "segment.com",
+        "intercom.io", "hubspot.com", "analytics.google.com",
+        "fonts.googleapis.com", "cdn.jsdelivr.net", "unpkg.com",
+        "cdnjs.cloudflare.com", "twilio.com", "sendgrid.com",
+        "auth0.com", "firebase.com", "firebaseapp.com",
+    ]
     parsed_frontend = re.match(r'https?://[^/]+', frontend_url)
     frontend_host = parsed_frontend.group(0) if parsed_frontend else ""
-    candidates = {c for c in candidates if not c.startswith(frontend_host)}
+    candidates = {
+        c for c in candidates
+        if not c.startswith(frontend_host)
+        and not any(tp in c for tp in THIRD_PARTY)
+    }
 
     print(json.dumps({"step": "probing_candidates", "count": len(candidates)}), flush=True)
 
