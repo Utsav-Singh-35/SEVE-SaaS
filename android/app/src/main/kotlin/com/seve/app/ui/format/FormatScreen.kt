@@ -1,5 +1,6 @@
 package com.seve.app.ui.format
 
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -9,6 +10,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.*
@@ -32,11 +35,14 @@ fun FormatScreen(
     onFormatComplete: () -> Unit,
     viewModel: FormatViewModel = hiltViewModel()
 ) {
+    val context = LocalContext.current
     val isFormatting by viewModel.isFormatting.collectAsState()
     val formatProgress by viewModel.formatProgress.collectAsState()
     val formatType by viewModel.formatType.collectAsState()
     val isDeviceAdmin by viewModel.isDeviceAdmin.collectAsState()
     val eraseLogs by viewModel.eraseLogs.collectAsState()
+    val certificateResult by viewModel.certificateResult.collectAsState()
+    val isBuildingCertificate by viewModel.isBuildingCertificate.collectAsState()
 
     var showMediaConfirmDialog by remember { mutableStateOf(false) }
     var showDeviceConfirmDialog by remember { mutableStateOf(false) }
@@ -160,6 +166,45 @@ fun FormatScreen(
                 }
             }
 
+            // Certificate building indicator
+            if (isBuildingCertificate) {
+                item {
+                    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1A))) {
+                        Row(
+                            modifier = Modifier.padding(16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.Red, strokeWidth = 2.dp)
+                            Text("Generating cryptographic certificate...", color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+            }
+
+            // Certificate ready card
+            certificateResult?.let { cert ->
+                item {
+                    CertificateDownloadCard(
+                        onDownloadSummary = {
+                            val intent = Intent(Intent.ACTION_VIEW).apply {
+                                setDataAndType(cert.summaryUri, "application/pdf")
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            context.startActivity(intent)
+                        },
+                        onDownloadFileList = {
+                            val intent = Intent(Intent.ACTION_VIEW).apply {
+                                setDataAndType(cert.fileListUri, "application/pdf")
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            context.startActivity(intent)
+                        },
+                        onDismiss = { viewModel.dismissCertificate() }
+                    )
+                }
+            }
+
             // Erase History header
             item {
                 Row(
@@ -172,9 +217,16 @@ fun FormatScreen(
                         Text("${eraseLogs.size} records · ${eraseLogs.sumOf { it.fileSize }.formatSize()} erased",
                             style = MaterialTheme.typography.bodySmall, color = Color.Gray)
                     }
-                    if (eraseLogs.isNotEmpty()) {
-                        TextButton(onClick = { showClearHistoryDialog = true }) {
-                            Text("Clear All", color = Color.Red, style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (eraseLogs.isNotEmpty()) {
+                            TextButton(onClick = { viewModel.generateCertificate() }, enabled = !isBuildingCertificate) {
+                                Icon(Icons.Default.Shield, contentDescription = null, tint = Color(0xFF4CAF50), modifier = Modifier.size(14.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Certificate", color = Color(0xFF4CAF50), style = MaterialTheme.typography.bodySmall)
+                            }
+                            TextButton(onClick = { showClearHistoryDialog = true }) {
+                                Text("Clear All", color = Color.Red, style = MaterialTheme.typography.bodySmall)
+                            }
                         }
                     }
                 }
@@ -290,6 +342,60 @@ fun FormatScreen(
                 TextButton(onClick = { showClearHistoryDialog = false }) { Text("Cancel", color = Color.Gray) }
             }
         )
+    }
+}
+
+@Composable
+private fun CertificateDownloadCard(
+    onDownloadSummary: () -> Unit,
+    onDownloadFileList: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF0D2A0D)),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Default.Shield, contentDescription = null, tint = Color(0xFF4CAF50), modifier = Modifier.size(20.dp))
+                    Text("Certificate Ready", color = Color(0xFF4CAF50), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                }
+                TextButton(onClick = onDismiss) {
+                    Text("Dismiss", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            Text(
+                "Two cryptographically signed PDFs have been saved to Downloads/SEVE/",
+                color = Color.Gray,
+                style = MaterialTheme.typography.bodySmall
+            )
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = onDownloadSummary,
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B5E20))
+                ) {
+                    Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Summary PDF", style = MaterialTheme.typography.bodySmall)
+                }
+                Button(
+                    onClick = onDownloadFileList,
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B5E20))
+                ) {
+                    Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Files List PDF", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
     }
 }
 
