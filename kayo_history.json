@@ -1,5 +1,228 @@
 [
   {
+    "id": 1784272201365,
+    "url": "http://tcetfootfall.ourlib.in",
+    "scannedAt": "2026-07-17T07:10:01.365Z",
+    "endpointsScanned": 16,
+    "totalFindings": 30,
+    "critical": 3,
+    "high": 4,
+    "medium": 7,
+    "low": 16,
+    "findings": [
+      {
+        "severity": "medium",
+        "endpoint": "/",
+        "type": "Missing Security Header",
+        "description": "Response missing 'x-frame-options' security header.",
+        "fix": "Add 'x-frame-options' header to all responses."
+      },
+      {
+        "severity": "low",
+        "endpoint": "/",
+        "type": "Server Version Disclosure",
+        "description": "Server header reveals version: 'Apache/2.4.41 (Ubuntu)'",
+        "fix": "Remove or genericize the Server header."
+      },
+      {
+        "severity": "low",
+        "endpoint": "/api",
+        "type": "Server Version Disclosure",
+        "description": "Server header reveals version: 'Apache/2.4.41 (Ubuntu)'",
+        "fix": "Remove or genericize the Server header."
+      },
+      {
+        "severity": "low",
+        "endpoint": "/api/v1",
+        "type": "Server Version Disclosure",
+        "description": "Server header reveals version: 'Apache/2.4.41 (Ubuntu)'",
+        "fix": "Remove or genericize the Server header."
+      },
+      {
+        "severity": "low",
+        "endpoint": "/health",
+        "type": "Server Version Disclosure",
+        "description": "Server header reveals version: 'Apache/2.4.41 (Ubuntu)'",
+        "fix": "Remove or genericize the Server header."
+      },
+      {
+        "severity": "low",
+        "endpoint": "/status",
+        "type": "Server Version Disclosure",
+        "description": "Server header reveals version: 'Apache/2.4.41 (Ubuntu)'",
+        "fix": "Remove or genericize the Server header."
+      },
+      {
+        "severity": "low",
+        "endpoint": "/users",
+        "type": "Server Version Disclosure",
+        "description": "Server header reveals version: 'Apache/2.4.41 (Ubuntu)'",
+        "fix": "Remove or genericize the Server header."
+      },
+      {
+        "severity": "low",
+        "endpoint": "/admin",
+        "type": "Server Version Disclosure",
+        "description": "Server header reveals version: 'Apache/2.4.41 (Ubuntu)'",
+        "fix": "Remove or genericize the Server header."
+      },
+      {
+        "severity": "low",
+        "endpoint": "/login",
+        "type": "Server Version Disclosure",
+        "description": "Server header reveals version: 'Apache/2.4.41 (Ubuntu)'",
+        "fix": "Remove or genericize the Server header."
+      },
+      {
+        "severity": "low",
+        "endpoint": "/api/users",
+        "type": "Server Version Disclosure",
+        "description": "Server header reveals version: 'Apache/2.4.41 (Ubuntu)'",
+        "fix": "Remove or genericize the Server header."
+      },
+      {
+        "severity": "low",
+        "endpoint": "/api/auth",
+        "type": "Server Version Disclosure",
+        "description": "Server header reveals version: 'Apache/2.4.41 (Ubuntu)'",
+        "fix": "Remove or genericize the Server header."
+      },
+      {
+        "severity": "low",
+        "endpoint": "/api/auth/login",
+        "type": "Server Version Disclosure",
+        "description": "Server header reveals version: 'Apache/2.4.41 (Ubuntu)'",
+        "fix": "Remove or genericize the Server header."
+      },
+      {
+        "severity": "low",
+        "endpoint": "/robots.txt",
+        "type": "Server Version Disclosure",
+        "description": "Server header reveals version: 'Apache/2.4.41 (Ubuntu)'",
+        "fix": "Remove or genericize the Server header."
+      },
+      {
+        "severity": "low",
+        "endpoint": "/.env",
+        "type": "Server Version Disclosure",
+        "description": "Server header reveals version: 'Apache/2.4.41 (Ubuntu)'",
+        "fix": "Remove or genericize the Server header."
+      },
+      {
+        "severity": "low",
+        "endpoint": "/config",
+        "type": "Server Version Disclosure",
+        "description": "Server header reveals version: 'Apache/2.4.41 (Ubuntu)'",
+        "fix": "Remove or genericize the Server header."
+      },
+      {
+        "severity": "low",
+        "endpoint": "/api/config",
+        "type": "Server Version Disclosure",
+        "description": "Server header reveals version: 'Apache/2.4.41 (Ubuntu)'",
+        "fix": "Remove or genericize the Server header."
+      },
+      {
+        "severity": "high",
+        "endpoint": "tcetfootfall.ourlib.in:22",
+        "type": "Open Port",
+        "description": "Port 22 (SSH) is open and reachable from the internet.",
+        "fix": "Firewall port 22 (SSH) if not required publicly. Database and cache ports should never be internet-facing."
+      },
+      {
+        "severity": "critical",
+        "endpoint": "tcetfootfall.ourlib.in:3306",
+        "type": "Open Port",
+        "description": "Port 3306 (MySQL) is open and reachable from the internet.",
+        "fix": "Firewall port 3306 (MySQL) if not required publicly. Database and cache ports should never be internet-facing."
+      },
+      {
+        "severity": "medium",
+        "endpoint": "tcetfootfall.ourlib.in:3000",
+        "type": "Open Port",
+        "description": "Port 3000 (Node/Dev) is open and reachable from the internet.",
+        "fix": "Firewall port 3000 (Node/Dev) if not required publicly. Database and cache ports should never be internet-facing."
+      },
+      {
+        "severity": "medium",
+        "endpoint": "tcetfootfall.ourlib.in:5000",
+        "type": "Open Port",
+        "description": "Port 5000 (Flask/Dev) is open and reachable from the internet.",
+        "fix": "Firewall port 5000 (Flask/Dev) if not required publicly. Database and cache ports should never be internet-facing."
+      },
+      {
+        "severity": "low",
+        "endpoint": "tcetfootfall.ourlib.in:25",
+        "type": "Open Port",
+        "description": "Port 25 (SMTP) is open and reachable from the internet.",
+        "fix": "Firewall port 25 (SMTP) if not required publicly. Database and cache ports should never be internet-facing."
+      },
+      {
+        "severity": "high",
+        "endpoint": "tcetfootfall.ourlib.in",
+        "type": "SSL Certificate Expiring Soon",
+        "description": "SSL certificate expires in 23 days.",
+        "fix": "Renew the SSL certificate. Set up auto-renewal with certbot."
+      },
+      {
+        "severity": "medium",
+        "endpoint": "tcetfootfall.ourlib.in",
+        "type": "HTTP Not Redirecting to HTTPS",
+        "description": "Site accessible over plain HTTP without redirect to HTTPS.",
+        "fix": "Add 301 redirect from HTTP to HTTPS. Enable HSTS header."
+      },
+      {
+        "severity": "medium",
+        "endpoint": "tcetfootfall.ourlib.in",
+        "type": "Missing SPF Record",
+        "description": "No SPF DNS record found. Domain is vulnerable to email spoofing.",
+        "fix": "Add SPF TXT record: 'v=spf1 include:yourmailprovider.com ~all'"
+      },
+      {
+        "severity": "medium",
+        "endpoint": "tcetfootfall.ourlib.in",
+        "type": "Missing DMARC Record",
+        "description": "No DMARC record found. Attackers can spoof emails from your domain.",
+        "fix": "Add DMARC TXT record at _dmarc.yourdomain.com: 'v=DMARC1; p=reject;'"
+      },
+      {
+        "severity": "high",
+        "endpoint": "/login",
+        "type": "No Rate Limiting",
+        "description": "Sent 20 rapid POST requests to /login with no 429 response. Brute force attacks are possible.",
+        "fix": "Implement rate limiting. Return 429 after N failed attempts. Add CAPTCHA on login."
+      },
+      {
+        "severity": "high",
+        "endpoint": "/",
+        "type": "DELETE Method Allowed",
+        "description": "HTTP DELETE returned 200 on root path — may allow unauthenticated deletion.",
+        "fix": "Restrict DELETE to authenticated, authorized users only."
+      },
+      {
+        "severity": "medium",
+        "endpoint": "/",
+        "type": "Content-Type Sniffing Enabled",
+        "description": "Missing 'X-Content-Type-Options: nosniff' — browsers may execute content as wrong MIME type.",
+        "fix": "Add header: X-Content-Type-Options: nosniff to all responses."
+      },
+      {
+        "severity": "critical",
+        "endpoint": "/.git/config",
+        "type": "Internal Service Exposed",
+        "description": "Git config at /.git/config is publicly accessible and returns non-HTML content.",
+        "fix": "Restrict /.git/config to internal network or authenticated users only. Remove from production if not needed."
+      },
+      {
+        "severity": "critical",
+        "endpoint": "/.git/HEAD",
+        "type": "Internal Service Exposed",
+        "description": "Git HEAD at /.git/HEAD is publicly accessible and returns non-HTML content.",
+        "fix": "Restrict /.git/HEAD to internal network or authenticated users only. Remove from production if not needed."
+      }
+    ]
+  },
+  {
     "id": 1776480317803,
     "url": "https://hackx2-0.vercel.app",
     "scannedAt": "2026-04-18T02:45:17.803Z",

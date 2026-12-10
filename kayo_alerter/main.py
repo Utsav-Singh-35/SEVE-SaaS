@@ -16,7 +16,7 @@ from http.server import HTTPServer, BaseHTTPRequestHandler
 # ── Config from environment variables ─────────────────────────────────────────
 PROJECT_ID = os.environ.get("GCP_PROJECT", "bhojaniq-14f7a")
 SUBSCRIPTION = os.environ.get("PUBSUB_SUBSCRIPTION", "kayo-alerts-sub")
-WHATSAPP_NUMBER = os.environ.get("WHATSAPP_NUMBER", "")  # recipient number
+WHATSAPP_NUMBER = os.environ.get("WHATSAPP_NUMBER", "")  # comma-separated numbers
 PORT = int(os.environ.get("PORT", 8080))
 
 # Alert thresholds
@@ -24,15 +24,16 @@ ERROR_RATE_THRESHOLD = float(os.environ.get("ERROR_RATE_THRESHOLD", "0.3"))  # 3
 SPIKE_MULTIPLIER = float(os.environ.get("SPIKE_MULTIPLIER", "5.0"))  # 5x baseline
 
 # ── State ──────────────────────────────────────────────────────────────────────
-service_baselines = {}  # service_name -> avg_rps
-service_windows = {}    # service_name -> list of (timestamp, status_code)
-alert_history = []      # last 100 alerts
+service_baselines = {}
+service_windows = {}
+alert_history = []
 
-# ── WhatsApp sender (wsa-cli demo) ─────────────────────────────────────────────
+# ── WhatsApp sender ─────────────────────────────────────────────────────────────
 
 def send_whatsapp(number, message):
-    """Send WhatsApp message via Baileys (send_wa.js)."""
-    if not number:
+    """Send WhatsApp message to one or more comma-separated numbers."""
+    numbers = [n.strip() for n in number.split(",") if n.strip()] if number else []
+    if not numbers:
         print(f"[KAYO Alerter] [DEMO] No number configured: {message}")
         return False
 
@@ -41,23 +42,23 @@ def send_whatsapp(number, message):
         print(f"[KAYO Alerter] [DEMO] send_wa.js not found: {message}")
         return False
 
-    try:
-        result = subprocess.run(
-            ["node", send_script, number, message],
-            capture_output=True, text=True, timeout=35
-        )
-        if result.returncode == 0 and "sent" in result.stdout:
-            print(f"[KAYO Alerter] ✅ WhatsApp sent to {number}")
-            return True
-        else:
-            print(f"[KAYO Alerter] ⚠️ Send failed: {result.stderr[:100]}")
-            return False
-    except subprocess.TimeoutExpired:
-        print(f"[KAYO Alerter] ⚠️ Send timeout")
-        return False
-    except Exception as e:
-        print(f"[KAYO Alerter] ⚠️ Send error: {e}")
-        return False
+    success = False
+    for num in numbers:
+        try:
+            result = subprocess.run(
+                ["node", send_script, num, message],
+                capture_output=True, text=True, timeout=35
+            )
+            if result.returncode == 0 and "sent" in result.stdout:
+                print(f"[KAYO Alerter] ✅ WhatsApp sent to {num}")
+                success = True
+            else:
+                print(f"[KAYO Alerter] ⚠️ Send failed to {num}: {result.stderr[:100]}")
+        except subprocess.TimeoutExpired:
+            print(f"[KAYO Alerter] ⚠️ Timeout for {num}")
+        except Exception as e:
+            print(f"[KAYO Alerter] ⚠️ Error for {num}: {e}")
+    return success
 
 def record_alert(service, alert_type, message, severity="info"):
     entry = {
