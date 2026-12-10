@@ -6,7 +6,7 @@
 
 **Erase it. Prove it. Watch everything else.**
 
-A Windows desktop app for secure drive erasure, offline threat monitoring and verifiable erasure reports, with a local AI assistant and the **KAYO** developer engine built in.
+A Windows desktop app for secure drive erasure, offline threat monitoring and verifiable erasure reports, with a local AI assistant and the **KAYO** developer engine built in. A separate **SEVE Android** app brings secure erase, signed certificates and on-device threat checks to phones.
 
 Built by **DeadCode Labs**
 
@@ -23,9 +23,10 @@ Built by **DeadCode Labs**
 <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows" />
 <img src="https://img.shields.io/badge/Google%20Cloud-Cloud%20Run-4285F4?style=flat-square&logo=googlecloud&logoColor=white" alt="Google Cloud Run" />
 <img src="https://img.shields.io/badge/WhatsApp-alerts-25D366?style=flat-square&logo=whatsapp&logoColor=white" alt="WhatsApp" />
+<img src="https://img.shields.io/badge/Android-8.0%2B%20·%20Kotlin-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android" />
 </p>
 
-[**Run it**](#-run-it) · [**Two modes**](#-two-modes) · [**Features**](#-what-seve-does) · [**Architecture**](#-architecture) · [**Tech stack**](#-tech-stack) · [**Future scope**](#-future-scope-rust-and-go) · [**Team**](#-meet-the-developers) · [**For developers**](#-for-developers)
+[**Run it**](#-run-it) · [**Two modes**](#-two-modes) · [**Features**](#-what-seve-does) · [**Architecture**](#-architecture) · [**Tech stack**](#-tech-stack) · [**SEVE Android**](#-seve-android) · [**Future scope**](#-future-scope-rust-and-go) · [**Team**](#-meet-the-developers) · [**For developers**](#-for-developers)
 
 <br />
 
@@ -267,9 +268,81 @@ flowchart TB
     class Disk,OS,Cookies,Model,Out soft;
 ```
 
-### Diagram 2 · Complete system with Developer mode and KAYO
+### Diagram 2 · SEVE Developer mode (KAYO Engine)
 
-Adds Developer mode. The SEVE Core block is the same offline core as Diagram 1. KAYO talks to target websites and Google Cloud.
+What Developer mode adds on its own. The developer unlocks KAYO through the login gate. The main process then runs each KAYO tool as a Python subprocess, which talks to target websites and to Google Cloud. The WhatsApp alerter keeps running in the cloud after SEVE is closed.
+
+```mermaid
+flowchart TB
+    DEV([🧑‍💻 Developer])
+
+    subgraph Desktop["🖥️ SEVE Desktop (Electron)"]
+        direction TB
+        UI["Renderer UI<br/>KAYO screens in script.js"]
+        Gate{"Login gate<br/>Basic → Developer"}
+        Main["Main Process (src1/main.js)<br/>kayo-* IPC channels<br/>subprocess manager"]
+
+        subgraph Kayo["⚙️ KAYO Engine (Python workers)"]
+            direction TB
+            subgraph Observe["Observe & test"]
+                K1["Mode 1: Observe<br/>kayo_scanner.py"]
+                KD["Backend Discovery<br/>kayo_backend_discovery.py"]
+                KM["Uptime Monitor<br/>kayo_monitor.py"]
+                KS["Stress Tester<br/>kayo_stress.py"]
+            end
+            subgraph Cloud["Deploy & manage"]
+                K2["Mode 2: Deploy + Observe<br/>kayo_deploy.py"]
+                KG["GCP Manager<br/>kayo_gcp_manager.py"]
+            end
+            subgraph Alerts["Alerting"]
+                KA["Alert Setup<br/>kayo_alert_setup.py"]
+                KW["WhatsApp QR link<br/>kayo_wa_setup.js"]
+            end
+        end
+        KH[("kayo_history.json<br/>kayo_deploy_history.json")]
+        Key[("kayo-gcp-key.json")]
+    end
+
+    subgraph Targets["🌐 Targets"]
+        Site["Website / API<br/>(owned or authorised)"]
+        Repo["GitHub repo / ZIP"]
+    end
+
+    subgraph GCP["☁️ Google Cloud Platform"]
+        direction TB
+        CB["Cloud Build"] --> AR[("Artifact Registry")] --> CR["Cloud Run<br/>deployed apps"]
+        CR --> Logs["Cloud Logging"] --> Sink["Log Sink"] --> PS["Pub/Sub"]
+        PS --> Alerter["kayo-alerter (24/7)<br/>Cloud Run"]
+    end
+
+    WA([💬 WhatsApp])
+
+    DEV --> UI --> Gate --> Main
+    Main -->|spawn, JSON-lines stdout| K1 & KD & KM & KS & K2 & KG & KA
+    K1 & KD & KM & KS -->|HTTP / TLS / DNS / load| Site
+    K2 -->|clone / extract| Repo
+    K1 & K2 & KS --> KH
+    K2 & KG & KA -->|signed JWT → OAuth2| Key
+    K2 -->|submit build| CB
+    K2 -->|scan live URL| CR
+    KG -->|list / delete / clean| CR
+    KA -->|topic + sink + deploy| PS
+    KW -->|session baked into image| Alerter
+    Alerter -->|error / spike / deploy alerts| WA
+
+    classDef red fill:#E10600,stroke:#8B0000,color:#ffffff;
+    classDef dark fill:#1A0000,stroke:#E10600,stroke-width:2px,color:#ffffff;
+    classDef soft fill:#FFE9E8,stroke:#E10600,stroke-width:2px,color:#1A0000;
+    classDef cloud fill:#E8F0FE,stroke:#4285F4,stroke-width:2px,color:#0B3D91;
+    class UI,Gate,Main red;
+    class K1,KD,KM,KS,K2,KG,KA,KW dark;
+    class KH,Key,Site,Repo,WA soft;
+    class CB,AR,CR,Logs,Sink,PS,Alerter cloud;
+```
+
+### Diagram 3 · Complete system (Basic User + Developer mode)
+
+Both modes together. The SEVE Core block is the offline core from Diagram 1, and the KAYO Engine block is Diagram 2.
 
 ```mermaid
 flowchart LR
@@ -401,6 +474,100 @@ flowchart LR
 |---|---|
 | **Microsoft Phi-2 · Q4 GGUF** via **llama.cpp** (`llama-cpp-python`) | Offline chat, performance and health analysis, remarks on deleted files for reports. Runs on the CPU, about 2.5 GB RAM. |
 | **TinyLlama** (optional) | Faster model for short tasks when installed. SEVE falls back to Phi-2 otherwise. |
+
+---
+
+## 📱 SEVE Android
+
+<div align="center">
+<img src="android/SEVE-logo-black.png" alt="SEVE Android" width="110" />
+
+**SEVE on the phone: securely erase media, prove it with a signed certificate, and spot risky apps.**
+
+<a href="android/README.md"><b>Full technical README → android/README.md</b></a>
+</div>
+
+SEVE Android is a native Kotlin app that lives in [`android/`](android/). It is a separate Gradle project and shares no code with the desktop app. It runs on Android 8.0+ (API 26) and targets API 34. Almost everything runs on the device. The only network calls are an optional public-IP lookup and the Play Integrity check.
+
+| | Feature | What it does |
+|:-:|---|---|
+| 🔥 | **Secure erase** | Overwrites each selected file in place (DoD 3-pass, 7-pass or a 35-pass Gutmann-style pattern), deletes it, then removes its MediaStore entry so it disappears from the gallery. |
+| 🧹 | **Format** | Erases every media file on the phone, or erases media and then runs a full factory reset through Device Admin. |
+| 🧾 | **Signed certificates** | Two PDFs per run (summary + full file list) saved to `Downloads/SEVE`. The file list is signed with SHA256withRSA using a 2048-bit key held in the Android Keystore. |
+| 🗂️ | **Media & trash scanner** | Walks all of shared storage for images, video, audio, documents and APKs, including items in the Android 11+ trash. |
+| 🛡️ | **App security** | Scores every installed app by its dangerous permissions and behaviour, flags sideloaded apps and shows a 0–100 threat index. |
+| 📡 | **Monitors** | A background service alerts when an app gains microphone or camera access. Also battery/CPU, recent app activity, per-app network use and an APK permission scanner. |
+
+### SEVE Android architecture
+
+```mermaid
+flowchart TB
+    U([📱 Phone user])
+
+    subgraph UI["🎨 UI layer (Jetpack Compose + Material 3)"]
+        direction LR
+        NAV["SeveNavigation<br/>Splash · Home · Media · Apps · Format"]
+        SCR["Screens<br/>Deletion · Security · Monitor"]
+        VM["ViewModels (Hilt)<br/>StateFlow → Compose"]
+    end
+
+    subgraph DOM["⚙️ Domain layer"]
+        direction LR
+        ER["SecureEraser<br/>+ VerificationEngine"]
+        CERT["DeletionCertificateGenerator<br/>PdfDocument + SHA256withRSA"]
+        SCAN["MediaScanner · AppScanner"]
+        SEC["SecurityAnalyzer<br/>PlayIntegrityChecker"]
+    end
+
+    subgraph DATA["💾 Data layer"]
+        direction LR
+        REPO["Repositories<br/>File · App · Erase"]
+        ROOM[("Room<br/>erase_logs")]
+    end
+
+    subgraph BG["🔔 Background"]
+        PMS["PrivacyMonitorService<br/>foreground, polls every 5 s"]
+        BOOT["BootReceiver"]
+        DA["DeviceAdminManager<br/>wipeData()"]
+    end
+
+    subgraph OS["🤖 Android platform"]
+        direction LR
+        FS[("Shared storage<br/>+ MediaStore")]
+        KS[("Android Keystore")]
+        PM["PackageManager<br/>AppOps · UsageStats"]
+        DL[("Downloads/SEVE<br/>PDF certificates")]
+    end
+
+    U --> NAV --> SCR --> VM
+    VM --> ER & CERT & SCAN & SEC & REPO & DA
+    REPO --> ROOM
+    ER --> FS
+    SCAN --> FS
+    SCAN & SEC --> PM
+    CERT --> KS
+    CERT --> DL
+    CERT -->|reads logs| ROOM
+    BOOT --> PMS --> PM
+
+    classDef red fill:#E53E3E,stroke:#B91C1C,color:#ffffff;
+    classDef dark fill:#1A1A1A,stroke:#E53E3E,stroke-width:2px,color:#ffffff;
+    classDef soft fill:#FFEBEE,stroke:#E53E3E,stroke-width:2px,color:#1A1A1A;
+    class NAV,ER,CERT,PMS red;
+    class SCR,VM,SCAN,SEC,REPO,BOOT,DA dark;
+    class ROOM,FS,KS,PM,DL soft;
+```
+
+### SEVE Android tech stack
+
+| Area | Technology |
+|---|---|
+| **Language & build** | Kotlin 1.9.0, Android Gradle Plugin 8.1.4, Gradle 8.5, Java 17, KSP |
+| **UI** | Jetpack Compose 1.5.4, Material 3, Navigation Compose, Core SplashScreen, Media3 ExoPlayer (splash video), Coil (image and video thumbnails) |
+| **Architecture** | MVVM with Hilt 2.48.1 dependency injection, Kotlin Coroutines + StateFlow |
+| **Storage** | Room 2.6.0 (`erase_logs`), MediaStore, FileProvider |
+| **Security** | Android Keystore (RSA 2048, SHA256withRSA), Device Admin (`wipe-data`, `force-lock`), Play Integrity API |
+| **System APIs** | PackageManager, AppOpsManager, UsageStatsManager, StorageStatsManager, TrafficStats, ConnectivityManager, BatteryManager |
 
 ---
 
@@ -539,6 +706,7 @@ Moving the shell to **Tauri** (Rust) would cut installer size and memory use whi
 | `models/` | GGUF models (not in git) |
 | `assets/`, `build/` | Logo, icons, app manifest |
 | `scripts/setup.bat`, `setup.ps1` | Environment setup helpers |
+| `android/` | SEVE Android, a separate Gradle project. See [`android/README.md`](android/README.md). |
 
 </details>
 
